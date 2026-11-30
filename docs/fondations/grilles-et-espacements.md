@@ -85,3 +85,21 @@ Toutes les pages Desktop partagent le gabarit `Structure desktop` (`1280 × 720p
 | `1px solid #ABB5BE` | Checkbox non cochée |
 | `1px solid #3478F6` | Cartes de la page `Profil` (Mobile & Desktop) |
 | `2px solid #3478F6` | `Itinéraire` Mobile, `Carte heure` Mobile, carte `Trajet` (Mobile & Desktop), `Carte Exemple trajet`, `Carte Annonces`, `Carte contact`, cadre carte map (Mobile & Desktop) |
+
+---
+
+## 4. Traduction en grille responsive Bootstrap 5 (R312 — 8 pts)
+
+Lors de l'intégration du squelette PHP, ne reproduisez **jamais** les coordonnées `top`/`left` fixes de Figma : utilisez exclusivement le **système de grille Bootstrap 5** (`container`, `row`, `col-*`, `row-cols-*`, `g-*`) pour passer fluidement du rendu Mobile (`< 768px`) au rendu Desktop (`>= 992px`).
+
+| Écran PHP | Conteneur | Grille Bootstrap 5 recommandée |
+| :--- | :--- | :--- |
+| **Gabarit commun** (`entete.php` / `pied.php`) | `<body class="d-flex flex-column min-vh-100">` | `<main class="container py-4 flex-grow-1">` (max `1140px`/`1320px`, proche des `1152px` Desktop) |
+| **`index.php`** (Recherche + Derniers trajets) | `.bb-panel` | Recherche : `.row.g-3.align-items-end` (`col-12 col-lg-4` départ, `col-12 col-lg-4` arrivée, `col-6 col-md-3 col-lg-2` date/heure, `col-12 col-lg-2` submit) · Derniers trajets : `.row.row-cols-1.row-cols-sm-2.row-cols-lg-4.g-3.g-lg-4` |
+| **`resultats.php`** | `.container` | `.row.g-4` : panneau critères `.col-12.col-lg-4.col-xl-3` + liste résultats `.col-12.col-lg-8.col-xl-9` (pile `.vstack.gap-3`) |
+| **`annonce.php`** | `.container` | `.row.g-4` : colonne carte + conducteur `.col-12.col-lg-6` + colonne détails trajet & préférences `.col-12.col-lg-6` |
+| **`connexion.php`** | `.container` | `.row.justify-content-center` → `.col-12.col-sm-10.col-md-7.col-lg-5` |
+| **`inscription.php`** | `.container` | `.row.justify-content-center` → `.col-12.col-lg-8` avec grille interne `.row.g-3` (`col-12 col-md-6` pour Prénom/Nom, Email/Mot de passe, Diplôme/Année) |
+| **`publier.php`** | `.container` | `.row.g-4` : panneau gauche Itinéraire & Horaires `.col-12.col-lg-6` + panneau droit Places, Préférences & Contact `.col-12.col-lg-6` |
+| **`mes-annonces.php`** | `.container` | `.row.row-cols-1.row-cols-sm-2.row-cols-md-3.row-cols-lg-4.g-3.g-lg-4` |
+| **`profil.php`** | `.container` | `.row.justify-content-center` → `.col-12.col-md-10.col-lg-7` (champs internes en `.row.g-3` / `.col-md-6`) |

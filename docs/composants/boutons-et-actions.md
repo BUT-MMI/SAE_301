@@ -107,3 +107,19 @@ Sur les écrans de l'application, les boutons d'action principaux reprennent le 
 | **`Entrer` / `Voir le trajet`** | `87:842` · `81:367` | `44 × 44px` (`rounded: 50%`) | Cercle `#B08AE8` avec chevron droit : chevron blanc sur Mobile, caractère `›` (`SUSE Mono Bold 28px`, `#090B10`) sur Desktop Résultats |
 | **`Point d'intérêt`** | `150:1115` · `150:1235` | `44 × 44px` (`rounded: 50%`) | Cercle gris `#D9D9D9` avec lettre `L` noire (ouvre `Menu point d'intérêt`) |
 | **Lien `< Retour`** | `112:1565` · `150:1266` | `73 × 28px` | Texte `< Retour` en `Golos Text` Regular `16px / 28px`, `#FFFFFF` |
+
+---
+
+## 4. Correspondance avec les actions du squelette PHP
+
+| Écran PHP | Bouton / Action | Rôle dans le squelette & classe Bootstrap conseillée |
+| :--- | :--- | :--- |
+| `index.php`, `resultats.php` | `Rechercher` | Soumet le formulaire `GET resultats.php` (`.btn.btn-bb-primary`) |
+| `index.php`, `resultats.php` | `Inversion` (JS) | Permute les valeurs Départ / Arrivée en JavaScript côté client |
+| `resultats.php` | `Modifier les critères` | Lien `<a href="index.php?<?= http_build_query($_GET) ?>">` ou bouton dans panneau latéral |
+| `annonce.php` | `Contacter` | Ouvre une **Modal Bootstrap** (coordonnées email/téléphone) ou mène à `contact.php?id=` |
+| `connexion.php`, `inscription.php` | `Se connecter` / `S'inscrire` | Soumet `POST` vers `php/validation_connection.php` / `php/validation_inscription.php` |
+| `publier.php` | `Publier` / `Modifier` | Soumet `POST` vers `php/validation_publier.php` (selon `$d['id_annonce']`) |
+| `mes-annonces.php` | `-` / `+` (`actions_annonce.php`) | `btn-group` (`name="action" value="moins"` / `"plus"`, borné entre `0` et `8` places) |
+| `mes-annonces.php` | `Marquer complet`, `Pas cette semaine`, `Supprimer` | Actions `POST php/actions_annonce.php` (`complet`, `pas_cette_semaine` si `regulier = 1`, `supprimer` via **Modal Bootstrap** de confirmation) |
+| `profil.php` | `Enregistrer` | Soumet `POST` vers `php/validation_profil.php` |

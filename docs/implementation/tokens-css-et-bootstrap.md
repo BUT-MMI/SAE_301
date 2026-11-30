@@ -1,15 +1,38 @@
 # Tokens CSS & Bootstrap 5
 
-Ce guide fournit tout le nécessaire pour démarrer le développement manuel de l'interface BlaBlamU, soit en **CSS pur** (`:root`), soit par-dessus **Bootstrap 5** (CDN ou SCSS).
+Ce guide fournit tout le nécessaire pour démarrer le développement manuel de l'interface BlaBlamU par-dessus **Bootstrap 5** (CDN ou SCSS) et les templates PHP `php/entete.php` / `php/pied.php`.
+
+<div class="note-squelette">
+  <strong>Rappel R312 :</strong> L'interface front (HTML, CSS, Bootstrap 5 et JavaScript) doit être codée manuellement. Placez le CSS Bootstrap 5, Google Fonts et votre feuille <code>css/style.css</code> dans <code>php/entete.php</code>, et le bundle JS Bootstrap 5 dans <code>php/pied.php</code>.
+</div>
 
 ---
 
-## 1. Import des polices (`<head>`)
+## 1. Intégration dans `php/entete.php` et `php/pied.php`
+
+### Dans `php/entete.php` (`<head>`)
 
 ```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/logo/favicon_normal.svg">
+
+<!-- Bootstrap 5.3 CSS + Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<!-- Polices Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=SUSE+Mono:wght@700;800&display=swap" rel="stylesheet">
+
+<!-- Surcharges BlaBlamU (après Bootstrap) -->
+<link rel="stylesheet" href="css/style.css">
+```
+
+### Dans `php/pied.php` (avant `</body>`)
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 ```
 
 Si vous affichez les SVG `amU` en HTML/CSS sans vectoriser le texte, déclarez aussi `Monument Grotesk` depuis `assets/fonts/` :
@@ -187,6 +210,57 @@ h2, .h2, h3, .h3 {
   background-color: var(--accent-dark);
   border-color: var(--kit-purple);
   color: #FFFFFF;
+}
+
+/* Offcanvas Menu Mobile */
+.offcanvas.bb-offcanvas {
+  background-color: var(--primary-dark);
+  color: var(--blanc);
+}
+
+/* Modales Bootstrap (confirmation suppression, contact, mentions légales) */
+.modal-content.bb-modal {
+  background-color: var(--primary-dark);
+  color: var(--blanc);
+  border: 2px solid var(--secondary-color);
+  border-radius: 10px;
+}
+
+.modal-content.bb-modal .modal-header,
+.modal-content.bb-modal .modal-footer {
+  border-color: rgba(52, 120, 246, 0.25);
+}
+
+/* Dropdowns (Menu 3 points & Menu POI) */
+.dropdown-menu.bb-dropdown {
+  background-color: var(--blanc);
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-family: var(--font-ui);
+}
+
+.dropdown-menu.bb-dropdown .dropdown-item {
+  color: #000000;
+}
+
+.dropdown-menu.bb-dropdown .dropdown-item.text-danger {
+  color: #FF0000 !important;
+}
+
+/* Onglets Profil (Informations / Préférences) */
+.nav-tabs.bb-tabs {
+  border-bottom-color: var(--secondary-color);
+}
+
+.nav-tabs.bb-tabs .nav-link {
+  color: var(--blanc);
+  font-family: var(--font-heading);
+}
+
+.nav-tabs.bb-tabs .nav-link.active {
+  background-color: var(--primary-dark);
+  color: var(--accent-light);
+  border-color: var(--secondary-color) var(--secondary-color) var(--primary-dark);
 }
 ```
 

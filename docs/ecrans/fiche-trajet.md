@@ -53,3 +53,16 @@ Conteneur principal positionné à `left: 84px`, `top: 108px`, `w: 1152px`, `h: 
 | ↳ `Infos` | `top: 390px` | Label `Infos` (`#3478F6`, `w: 90px`) + `Musique` coché (`#7749F8`) à `left: 740px` + `Animaux` non coché à `left: 950px` |
 | ↳ `Description du trajet` | `top: 438px`, `w: 512px`, `h: 66px` | Fond `#FFFFFF`, `border: 1px solid #DEE2E6`, `rounded: 6px`, `padding: 16px`, texte `Description` (`#4E495B`) |
 | **Footer** | `top: 648px`, `h: 72px` | Fond `#000000` |
+
+---
+
+## 3. Intégration Squelette PHP (`annonce.php`) & Bootstrap 5 (R312)
+
+- **Paramètre & gestion d'erreur** : `annonce.php` lit `$_GET['id']`. Si `!$a`, afficher un `<div class="alert alert-warning">Annonce introuvable.</div>` avec bouton retour vers `index.php`.
+- **Grille Bootstrap (`row g-4`)** :
+  - **Colonne gauche (`.col-12.col-lg-6`)** :
+    1. **Carte géographique** (`border: 2px solid #3478F6`, `rounded: 8px`) : en ajoutant `l1.latitude AS depart_lat, l1.longitude AS depart_lon, l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon` au `SELECT` de `annonce.php`, vous pouvez initialiser une carte **Leaflet** reliant les deux points GPS.
+    2. **`Carte contact` conducteur** : affiche `<img src="img/<?= e($a['avatar']) ?>">`, `$a['prenom'] . ' ' . $a['nom']`, `$a['formation']` + `année $a['annee']`, et un bouton `Contacter` ouvrant la **Modal Bootstrap Contact** (ou pointant vers `contact.php?id=<?= (int)$a['id'] ?>`).
+  - **Colonne droite (`.col-12.col-lg-6`)** :
+    - Panneau `.bb-panel` : `depart_libelle → arrivee_libelle`, date (`$a['date']`), heure de départ (`substr($a['heure'], 0, 5)`), fréquence (`regulier` → `jours_semaine` jusqu'au `date_fin`), retour (`aller_retour` → `heure_retour`), `places` restantes, `vehicule`, les **5 préférences** de `PREFERENCES` (badges ou coches lecture seule), et `message`.
+    - Coordonnées (`email` si `$a['afficher_email']`, `telephone` si `$a['afficher_telephone']`) et `bio` : affichées dans la modale/page Contact ou directement dans un panneau dédié.

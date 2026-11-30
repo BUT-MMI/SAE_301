@@ -71,3 +71,15 @@ Carte cliquable affichant le conducteur en bas de **Fiche trajet** (Mobile & Des
 | **Avatar dans résumé** | `50 × 50px` (`left: 42px`, `top: 134px` dans le frame) | `56 × 56px` (`left: 28px`, `top: 28px` dans la carte) |
 | **Textes du résumé** | `Théo Thomas` + `Voir mes annonces` (`Golos Text 16px / 28px`, `#4E495B`, `left: 118px`) | `Prénom Nom` + `voir mes annonces` (`Golos Text 16px / 28px`, `#4E495B`, `left: 112px`) |
 | **Lignes `Informations` & `Préférences`** | `345 × 48px`, `#FFFFFF`, `border: 1px solid #3478F6`, `rounded: 5px`, icône `30 × 30px`, texte `#4E495B` (`left: 83px`) | `600 × 56px`, `#FFFFFF`, `border: 1px solid #3478F6`, `rounded: 4px`, icône `30 × 30px`, texte `#4E495B` (`left: 80px`) |
+
+---
+
+## 5. Liaison des cartes avec les données SQL du squelette
+
+| Composant carte | Page PHP | Colonnes SQL affichées & adaptations |
+| :--- | :--- | :--- |
+| **`Carte Exemple trajet`** | `index.php` | Peut afficher les **4 raccourcis POI** (`IUT`, `Gare`, `Centre-ville`, `Resto U`) et/ou la boucle **« Derniers trajets »** (`depart_libelle → arrivee_libelle`, `heure`, `date`/`jours_semaine`, `places`, `aller_retour`, `prenom`, `formation`, `annee`) dans une `.card.bb-card` |
+| **`Trajet`** | `resultats.php` | `u.prenom`, `u.formation`, `u.annee`, `a.heure`, `depart_libelle → arrivee_libelle`, `a.places`, badges `regulier` (`jours_semaine`, `date_fin`) et `aller_retour` (`heure_retour`). *(Ajouter `u.avatar` au `SELECT` pour afficher l'avatar `img/<?= e($r['avatar']) ?>` à gauche ; pas d'heure d'arrivée ni de durée stockées en BDD)* |
+| **`Carte contact`** | `annonce.php` | `img/<?= e($a['avatar']) ?>`, `prenom` + `nom`, `formation` + `annee`, bouton `Contacter` vers la modale Bootstrap ou `contact.php?id=` |
+| **`Carte Annonces`** | `mes-annonces.php` | `depart_libelle → arrivee_libelle`, `date`, `heure`, `heure_retour`, `jours_semaine`, `date_fin`, `places` + formulaire `POST php/actions_annonce.php` (`-`/`+`, `complet`, `pas_cette_semaine`, `supprimer`) + lien `publier.php?modifier=ID` |
+| **Cartes `Profil`** | `profil.php` | Résumé (`img/<?= e($p['avatar']) ?>`, `prenom` `nom`, lien vers `mes-annonces.php`) + onglets/sections *Informations* et *Préférences* |

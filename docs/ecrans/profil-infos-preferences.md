@@ -70,3 +70,19 @@ Ensemble des trois écrans dédiés au compte utilisateur : le hub **Profil**, l
 | **`Autorisés`** | Label `left: 22px`, `top: 206px` (`SUSE Mono` Bold `24px` `#3478F6`) + checkboxes `Musique` / `Animaux` | Label `left: 24px`, `top: 20px` (`Golos Text 16px` `#3478F6`) + `Musique` cochée (`left: 24px`, `top: 56px`), `Animaux` non cochée (`left: 220px`, `top: 56px`) |
 | **`Description`** | Label `left: 22px`, `top: 326px` · Textarea `left: 12px`, `top: 350px`, `351 × 114px` | Label `left: 24px`, `top: 122px` · Textarea `left: 24px`, `top: 160px`, `764 × 142px` |
 | **Bouton `Appliquer`** | `left: 133px`, `top: 522px`, `110 × 44px` (`#B08AE8`) | `left: 432px`, `top: 438px`, `288 × 48px` (`#B08AE8`) |
+
+---
+
+## 4. Intégration Squelette PHP (`profil.php`) & Bootstrap 5 (R312)
+
+<div class="note-squelette">
+  <strong>Fusion des 3 écrans Figma :</strong> Dans le squelette, <code>profil.php</code> (traité par <code>php/validation_profil.php</code>) regroupe en un seul formulaire les écrans <em>Profil</em>, <em>Informations</em> et <em>Préférences</em>.
+</div>
+
+- **Structure recommandée (fidèle aux 3 écrans sans casser `validation_profil.php`)** :
+  - **En haut (Hub Profil)** : carte résumé `.bb-card` affichant `<img src="img/<?= e($p['avatar']) ?>">`, `<?= e($p['prenom'] . ' ' . $p['nom']) ?>`, `<?= e($p['formation']) ?> · Année <?= (int)$p['annee'] ?>`, un bouton/lien vers `mes-annonces.php` et un bouton `Déconnexion` (`php/deconnexion.php`).
+  - **Alertes PHP** : `.alert.alert-success` si `isset($_GET['ok'])`, `.alert.alert-danger` si `isset($_GET['erreur'])`.
+  - **Onglets Bootstrap (`nav-tabs.bb-tabs` + `tab-content`) à l'intérieur d'un unique `<form method="post" action="php/validation_profil.php">`** (ainsi tous les champs sont toujours envoyés ensemble à `validation_profil.php`) :
+    - **Onglet `Informations`** : `prenom`, `nom`, `formation` (`MMI`/`Info`), `annee` (`1..3`), `telephone`, `vehicule`, et sélection radio visuelle des **4 avatars** (`img/avatar1.png` à `avatar4.png` issus de `AVATARS`). *(Note : `email` et `mot_de_passe` ne sont pas modifiés par `validation_profil.php`).*
+    - **Onglet `Préférences`** : les **5 préférences** (`PREFERENCES` : `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` en `1`/`0`) + `bio` (`textarea`).
+  - **Bouton `Enregistrer`** : visible sous les onglets pour soumettre le formulaire complet.

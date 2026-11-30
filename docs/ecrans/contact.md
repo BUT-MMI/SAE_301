@@ -49,3 +49,19 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 | ↳ `Description` | `left: 24px`, `top: 122px` | Label `Golos Text 16px` `#3478F6` · Zone `#FFFFFF` (`left: 24px`, `top: 160px`, `w: 712px`, `h: 166px`, `border: 1px solid #DEE2E6`, `rounded: 6px`, texte `#4E495B`) |
 | **Bouton `Contacter`** | `left: 864px`, `top: 450px`, `w: 288px`, `h: 48px` | Fond `#B08AE8`, `rounded: 6px`, `Golos Text 16px` `#FFFFFF`, aligné à droite sous le panneau d'informations |
 | **Footer** | `top: 648px`, `h: 72px` | Fond `#000000` |
+
+---
+
+## 3. Intégration Squelette PHP & Bootstrap 5 (R312)
+
+<div class="note-squelette">
+  <strong>Écart Squelette :</strong> Aucun fichier <code>contact.php</code> n'est présent dans le squelette initial : <code>annonce.php</code> affiche déjà toutes les données du conducteur (<code>avatar</code>, <code>prenom</code>, <code>nom</code>, <code>formation</code>, <code>annee</code>, <code>email</code>, <code>telephone</code>, <code>bio</code> et les 5 préférences).
+</div>
+
+Deux implémentations conformes au barème R312 sont possibles :
+
+1. **Option A — Modal Bootstrap dans `annonce.php` (recommandée pour le barème Composants 8 pts)** :
+   - Le clic sur la `Carte contact` dans `annonce.php` ouvre une `#modalContact` (`.modal.fade` → `.modal-content.bb-modal`).
+   - Affiche l'avatar `img/<?= e($a['avatar']) ?>`, le nom, la formation/année, la `bio`, les préférences et les moyens de contact autorisés (`mailto:` si `$a['afficher_email']`, `tel:` si `$a['afficher_telephone']`, sinon mention *« non communiqué »*).
+2. **Option B — Page dédiée `contact.php?id=ID` (fidèle au parcours 12 écrans Figma)** :
+   - Créer `contact.php` (PHP autorisé) reprenant la requête de `annonce.php` avec lien `<a href="annonce.php?id=<?= (int)$a['id'] ?>">` pour le bouton `< Retour`, mise en page 2 colonnes `.row.g-4` (`col-12 col-lg-4` profil gauche + `col-12 col-lg-8` infos & description droite) et boutons `mailto:` / `tel:`.

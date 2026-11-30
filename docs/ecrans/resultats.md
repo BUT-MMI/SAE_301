@@ -47,3 +47,18 @@ Affiche les critères de recherche en cours ainsi que la liste paginée des traj
 | ↳ 4 cartes `Trajet` | `824 × 80px`, `top = 120, 204, 288, 372px` (gap `4px`) | Conducteurs : `Raphaël`, `Natael`, `Conducteur`, `Conducteur` · `border: 2px solid #3478F6`, `rounded: 8px` · inclut bouton POI + bouton rond `›` |
 | ↳ `Simple Pagination` | `left: 610px`, `top: 464px` | Centrée sous la liste de résultats |
 | **Footer** | `top: 648px`, `h: 72px` | Fond `#000000` |
+
+---
+
+## 3. Intégration Squelette PHP (`resultats.php`) & Bootstrap 5 (R312)
+
+- **Mise en page responsive (`row g-4`)** :
+  - Colonne gauche (`.col-12.col-lg-4.col-xl-3`) : panneau noir `.bb-panel` contenant le rappel des critères (`nom_lieu($pdo, $depart)` → `nom_lieu($pdo, $arrivee)`, date, heure) et soit un bouton `Modifier les critères` (`index.php?<?= http_build_query($_GET) ?>`), soit le formulaire de recherche pré-rempli directement soumissible en `GET resultats.php`.
+  - Colonne droite (`.col-12.col-lg-8.col-xl-9`) : liste des trajets (`.vstack.gap-3`).
+- **Gestion des états PHP avec Bootstrap `alert`** :
+  - Si `$erreur` non vide (`Lieu de départ ou d'arrivée introuvable.`) → `<div class="alert alert-danger">...</div>`.
+  - Si `empty($erreur) && !$resultats` → `<div class="alert alert-info">Aucune annonce ne correspond à votre recherche.</div>`.
+- **Cartes `Trajet` & données SQL réelles** :
+  - `resultats.php` filtre `a.places > 0`, gère les trajets ponctuels (`a.regulier = 0 AND a.date = :date1`) et réguliers (`:date2 BETWEEN a.date AND a.date_fin AND FIND_IN_SET(:jour, a.jours_semaine) > 0`), ainsi que `a.heure >= :heure`.
+  - Remplacer les horaires fictifs `7h — 30 min — 7h30` par `substr($r['heure'], 0, 5)` (`depart_libelle → arrivee_libelle`), le nombre de places (`$r['places']`), et des **badges Bootstrap** pour `regulier` (`jours_semaine`), `aller_retour` (`heure_retour`), `formation` et `annee`.
+  - *Évolution PHP recommandée :* ajouter `u.avatar` dans le `SELECT` de `resultats.php` pour afficher `<img src="img/<?= e($r['avatar']) ?>" ...>` dans le cercle avatar à gauche de la carte, et ajouter une pagination SQL (`LIMIT`/`OFFSET`) si vous utilisez `.pagination`.

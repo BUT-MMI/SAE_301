@@ -106,3 +106,31 @@ Utilisées sur **Fiche trajet** (`Infos`), **Contact**, **Publier**, **Modifier*
 <div class="note-figma">
   <strong>Note factuelle :</strong> Sur les écrans Mobile (<code>Fiche trajet</code>, <code>Contact</code>, <code>Publier</code>, <code>Modifier</code>, <code>Préférences</code>), le groupe de checkboxes est entouré d'un cadre pointillé violet issu du conteneur de variante Figma (<code>border-dashed</code>). Sur Desktop, les checkboxes sont directement alignées sur le fond noir sans cadre pointillé.
 </div>
+
+---
+
+## 7. Correspondance des champs HTML/PHP du squelette
+
+Lors de la refonte en Bootstrap 5 (`.form-control`, `.form-select`, `.form-check`, `.btn-check`), conservez impérativement les attributs `name` et `value` attendus par les scripts PHP :
+
+### Recherche (`index.php` → `GET resultats.php`)
+
+| Champ HTML (`name`) | Type actuel | Comportement PHP dans `resultats.php` |
+| :--- | :--- | :--- |
+| `depart_id`, `arrivee_id` | `radio` (`1..4`) | Priorité au champ texte `*_libelle` si non vide ; sinon utilise l'ID numérique (`1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U`) |
+| `depart_libelle`, `arrivee_libelle` | `text` + `<datalist id="lieux">` | Recherche exacte sur `lieux.libelle = :l` |
+| `date`, `heure` | `date`, `time` | Filtre `annonces.date` (ou `BETWEEN date AND date_fin` + `FIND_IN_SET(:jour, jours_semaine)` si `regulier = 1`) et `a.heure >= :heure` |
+
+### Publication / Modification (`publier.php` → `POST php/validation_publier.php`)
+
+| Champ HTML (`name`) | Valeurs attendues | Rôle JS / PHP |
+| :--- | :--- | :--- |
+| `id_annonce` | `hidden` | Vide en création (`INSERT`), ID existant en modification (`UPDATE`) |
+| `type_trajet` | `'ponctuel'` \| `'regulier'` | `js/publier.js` affiche `#section-regulier` si `'regulier'` |
+| `depart`, `arrivee` | `select` (`lieux.id` ou `'nouveau'`) | `js/publier.js` affiche `#nouveau-depart` / `#nouveau-arrivee` (`*_libelle`, `*_lat`, `*_lon`) si `'nouveau'` |
+| `date`, `heure` | `date`, `time` (`required`) | Date et heure de départ |
+| `date_fin`, `jours[]` | `date`, checkboxes `JOURS` (`lun..dim`) | Obligatoires si `type_trajet == 'regulier'` (`date_fin >= date`, au moins 1 jour) |
+| `aller_retour`, `heure_retour` | `'oui'` \| `'non'`, `time` | `js/publier.js` affiche `#section-retour` si `'oui'` |
+| `places`, `vehicule`, `message` | `number` (`1..8`), `text`, `textarea` | `vehicule` pré-rempli depuis le profil |
+| `PREFERENCES` (`5` clés) | `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` (`1`/`0`) | Pré-remplies depuis `utilisateurs` en création |
+| `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité des coordonnées sur `annonce.php` |

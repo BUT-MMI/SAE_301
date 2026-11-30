@@ -45,3 +45,13 @@ Liste des trajets publiés par l'utilisateur connecté, avec pagination et actio
 | **Grille 4 × 2 cartes `164 × 167px`** | Colonnes à `x = 276, 464, 652, 840px` (gouttière `24px`) · Rangée 1 `top = 192..194px`, Rangée 2 `top = 381px` | 8 cartes `Carte Exemple trajet` (`border: 2px solid #3478F6`, `rounded: 10px`, libellé `Description trajet`) |
 | **`Simple Pagination`** | `left: 498px`, `top: 588px` | Centrée sous la grille de cartes |
 | **Footer** | `top: 648px`, `h: 72px` | Fond `#000000` |
+
+---
+
+## 3. Intégration Squelette PHP (`mes-annonces.php`) & Bootstrap 5 (R312)
+
+- **Données & compteur dynamique** : `mes-annonces.php` (protégé par `exiger_connexion()`) récupère uniquement les annonces en cours (`date >= CURDATE()` ou `date_fin >= CURDATE()`). Remplacer `00 Trajets` par `<?= count($annonces) ?> trajet(s)` (et afficher une `.alert.alert-info` avec bouton vers `publier.php` si `!$annonces`).
+- **Grille Bootstrap responsive** : `.row.row-cols-1.row-cols-sm-2.row-cols-md-3.row-cols-lg-4.g-3.g-lg-4`.
+- **Contrôles interactifs sur chaque carte (Mobile ET Desktop)** :
+  - **Places restantes** : groupe de boutons Bootstrap `.btn-group.btn-group-sm` envoyant `POST php/actions_annonce.php` avec `action=moins` / `action=plus`.
+  - **Menu `dropdown` (3 points)** : `Modifier` (`publier.php?modifier=<?= (int)$a['id'] ?>`), `Complet` (`action=complet`), `Pas cette semaine` (`action=pas_cette_semaine`, affiché uniquement si `$a['regulier']`), et `Supprimer` déclenchant une **Modal Bootstrap** `#modalSupprimer` qui soumet `action=supprimer` après confirmation.

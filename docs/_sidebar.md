@@ -25,5 +25,7 @@
   - [Profil, Informations & Préférences](ecrans/profil-infos-preferences.md)
 
 - **Implémentation**
+  - [Consignes & Barème R312](implementation/consignes-et-bareme-r312.md)
+  - [Architecture squelette PHP/SQL](implementation/architecture-squelette.md)
   - [Tokens CSS & Bootstrap](implementation/tokens-css-et-bootstrap.md)
   - [Déploiement GitHub Pages](implementation/deploiement-github-pages.md)

@@ -2,6 +2,11 @@
 
 La documentation est propulsée par **Docsify** directement depuis le dossier `docs/` : elle ne nécessite aucun build Node/Python côté serveur et fonctionne nativement sur GitHub Pages.
 
+<div class="note-squelette">
+  <strong>Documentation vs Application PHP :</strong><br>
+  Cette page concerne uniquement le déploiement de la <strong>documentation statique</strong> (<code>docs/</code>) sur GitHub Pages. Pour déployer l'<strong>application web PHP/MySQL</strong> en local (XAMPP/MAMP) ou sur le serveur web pédagogique (Pedaweb + phpMyAdmin + FileZilla), suivez <a href="#/implementation/consignes-et-bareme-r312?id=_4-d%c3%a9ploiement-de-lapplication-web-local-amp-serveur-p%c3%a9dagogique">Consignes &amp; Barème R312 — Déploiement</a>.
+</div>
+
 ---
 
 ## 1. Activer GitHub Pages sur le dépôt

@@ -53,3 +53,16 @@ Page d'entrée de BlaBlamU permettant de lancer une recherche d'itinéraire ou d
   • Mobile : titre <code>Bienvenue</code> centré, champ <code>Itinéraire</code> regroupé avec bouton Inversion, cartes exemples en grille 2×2 nommées (<code>IUT</code>, <code>Resto Universitaire</code>, <code>Gare</code>, <code>Centre Ville</code>).<br>
   • Desktop : titre aligné à gauche, barre de recherche horizontale sur panneau noir <code>1152 × 126px</code> (sans bouton inversion), 4 cartes exemples en ligne intitulées <code>Exemple de trajet</code> / <code>Description trajet</code>.
 </div>
+
+---
+
+## 3. Intégration Squelette PHP (`index.php`) & Bootstrap 5 (R312)
+
+- **Actions d'en-tête (`$u = utilisateur_connecte()`)** : conserver l'accès à `publier.php` (ou `connexion.php` si déconnecté) et `connexion.php`, intégrés dans la `navbar` (`php/entete.php`) et/ou dans un bandeau d'accueil clair.
+- **Formulaire de recherche (`<form method="get" action="resultats.php">`)** :
+  - Conserver les champs `depart_id` / `depart_libelle`, `arrivee_id` / `arrivee_libelle`, `<datalist id="lieux">`, `date` et `heure` (en deux inputs `date` + `time` plutôt qu'un seul bloc visuel pour rester 100 % compatible avec `resultats.php`).
+  - **Grille Bootstrap** : `.bb-panel` contenant `.row.g-3.align-items-end` (`col-12 col-lg-4` Départ + dropdown POI, `col-12 col-lg-4` Arrivée + dropdown POI, `col-6 col-lg-2` Date & Heure, `col-12 col-lg-2` bouton `Rechercher`).
+  - **JS manuel** : bouton circulaire `Inversion` (`↑↓`) pour échanger les valeurs Départ / Arrivée, et boutons `dropdown` *Point d'intérêt* (`1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U`).
+- **Section basse — Exemples / Derniers trajets** :
+  - `index.php` exécute déjà une requête `SELECT ... ORDER BY a.id DESC LIMIT 10` (`$resultats`).
+  - Afficher ces trajets dans une grille responsive `.row.row-cols-1.row-cols-sm-2.row-cols-lg-4.g-3.g-lg-4` avec `.card.bb-card` cliquable vers `annonce.php?id=<?= (int)$r['id'] ?>`, badges Bootstrap (`Régulier` / `Ponctuel`, `Aller-retour`, `places`), et optionnellement une rangée de 4 cartes raccourcis vers les POI (`IUT`, `Gare`, `Centre-ville`, `Resto U`).

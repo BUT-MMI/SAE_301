@@ -1,3 +1,5 @@
+- [Barème R312](implementation/consignes-et-bareme-r312.md)
+- [Squelette PHP](implementation/architecture-squelette.md)
 - [Tokens CSS & Bootstrap](implementation/tokens-css-et-bootstrap.md)
 - [Écrans](ecrans/vue-ensemble.md)
 - [Figma (lecture seule)](https://www.figma.com/design/jiTd8OHwMBWyoyn4Wwmjwp/BlaBlamU--copie-?node-id=0-1)

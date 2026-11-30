@@ -56,13 +56,16 @@ Barre horizontale de `1280 × 72px` commune aux 12 écrans Desktop.
   <strong>Note factuelle sur l'état actif dans Figma :</strong> Sur les maquettes Desktop <code>Contact</code>, <code>Informations</code>, <code>Préférences</code> et <code>Modifier le trajet</code>, le lien actif affiché dans le composant instance reste sur <code>Accueil et recherche</code> en <code>#DAC4FB</code> ; sur <code>Inscription</code>, c'est <code>Connexion</code> qui est en <code>#DAC4FB</code>.
 </div>
 
-### Exemple de structure HTML / Bootstrap 5
+### Exemple de structure PHP / Bootstrap 5 (`php/entete.php` & `php/pied.php`)
 
-```html
+Dans le squelette, `php/entete.php` dispose déjà de `$utilisateur = utilisateur_connecte();`. Il suffit d'y intégrer la `navbar` Bootstrap 5, le menu `offcanvas` mobile et de gérer dynamiquement la classe `active` avec `basename($_SERVER['PHP_SELF'])` :
+
+```php
+<?php $page = basename($_SERVER['PHP_SELF']); ?>
 <header class="bb-navbar">
   <nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container bb-container-desktop">
-      <a class="navbar-brand" href="accueil.html">
+    <div class="container">
+      <a class="navbar-brand" href="index.php">
         <img src="assets/logo/favicon_normal.svg" alt="BlaBlamU" width="41" height="41">
       </a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Ouvrir le menu">
@@ -70,17 +73,46 @@ Barre horizontale de `1280 × 72px` commune aux 12 écrans Desktop.
       </button>
       <div class="collapse navbar-collapse">
         <ul class="navbar-nav flex-grow-1 justify-content-between ms-lg-5">
-          <li class="nav-item"><a class="nav-link active" href="accueil.html">Accueil et recherche</a></li>
-          <li class="nav-item"><a class="nav-link" href="publier.html">Publier un trajet</a></li>
-          <li class="nav-item"><a class="nav-link" href="mes-annonces.html">Mes annonces</a></li>
-          <li class="nav-item"><a class="nav-link" href="profil.html">Profil</a></li>
-          <li class="nav-item"><a class="nav-link" href="connexion.html">Connexion</a></li>
+          <li class="nav-item">
+            <a class="nav-link<?= ($page === 'index.php' || $page === 'resultats.php' || $page === 'annonce.php') ? ' active' : '' ?>" href="index.php">Accueil et recherche</a>
+          </li>
+          <?php if ($utilisateur): ?>
+            <li class="nav-item"><a class="nav-link<?= $page === 'publier.php' ? ' active' : '' ?>" href="publier.php">Publier un trajet</a></li>
+            <li class="nav-item"><a class="nav-link<?= $page === 'mes-annonces.php' ? ' active' : '' ?>" href="mes-annonces.php">Mes annonces</a></li>
+            <li class="nav-item"><a class="nav-link<?= $page === 'profil.php' ? ' active' : '' ?>" href="profil.php">Profil</a></li>
+            <li class="nav-item"><a class="nav-link" href="php/deconnexion.php">Déconnexion (<?= e($utilisateur['prenom']) ?>)</a></li>
+          <?php else: ?>
+            <li class="nav-item"><a class="nav-link" href="connexion.php">Publier un trajet</a></li>
+            <li class="nav-item"><a class="nav-link<?= ($page === 'connexion.php' || $page === 'inscription.php') ? ' active' : '' ?>" href="connexion.php">Connexion</a></li>
+          <?php endif; ?>
         </ul>
       </div>
     </div>
   </nav>
 </header>
+
+<!-- Offcanvas Mobile (Menu Drawer 65:239) -->
+<div class="offcanvas offcanvas-end bb-offcanvas" tabindex="-1" id="mobileMenu">
+  <div class="offcanvas-header border-bottom border-secondary">
+    <span class="fw-semibold"><?= $utilisateur ? e($utilisateur['prenom']) : 'Invité' ?></span>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column gap-3">
+    <a class="nav-link text-white" href="index.php">Accueil et recherche</a>
+    <?php if ($utilisateur): ?>
+      <a class="nav-link text-white" href="profil.php">Profil</a>
+      <a class="nav-link text-white" href="publier.php">Publier un trajet</a>
+      <a class="nav-link text-white" href="mes-annonces.php">Mes annonces</a>
+      <a class="nav-link text-danger" href="php/deconnexion.php">Déconnexion</a>
+    <?php else: ?>
+      <a class="nav-link text-white" href="connexion.php">Connexion</a>
+      <a class="nav-link text-white" href="inscription.php">Inscription</a>
+    <?php endif; ?>
+  </div>
+</div>
 ```
+
+> **Note :** `php/pied.php` n'affiche actuellement que `</body></html>`. Y placer le `<footer>` Bootstrap commun (`À propos - Contact - Mentions Légales`, `© 2026 Tous droits réservés.`) avec des **Modales Bootstrap** pour *À propos* et *Mentions Légales*, suivi du script `bootstrap.bundle.min.js`.
 
 ---
 

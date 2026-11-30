@@ -65,6 +65,67 @@
   color: #5227CC;
 }
 
+/* Callout technique Squelette PHP & Bootstrap R312 */
+.note-squelette {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid #3478F6;
+  background: #F0F6FF;
+  border-radius: 0 6px 6px 0;
+  color: #152536;
+  font-size: 0.94rem;
+}
+
+.note-squelette strong {
+  color: #0758A9;
+}
+
+/* Grille d'aperçu des avatars */
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 1rem 0 1.75rem;
+}
+
+.avatar-tile {
+  border: 1px solid #DEE2E6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #FFFFFF;
+  text-align: center;
+}
+
+.avatar-tile-preview {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090B10;
+}
+
+.avatar-tile-preview img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3478F6;
+}
+
+.avatar-tile-caption {
+  padding: 8px 10px;
+  border-top: 1px solid #E9ECEF;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: #343A40;
+}
+
+.avatar-tile-caption code {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
 /* Tableaux plus lisibles */
 .markdown-section table {
   display: table;
@@ -616,6 +677,26 @@ html[data-theme="dark"] .note-figma {
 
 html[data-theme="dark"] .note-figma strong {
   color: #DAC4FB;
+}
+
+html[data-theme="dark"] .note-squelette {
+  background-color: #101A2E;
+  border-left-color: #3478F6;
+  color: #E6EAF2;
+}
+
+html[data-theme="dark"] .note-squelette strong {
+  color: #4BD8FF;
+}
+
+html[data-theme="dark"] .avatar-tile {
+  background-color: #121621;
+  border-color: #262D40;
+}
+
+html[data-theme="dark"] .avatar-tile-caption {
+  border-top-color: #262D40;
+  color: #E6EAF2;
 }
 
 html[data-theme="dark"] .swatch-card {

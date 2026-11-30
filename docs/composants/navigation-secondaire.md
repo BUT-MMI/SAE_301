@@ -58,3 +58,58 @@ Menu déroulant rapide associé au bouton circulaire `Point d'intérêt` (`L`) d
 | **Fond** | `#FFFFFF` |
 | **Typographie** | `Golos Text` Regular `16px / 28px`, `#000000`, `left: 7px` |
 | **Liste des options** | 1. `IUT` (`top: 10px`) · 2. `Gare` (`top: 38px`) · 3. `Crous` (`top: 66px`) · 4. `Centre ville` (`top: 94px`) |
+
+---
+
+## 4. Implémentation Bootstrap 5 & raccordement PHP
+
+### A. `Simple Pagination` → `<ul class="pagination">`
+- Le squelette (`resultats.php` et `mes-annonces.php`) charge actuellement toutes les lignes sans pagination SQL.
+- Pour activer le composant Bootstrap `.pagination` : ajouter un paramètre `?page=1` côté PHP avec `LIMIT` / `OFFSET` (ex. `4` résultats par page sur `resultats.php`, `8` cartes par page sur `mes-annonces.php`) tout en conservant les critères `$_GET` dans les liens de pagination.
+
+### B. `Menu 3 points` → Bootstrap `dropdown` + `modal` (`mes-annonces.php`)
+
+Remplace le bloc de boutons bruts par un menu déroulant accessible sur **Mobile et Desktop** :
+
+```html
+<div class="dropdown">
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions sur l'annonce">
+    <i class="bi bi-three-dots-vertical"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end bb-dropdown">
+    <li><a class="dropdown-item" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a></li>
+    <li>
+      <form method="post" action="php/actions_annonce.php">
+        <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+        <button class="dropdown-item" type="submit" name="action" value="complet">Complet</button>
+      </form>
+    </li>
+    <?php if ($a['regulier']): ?>
+      <li>
+        <form method="post" action="php/actions_annonce.php">
+          <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+          <button class="dropdown-item" type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
+        </form>
+      </li>
+    <?php endif; ?>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalSupprimer" data-annonce-id="<?= (int)$a['id'] ?>">
+        Supprimer
+      </button>
+    </li>
+  </ul>
+</div>
+```
+
+> **Note :** L'action `Masquer` de la maquette Figma correspond à `pas_cette_semaine` (trajet régulier repoussé de 7 jours) ou `complet` (`places = 0`) dans `php/actions_annonce.php`.
+
+### C. `Menu point d'intérêt` → Bootstrap `dropdown` (`index.php`, `resultats.php`)
+
+Les 4 options du menu POI correspondent aux **4 premiers IDs de la table `lieux`** (`sql/schema.sql`) :
+- `1` → `IUT`
+- `2` → `Gare`
+- `3` → `Centre-ville`
+- `4` → `Resto U` *(libellé « Crous » dans la maquette Figma)*
+
+Un clic sur un élément du `dropdown` Bootstrap renseigne en JavaScript le champ `depart_libelle` (ou `arrivee_libelle`) et coche le radio `depart_id` (ou `arrivee_id`) correspondant.

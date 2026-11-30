@@ -73,3 +73,24 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 | ↳ `Description` | Label `top: 206px` (`#3478F6`) · Textarea `top: 244px`, `w: 520px`, `h: 82px` | `#FFFFFF`, `border: 1px solid #DEE2E6`, `rounded: 6px`, texte `#4E495B` |
 | **Bouton CTA (`Publier` / `Modifier`)** | `left: 864px`, `top: 442px`, `w: 288px`, `h: 48px` | Fond `#B08AE8`, `rounded: 6px`, `Golos Text 16px` `#FFFFFF` |
 | **Footer** | `top: 648px`, `h: 72px` | Fond `#000000` |
+
+---
+
+## 5. Intégration Squelette PHP (`publier.php` & `js/publier.js`) & Bootstrap 5
+
+La page `publier.php` (protégée par `exiger_connexion()`, traitée par `php/validation_publier.php`) gère à la fois la **création** et la **modification** (`?modifier=ID`) grâce au tableau `$d` en 3 étapes (défaut profil → annonce existante → `$_SESSION['saisie']`).
+
+- **Grille Bootstrap (`row g-4`)** :
+  - **Panneau gauche (`col-12 col-lg-6`) — Itinéraire & Horaires** :
+    - `type_trajet` (`ponctuel` | `regulier`, boutons radio ou `.btn-check`).
+    - `depart` et `arrivee` (`<select>` des lieux + option `+ Nouveau lieu` révélant `#nouveau-depart` / `#nouveau-arrivee` avec `*_libelle`, `*_lat`, `*_lon` via `js/publier.js` — une **Modal Bootstrap** d'aide peut expliquer comment récupérer les coordonnées GPS).
+    - `date` et `heure` (obligatoires).
+    - `#section-regulier` (affiché par `js/publier.js` si `regulier`) : `date_fin` et `jours[]` sur les **7 jours** `JOURS` (`lun..dim`, style `.btn-check` / pastilles).
+    - `aller_retour` (`oui` | `non`) + `#section-retour` (`heure_retour`).
+  - **Panneau droit (`col-12 col-lg-6`) — Places, Préférences & Contact** :
+    - `places` (`1` à `8`), `vehicule` (pré-rempli depuis le profil).
+    - **5 préférences** (`PREFERENCES` : `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` en `1`/`0`).
+    - `message` (`textarea`) et visibilité des coordonnées (`afficher_telephone`, `afficher_email` en `1`/`0`).
+- **Alertes & points de vigilance PHP** :
+  - Afficher `$_SESSION['erreurs']` dans une `.alert.alert-danger`.
+  - Penser à sécuriser `?modifier=` dans `publier.php` (`WHERE id = :id AND id_conducteur = :c`) et à styler la page de confirmation de `php/validation_publier.php` avec `entete.php`/`pied.php`.
