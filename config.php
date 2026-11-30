@@ -1,5 +1,5 @@
 <?php
-
+require_once 'secret.php';
 define('JOURS', ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']);
 define('AVATARS', ['avatar1.png', 'avatar2.png', 'avatar3.png', 'avatar4.png']);
 define('PREFERENCES', [

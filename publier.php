@@ -14,6 +14,7 @@
  *   3. si la validation a échoué : ce que l'utilisateur avait saisi
  * Le formulaire n'utilise ensuite que $d.
  */
+require_once 'secret.php';
 require_once 'config.php';
 $titre = 'Proposer un trajet';
 $u = exiger_connexion();

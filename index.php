@@ -6,7 +6,7 @@
  * veut changer les critères de recherche. Dans ce dernier cas, on préremplit
  * le formulaire.
  */
-
+require_once 'secret.php';
 require_once 'config.php';
 // Titre de la page, utilisé dans php/entete.php
 $titre = 'Covoiturage - Accueil';

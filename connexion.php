@@ -4,6 +4,7 @@
  * 
  * Pour démarrer le projet, il y a deux comptes crées.
  */
+require_once 'secret.php';
 require_once 'config.php';
 $titre = 'Connexion';
 require 'php/entete.php';

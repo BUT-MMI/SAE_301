@@ -7,6 +7,7 @@
  * - Pour les annonces périodiques : celles qui finissent aujourd'hui ou après
  * 
  */
+require_once 'secret.php';
 require_once 'config.php';
 $titre = 'Mes annonces';
 $u = exiger_connexion();

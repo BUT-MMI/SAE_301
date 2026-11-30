@@ -5,6 +5,7 @@
  * On peut mettre à jour le profil. Le formulaire est prérempli avec les données de la 
  * base de données. Certaines de ces informations sont préremplies dans le formulaire de publier.php
  */
+require_once 'secret.php';
 require_once 'config.php';
 $titre = 'Mon profil';
 $u = exiger_connexion();

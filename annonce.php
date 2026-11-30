@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once 'secret.php';
 $titre = 'Annonce';
 $pdo = getPDO();
 

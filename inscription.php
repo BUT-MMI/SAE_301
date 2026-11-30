@@ -4,6 +4,7 @@
  * 
  * On arrive à cette page via un lien ou après une validation ratée dans php/validation_inscription.php
  */
+require_once 'secret.php';
 require_once 'config.php';
 $titre = 'Inscription';
 require 'php/entete.php';

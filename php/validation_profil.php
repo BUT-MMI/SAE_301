@@ -1,4 +1,5 @@
 <?php
+require_once '../secret.php';
 require_once '../config.php';
 $u = exiger_connexion('../connexion.php');
 
