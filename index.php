@@ -55,10 +55,10 @@ $pois = [
 
 // 4 cartes Exemples de trajet (ordre & libellés de la maquette Mobile)
 $exemples = [
-    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT'],
-    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire'],
-    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare'],
-    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville'],
+    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'icone' => 'img/graduation-cap-solid-full.svg'],
+    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'icone' => 'img/bowl-food-solid-full.svg'],
+    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'icone' => 'img/train-solid-full.svg'],
+    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'icone' => 'img/map-regular-full.svg'],
 ];
 
 // Derniers trajets publiés
@@ -242,24 +242,7 @@ require 'php/entete.php';
                         data-example-poi-libelle="<?= e($ex['libelle']) ?>">
                     <div class="bb-example-visual w-100 flex-grow-1 d-flex align-items-center justify-content-center">
                         <span class="bb-example-icon-badge rounded-circle d-inline-flex align-items-center justify-content-center" aria-hidden="true">
-                            <?php if ($ex['id'] === 1): ?>
-                                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917z"/>
-                                    <path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/>
-                                </svg>
-                            <?php elseif ($ex['id'] === 4): ?>
-                                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M13 .5a.5.5 0 0 0-1 0V4H11V.5a.5.5 0 0 0-1 0V4H9V.5a.5.5 0 0 0-1 0v3c0 1.38.75 2.58 1.86 3.22V15.5a.5.5 0 0 0 1 0V6.72A3.74 3.74 0 0 0 13 3.5zM6 1c-1.1 0-2 1.12-2 2.5 0 1.12.6 2.07 1.43 2.38v9.62a.5.5 0 0 0 1 0V5.88C7.4 5.57 8 4.62 8 3.5 8 2.12 7.1 1 6 1"/>
-                                </svg>
-                            <?php elseif ($ex['id'] === 2): ?>
-                                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M2.5 1A1.5 1.5 0 0 0 1 2.5V11a2 2 0 0 0 2 2l-1 2v.5h2l1-2h6l1 2h2V15l-1-2a2 2 0 0 0 2-2V2.5A1.5 1.5 0 0 0 13.5 1zM3 3h4v4H3zm6 0h4v4H9zm-6 7.5a1 1 0 1 1 2 0 1 1 0 0 1-2 0m9-1a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
-                                </svg>
-                            <?php else: ?>
-                                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor">
-                                    <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                                </svg>
-                            <?php endif; ?>
+                            <img src="<?= e($ex['icone']) ?>" alt="" width="28" height="28">
                         </span>
                     </div>
                     <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis"><?= e($ex['titre']) ?></div>
