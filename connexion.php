@@ -17,6 +17,8 @@ require 'php/entete.php';
 <?php endif; ?>
 <form method="post" action="php/validation_connection.php">
     <p>
+        <form>
+            <div class="form-group">
         <label>Votre Email : <input type="email" name="email" required></label>
     </p>
     <p>
