@@ -33,7 +33,7 @@ require 'php/entete.php';
 <div class="container">
 <div class="row">
 <?php foreach ($annonces as $a): ?>
-    <div class="col-6">
+    <div class="col">
         <p>
             <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
         </p>

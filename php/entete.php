@@ -12,7 +12,7 @@ $page = basename($_SERVER['PHP_SELF']);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=SUSE+Mono:wght@700;800&display=swap" rel="stylesheet">
-    <link href="../main.css" rel="stylesheet">
+    <link href="/sae_301/main.css" rel="stylesheet">
     <?= $head_extra ?? '' ?>
     <title><?= e($titre ?? 'BlaBlamU - Covoiturage') ?></title>
 </head>
