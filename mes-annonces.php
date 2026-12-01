@@ -30,8 +30,10 @@ require 'php/entete.php';
     <p>Aucune annonce en cours.</p>
 <?php endif; ?>
 
+<div class="container">
+<div class="row">
 <?php foreach ($annonces as $a): ?>
-    <div class="container">
+    <div class="col-6">
         <p>
             <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
         </p>
@@ -69,5 +71,9 @@ require 'php/entete.php';
         </p>
     </div>
     <hr>
+
 <?php endforeach; ?>
+</div>
+</div>
+
 <?php require 'php/pied.php'; ?>
