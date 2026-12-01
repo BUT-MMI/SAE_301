@@ -1,0 +1,20 @@
+@font-face {
+  font-family: 'Monument Grotesk';
+  src: url('../assets/fonts/MonumentGrotesk-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --theme-color: #8039E9;
+  --bb-primary: #090B10;
+  --bb-primary-dark: #000000;
+  --bb-primary-light: #4E495B;
+  --bb-secondary: #3478F6;
+  --bb-secondary-dark: #0758A9;
+  --bb-secondary-light: #4BD8FF;
+  --bb-accent: #B08AE8;
+  --bb-accent-dark: #8039E9;
+  --bb-accent-light: #DAC4FB;
+}
