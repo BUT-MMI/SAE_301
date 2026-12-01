@@ -34,45 +34,45 @@ require 'php/entete.php';
     <div class="row g-3">
         <?php foreach ($annonces as $a): ?>
             <div class="col-12 col-lg-4">
-                <div class="card h-100">
-                <p>
-                    <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
-                </p>
-                <p>
-                    Départ : <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?>
-                </p>
-                <?php if ($a['aller_retour']): ?>
+                <button type="button" class="card">
+                    <img src="img/avatar1.png" class="card-img-top" alt="Image du trajet">
                     <p>
-                        Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?>
+                        <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
                     </p>
-                <?php endif; ?>
-                <?php if ($a['regulier']): ?>
                     <p>
-                        Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?>
+                        Départ : <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?>
                     </p>
-                <?php endif; ?>
+                    <?php if ($a['aller_retour']): ?>
+                        <p>
+                            Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?>
+                        </p>
+                    <?php endif; ?>
+                    <?php if ($a['regulier']): ?>
+                        <p>
+                            Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?>
+                        </p>
+                    <?php endif; ?>
 
-                <form method="post" action="php/actions_annonce.php">
-                    <input type="hidden" name="id" value="<?= $a['id'] ?>">
+                    <form method="post" action="php/actions_annonce.php">
+                        <input type="hidden" name="id" value="<?= $a['id'] ?>">
+                        <p>
+                            Places restantes : <?= $a['places'] ?>
+                            <button type="submit" name="action" value="moins">-</button>
+                            <button type="submit" name="action" value="plus">+</button>
+                        </p>
+                        <p>
+                            <button type="submit" name="action" value="complet">Marquer complet</button>
+                            <?php if ($a['regulier']): ?>
+                                <button type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
+                            <?php endif; ?>
+                            <button type="submit" name="action" value="supprimer">Supprimer</button>
+                        </p>
+                    </form>
                     <p>
-                        Places restantes : <?= $a['places'] ?>
-                        <button type="submit" name="action" value="moins">-</button>
-                        <button type="submit" name="action" value="plus">+</button>
+                        <a href="publier.php?modifier=<?= $a['id'] ?>">Modifier cette annonce</a>
                     </p>
-                    <p>
-                        <button type="submit" name="action" value="complet">Marquer complet</button>
-                        <?php if ($a['regulier']): ?>
-                            <button type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
-                        <?php endif; ?>
-                        <button type="submit" name="action" value="supprimer">Supprimer</button>
-                    </p>
-                </form>
-                <p>
-                    <a href="publier.php?modifier=<?= $a['id'] ?>">Modifier cette annonce</a>
-                </p>
+                </button>
             </div>
-            </div>
-            
         <?php endforeach; ?>
         </div>
     <hr>
