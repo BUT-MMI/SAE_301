@@ -17,17 +17,17 @@ require 'php/entete.php';
 <?php endif; ?>
 <form method="post" action="php/validation_connection.php">
     <p>
-        <label>Email : <input type="email" name="email" required></label>
+        <label>Votre Email : <input type="email" name="email" required></label>
     </p>
     <p>
-        <label>Mot de passe : <input type="password" name="mot_de_passe" required></label>
+        <label>Votre Mot de passe : <input type="password" name="mot_de_passe" required></label>
     </p>
     <p>
         <input type="submit" value="Se connecter">
     </p>
 </form>
 <p>
-    <a href="inscription.php">S'inscrire</a>
+    Vous n'avez pas de compte ? <a href="inscription.php">S'inscrire</a>
 </p>
 <p>
     <style>
