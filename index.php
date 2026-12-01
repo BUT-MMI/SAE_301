@@ -232,7 +232,7 @@ require 'php/entete.php';
 
 <!-- Section Exemples de trajet (4 cartes POI) -->
 <section aria-labelledby="titre-exemples" class="mb-5">
-    <h2 id="titre-exemples" class="mb-3">Exemples de trajet</h2>
+    <h2 id="titre-exemples" class="mb-3">Derniers trajets</h2>
     <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($exemples as $ex): ?>
             <div class="col">
