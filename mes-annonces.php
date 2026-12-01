@@ -25,13 +25,13 @@ $st->execute([':c' => $u['id']]);
 $annonces = $st->fetchAll();
 require 'php/entete.php';
 ?>
-<h1>Mes annonces</h1>
+<h1 class="monument-grotesk">Mes annonces</h1>
 <?php if (!$annonces): ?>
     <p>Aucune annonce en cours.</p>
 <?php endif; ?>
 
 <?php foreach ($annonces as $a): ?>
-    <div>
+    <div class="container">
         <p>
             <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
         </p>
