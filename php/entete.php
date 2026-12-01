@@ -5,6 +5,8 @@ $utilisateur = utilisateur_connecte();
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <link href="../main.css" rel="stylesheet">
+    <link href="../bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <title><?= e($titre ?? 'Covoiturage') ?></title>
 </head>
 <body>

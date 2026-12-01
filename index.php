@@ -36,8 +36,6 @@ function get($cle, $defaut="") {
 require 'php/entete.php';
 ?>
 
-<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-
 <h1>Covoiturage</h1>
 <p>
 <?php if ($u): ?>
