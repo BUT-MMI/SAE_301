@@ -35,7 +35,7 @@ require 'php/entete.php';
         <?php foreach ($annonces as $a): ?>
             <div class="col-12 col-lg-4">
                 <button type="button" class="card bb-card">
-                    <img src="assets/img/icon-settings.svg" class="icon-dropdown" alt="Icon dropdown">
+                    <img src="assets/img/icon-settings.svg" class="icon-dropdown position-absolute top-0 end-0 m-2" alt="Icon dropdown">
                     <img src="assets/img/avatar1.png" class="card-img-top" max-width="50" alt="Image du trajet">
                     <p>
                         <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
