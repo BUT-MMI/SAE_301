@@ -114,3 +114,7 @@ h2, .h2, h3, .h3 {
   border: 2px solid var(--secondary-color);
   border-radius: 10px;
 }
+
+.button-primary {
+  color:#B08AE8;
+}
