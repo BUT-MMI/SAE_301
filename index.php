@@ -55,10 +55,10 @@ $pois = [
 
 // 4 cartes Exemples de trajet (ordre & libellés de la maquette Mobile)
 $exemples = [
-    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'image' => 'assets/img/bb_iut.jpg'],
-    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'image' => 'assets/img/bb_ru.jpg'],
-    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'image' => 'assets/img/bb_gare.png'],
-    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'image' => 'assets/img/bb_centre_ville.jpg'],
+    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'image' => 'assets/img/bb_iut.jpg', 'icone' => 'assets/img/graduation-cap-solid-full.svg'],
+    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'image' => 'assets/img/bb_ru.jpg', 'icone' => 'assets/img/bowl-food-solid-full.svg'],
+    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'image' => 'assets/img/bb_gare.png', 'icone' => 'assets/img/train-solid-full.svg'],
+    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'image' => 'assets/img/bb_centre_ville.jpg', 'icone' => 'assets/img/map-regular-full.svg'],
 ];
 
 // Derniers trajets publiés
@@ -106,9 +106,7 @@ require 'php/entete.php';
                                             aria-expanded="false"
                                             aria-label="Choisir un point d'intérêt de départ"
                                             title="Points d'intérêt">
-                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                                        </svg>
+                                        <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <?php foreach ($pois as $poi): ?>
@@ -147,9 +145,7 @@ require 'php/entete.php';
                                             aria-expanded="false"
                                             aria-label="Choisir un point d'intérêt d'arrivée"
                                             title="Points d'intérêt">
-                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                                            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
-                                        </svg>
+                                        <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <?php foreach ($pois as $poi): ?>
@@ -169,15 +165,12 @@ require 'php/entete.php';
                         </div>
                     </div>
 
-                    <!-- Bouton Inversion Mobile -->
                     <button type="button"
                             class="btn rounded-circle border-0 p-0 d-inline-flex d-lg-none align-items-center justify-content-center flex-shrink-0 bb-invert-btn"
                             id="btn-inverser"
                             aria-label="Inverser départ et arrivée"
                             title="Inverser départ et arrivée">
-                        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M11.5 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L11 2.707V14.5a.5.5 0 0 0 .5.5m-7-14a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L4 13.293V1.5a.5.5 0 0 1 .5-.5"/>
-                        </svg>
+                        <img src="assets/icons/arrow-down-up.svg" alt="" width="20" height="20" aria-hidden="true">
                     </button>
                 </div>
             </div>
@@ -187,9 +180,7 @@ require 'php/entete.php';
                 <label for="date" class="form-label text-secondary d-none d-lg-block mb-1">Partir :</label>
                 <div class="bb-datetime-field d-flex align-items-center gap-1 px-2">
                     <span class="text-secondary d-inline-flex d-lg-none flex-shrink-0 me-1" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M2 2a1 1 0 0 0-1 1v1h14V3a1 1 0 0 0-1-1zm13 3H1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z"/>
-                        </svg>
+                        <img src="assets/icons/calendar4.svg" alt="" width="16" height="16" aria-hidden="true">
                     </span>
                     <input type="date"
                            class="form-control border-0 shadow-none bg-transparent px-1 bb-datetime-input"
@@ -235,7 +226,10 @@ require 'php/entete.php';
                     <div class="bb-card-media w-100 flex-grow-1">
                         <img src="<?= e($ex['image']) ?>" alt="<?= e($ex['titre']) ?>" class="w-100 h-100 object-fit-cover d-block">
                     </div>
-                    <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis"><?= e($ex['titre']) ?></div>
+                    <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis d-flex align-items-center gap-2">
+                        <img src="<?= e($ex['icone']) ?>" alt="" width="18" height="18" class="flex-shrink-0" aria-hidden="true">
+                        <span class="text-truncate"><?= e($ex['titre']) ?></span>
+                    </div>
                 </button>
             </div>
         <?php endforeach; ?>
