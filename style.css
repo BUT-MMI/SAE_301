@@ -61,7 +61,8 @@ body {
 
 /* TITLES --------------------------------------*/
 
-h1, .h1 {
+h1,
+.h1 {
   font-family: var(--font-heading);
   font-weight: 800;
   color: var(--blanc);
@@ -69,7 +70,10 @@ h1, .h1 {
   font-size: 32px;
 }
 
-h2, .h2, h3, .h3 {
+h2,
+.h2,
+h3,
+.h3 {
   font-family: var(--font-heading);
   font-weight: 700;
   color: var(--secondary-color);
@@ -79,11 +83,15 @@ h2, .h2, h3, .h3 {
 
 /* NAVBAR --------------------------------------*/
 
-.bb-navbar .nav-link { color: var(--blanc); }
+.bb-navbar .nav-link {
+  color: var(--blanc);
+}
+
 .bb-navbar .nav-link:hover,
 .bb-navbar .nav-link:focus-visible,
-.bb-navbar .nav-link.active { color: var(--accent-light) !important; }
-
+.bb-navbar .nav-link.active {
+  color: var(--accent-light) !important;
+}
 
 /* CARDS ----------------------------------------*/
 
@@ -94,13 +102,40 @@ h2, .h2, h3, .h3 {
   color: var(--body-base);
 }
 
+.bb-card-interactive,
+.bb-example-card,
+.bb-trip-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bb-card-interactive:hover,
+.bb-card-interactive:focus-visible,
+.bb-example-card:hover,
+.bb-example-card:focus-visible,
+.bb-trip-card:hover,
+.bb-trip-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(52, 120, 246, 0.25);
+}
+
+.bb-card-media {
+  height: 120px;
+  overflow: hidden;
+}
+
+.bb-card-footer,
+.bb-example-label {
+  border-top: 2px solid var(--secondary-color);
+}
+
+.bb-example-card {
+  min-height: 167px;
+}
+
 /* ICON  ----------------------------------------*/
 
 .icon-dropdown {
   width: 10vw;
-  padding: 0;
-  top: 0;
-  margin-right: 0;
 }
 
 /* BOUTONS --------------------------------------*/
@@ -122,6 +157,75 @@ h2, .h2, h3, .h3 {
   font-weight: 600;
 }
 
+.bb-poi-btn {
+  width: 40px;
+  height: 40px;
+  background-color: var(--surface-muted);
+  color: var(--primary-color);
+}
+
+.bb-poi-btn:hover,
+.bb-poi-btn:focus-visible,
+.bb-poi-btn.show {
+  background-color: var(--accent-color);
+  color: var(--blanc);
+}
+
+.bb-invert-btn {
+  width: 44px;
+  height: 44px;
+  background-color: var(--accent-color);
+  color: var(--blanc);
+}
+
+.bb-invert-btn:hover,
+.bb-invert-btn:focus-visible {
+  background-color: var(--accent-dark);
+  color: var(--blanc);
+}
+
+.bb-invert-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.bb-invert-btn.is-rotated svg {
+  transform: rotate(180deg);
+}
+
+.bb-search-submit {
+  height: 44px;
+  max-width: 272px;
+}
+
+/* FORMULAIRES & RECHERCHE ----------------------*/
+
+.bb-itinerary-group,
+.bb-datetime-field {
+  background-color: var(--blanc);
+  border: 2px solid var(--secondary-color);
+  border-radius: 14px;
+}
+
+.bb-location-depart {
+  border-bottom: 1px solid #C5CBD2;
+}
+
+.bb-location-input,
+.bb-datetime-input {
+  color: var(--body-base);
+  font-size: 15px;
+}
+
+.bb-location-input::placeholder {
+  color: var(--body-base);
+  opacity: 0.85;
+}
+
+.bb-field-flash {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
 /* MODALS ---------------------------------------*/
 
 .modal-content.bb-modal {
@@ -134,15 +238,62 @@ h2, .h2, h3, .h3 {
 /* MEDIAS-- --------------------------------------*/
 
 @media (min-width: 992px) {
-  h1, .h1 { font-size: 40px; }
-  h2, .h2 { font-size: 28px; }
-  h3, .h3 { font-size: 24px; }
+
+  h1,
+  .h1 {
+    font-size: 40px;
+  }
+
+  h2,
+  .h2 {
+    font-size: 28px;
+  }
+
+  h3,
+  .h3 {
+    font-size: 24px;
+  }
+
+  .bb-search-panel {
+    background-color: var(--primary-dark);
+    border-radius: 8px;
+    padding: 18px 24px 24px;
+  }
+
+  .bb-itinerary-group {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .bb-location-field,
+  .bb-datetime-field {
+    background-color: var(--blanc);
+    border: 0;
+    border-radius: 6px;
+    height: 48px;
+  }
+
+  .bb-location-depart {
+    border-bottom: 0;
+  }
+
+  .bb-search-submit {
+    height: 48px;
+    max-width: none;
+  }
+
+  .bb-example-card {
+    min-height: 200px;
+  }
+
+  .bb-card-media {
+    height: 150px;
+  }
 }
 
 @media (min-width: 1200px) {
-  .bb-container { max-width: 1152px; }
+  .bb-container {
+    max-width: 1152px;
+  }
 }
-
-
-
-
