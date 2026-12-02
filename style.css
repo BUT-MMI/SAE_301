@@ -77,20 +77,19 @@ h2, .h2, h3, .h3 {
   font-size: 24px;
 }
 
-@media (min-width: 992px) {
-  h1, .h1 { font-size: 40px; }
-  h2, .h2 { font-size: 28px; }
-  h3, .h3 { font-size: 24px; }
-}
-
-@media (min-width: 1200px) {
-  .bb-container { max-width: 1152px; }
-}
+/* NAVBAR --------------------------------------*/
 
 .bb-navbar .nav-link { color: var(--blanc); }
 .bb-navbar .nav-link:hover,
 .bb-navbar .nav-link:focus-visible,
 .bb-navbar .nav-link.active { color: var(--accent-light) !important; }
+
+
+/* CARDS ----------------------------------------*/
+
+
+
+/* BOUTONS --------------------------------------*/
 
 .btn-bb-primary {
   --bs-btn-bg: var(--accent-color);
@@ -116,6 +115,8 @@ h2, .h2, h3, .h3 {
   color: var(--body-base);
 }
 
+/* MODALS ---------------------------------------*/
+
 .modal-content.bb-modal {
   background-color: var(--primary-dark);
   color: var(--blanc);
@@ -123,6 +124,18 @@ h2, .h2, h3, .h3 {
   border-radius: 10px;
 }
 
-.btn btn-primary {
-  color:#B08AE8;
+/* MEDIAS-- --------------------------------------*/
+
+@media (min-width: 992px) {
+  h1, .h1 { font-size: 40px; }
+  h2, .h2 { font-size: 28px; }
+  h3, .h3 { font-size: 24px; }
 }
+
+@media (min-width: 1200px) {
+  .bb-container { max-width: 1152px; }
+}
+
+
+
+
