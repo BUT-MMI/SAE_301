@@ -34,8 +34,8 @@ require 'php/entete.php';
     <div class="row g-3">
         <?php foreach ($annonces as $a): ?>
             <div class="col-12 col-lg-4">
-                <button type="button" class="card">
-                    <img src="img/avatar1.png" class="card-img-top" alt="Image du trajet">
+                <button type="button" class="card bb-card">
+                    <img src="assets/img/avatar1.png" class="card-img-top" max-width="50" alt="Image du trajet">
                     <p>
                         <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
                     </p>

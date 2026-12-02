@@ -73,7 +73,7 @@ require 'php/entete.php';
     <?php endforeach; ?>
 
     <h2>Conducteur</h2>
-    <img src="img/<?= e($a['avatar']) ?>" alt="Avatar" width="80">
+    <img src="assets/img/<?= e($a['avatar']) ?>" alt="Avatar" width="80">
     <p>
         <?= e($a['prenom']) ?> <?= e($a['nom']) ?>
     </p>
