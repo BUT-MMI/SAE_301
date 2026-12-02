@@ -61,19 +61,19 @@ body {
 
 /* TITLES --------------------------------------*/
 
-h1,
-.h1 {
+h1, .h1 {
   font-family: var(--font-heading);
   font-weight: 800;
   color: var(--blanc);
   line-height: 1;
-  font-size: 32px;
+  font-size: 40px;
 }
 
-h2,
-.h2,
-h3,
-.h3 {
+h2, .h2 {
+    font-size: 28px;
+  }
+
+h2, .h2, h3, .h3 {
   font-family: var(--font-heading);
   font-weight: 700;
   color: var(--secondary-color);
@@ -171,6 +171,12 @@ h3,
   color: var(--blanc);
 }
 
+.bb-poi-btn:hover img,
+.bb-poi-btn:focus-visible img,
+.bb-poi-btn.show img {
+  filter: brightness(0) invert(1);
+}
+
 .bb-invert-btn {
   width: 44px;
   height: 44px;
@@ -184,11 +190,13 @@ h3,
   color: var(--blanc);
 }
 
-.bb-invert-btn svg {
+.bb-invert-btn svg,
+.bb-invert-btn img {
   transition: transform 0.2s ease;
 }
 
-.bb-invert-btn.is-rotated svg {
+.bb-invert-btn.is-rotated svg,
+.bb-invert-btn.is-rotated img {
   transform: rotate(180deg);
 }
 
@@ -239,20 +247,6 @@ h3,
 
 @media (min-width: 992px) {
 
-  h1,
-  .h1 {
-    font-size: 40px;
-  }
-
-  h2,
-  .h2 {
-    font-size: 28px;
-  }
-
-  h3,
-  .h3 {
-    font-size: 24px;
-  }
 
   .bb-search-panel {
     background-color: var(--primary-dark);
