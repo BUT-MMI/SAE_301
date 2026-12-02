@@ -25,11 +25,7 @@ $page = basename($_SERVER['PHP_SELF']);
             </a>
 
             <button class="navbar-toggler border-0 p-1 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Ouvrir le menu">
-                <svg width="32" height="26" viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect y="1" width="32" height="3" rx="1.5" fill="#8039E9"/>
-                    <rect y="11.5" width="32" height="3" rx="1.5" fill="#8039E9"/>
-                    <rect y="22" width="32" height="3" rx="1.5" fill="#8039E9"/>
-                </svg>
+                <img src="assets/icons/menu-burger.svg" alt="" width="32" height="26" aria-hidden="true">
             </button>
 
             <div class="collapse navbar-collapse">
@@ -65,9 +61,7 @@ $page = basename($_SERVER['PHP_SELF']);
     <div class="offcanvas-header border-bottom border-secondary border-opacity-50 py-3">
         <div class="d-flex align-items-center gap-3">
             <span class="rounded-circle bg-secondary-subtle text-dark d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:43px;height:43px;" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
-                </svg>
+                <img src="assets/icons/person.svg" alt="" width="20" height="20" aria-hidden="true">
             </span>
             <?php if ($utilisateur): ?>
                 <span class="fw-semibold text-white" id="mobileMenuLabel"><?= e($utilisateur['prenom']) ?></span>

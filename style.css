@@ -171,6 +171,12 @@ h2, .h2, h3, .h3 {
   color: var(--blanc);
 }
 
+.bb-poi-btn:hover img,
+.bb-poi-btn:focus-visible img,
+.bb-poi-btn.show img {
+  filter: brightness(0) invert(1);
+}
+
 .bb-invert-btn {
   width: 44px;
   height: 44px;
@@ -184,11 +190,13 @@ h2, .h2, h3, .h3 {
   color: var(--blanc);
 }
 
-.bb-invert-btn svg {
+.bb-invert-btn svg,
+.bb-invert-btn img {
   transition: transform 0.2s ease;
 }
 
-.bb-invert-btn.is-rotated svg {
+.bb-invert-btn.is-rotated svg,
+.bb-invert-btn.is-rotated img {
   transform: rotate(180deg);
 }
 
