@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-/* VARIABLES ----------------------------------*/
+/* VARIABLES -------------------------------------*/
 
 :root {
   --theme-color: #8039E9;
@@ -44,16 +44,22 @@
   --bs-border-radius: 6px;
 }
 
+/* RESETS --------------------------------------*/
+
 a {
   color: inherit;
   text-decoration: none;
 }
+
+/* BODY ----------------------------------------*/
 
 body {
   background-color: var(--primary-color);
   color: var(--blanc);
   font-family: var(--font-body);
 }
+
+/* TITLES --------------------------------------*/
 
 h1, .h1 {
   font-family: var(--font-heading);
@@ -71,20 +77,19 @@ h2, .h2, h3, .h3 {
   font-size: 24px;
 }
 
-@media (min-width: 992px) {
-  h1, .h1 { font-size: 40px; }
-  h2, .h2 { font-size: 28px; }
-  h3, .h3 { font-size: 24px; }
-}
-
-@media (min-width: 1200px) {
-  .bb-container { max-width: 1152px; }
-}
+/* NAVBAR --------------------------------------*/
 
 .bb-navbar .nav-link { color: var(--blanc); }
 .bb-navbar .nav-link:hover,
 .bb-navbar .nav-link:focus-visible,
 .bb-navbar .nav-link.active { color: var(--accent-light) !important; }
+
+
+/* CARDS ----------------------------------------*/
+
+
+
+/* BOUTONS --------------------------------------*/
 
 .btn-bb-primary {
   --bs-btn-bg: var(--accent-color);
@@ -103,6 +108,10 @@ h2, .h2, h3, .h3 {
   font-weight: 600;
 }
 
+.btn-bb-primary-2 {
+
+}
+
 .bb-card {
   background-color: var(--blanc);
   border: 2px solid var(--secondary-color);
@@ -110,10 +119,27 @@ h2, .h2, h3, .h3 {
   color: var(--body-base);
 }
 
+/* MODALS ---------------------------------------*/
+
 .modal-content.bb-modal {
   background-color: var(--primary-dark);
   color: var(--blanc);
   border: 2px solid var(--secondary-color);
   border-radius: 10px;
 }
+
+/* MEDIAS-- --------------------------------------*/
+
+@media (min-width: 992px) {
+  h1, .h1 { font-size: 40px; }
+  h2, .h2 { font-size: 28px; }
+  h3, .h3 { font-size: 24px; }
+}
+
+@media (min-width: 1200px) {
+  .bb-container { max-width: 1152px; }
+}
+
+
+
 
