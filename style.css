@@ -87,7 +87,12 @@ h2, .h2, h3, .h3 {
 
 /* CARDS ----------------------------------------*/
 
-
+.bb-card {
+  background-color: var(--blanc);
+  border: 2px solid var(--secondary-color);
+  border-radius: 10px;
+  color: var(--body-base);
+}
 
 /* BOUTONS --------------------------------------*/
 
@@ -106,17 +111,6 @@ h2, .h2, h3, .h3 {
   --bs-btn-disabled-opacity: 0.55;
   border-radius: 6px;
   font-weight: 600;
-}
-
-.btn-bb-primary-2 {
-
-}
-
-.bb-card {
-  background-color: var(--blanc);
-  border: 2px solid var(--secondary-color);
-  border-radius: 10px;
-  color: var(--body-base);
 }
 
 /* MODALS ---------------------------------------*/
