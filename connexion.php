@@ -25,7 +25,9 @@ require 'php/entete.php';
         <label>Votre Mot de passe : <input type="password" name="mot_de_passe" required></label>
     </p>
     <p>
-        <button type="button" class="btn-bb-primary">Se connecter</button>
+        <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center">
+            <button type="submit" class="btn btn-bb-primary w-50 bb-search-submit">Se connecter</button>
+        </div>
     </p>
 </form>
 <p>
