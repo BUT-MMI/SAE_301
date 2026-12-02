@@ -108,6 +108,10 @@ h2, .h2, h3, .h3 {
   font-weight: 600;
 }
 
+.btn-bb-primary-2 {
+
+}
+
 .bb-card {
   background-color: var(--blanc);
   border: 2px solid var(--secondary-color);
