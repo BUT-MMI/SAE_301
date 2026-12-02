@@ -38,36 +38,21 @@ require 'php/entete.php';
                 <div class="col-12 col-md-6">
                     <label for="nom" class="form-label text-secondary mb-1">Nom :</label>
                     <input class="form-control" type="text" id="nom" name="nom" value="<?= e($p['nom']) ?>" required>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label for="formation" class="form-label text-secondary mb-1">Diplôme :</label>
-                    <select class="form-select" id="formation" name="formation">
-                        <option value="MMI"<?= selected($p['formation'] == "MMI") ?>>MMI</option>
-                        <option value="Info"<?= selected($p['formation'] == "Info") ?>>Info</option>
-                    </select>
-                </div>
-                <div class="col-12 col-md-6">
-                    <label for="annee" class="form-label text-secondary mb-1">Année :</label>
-                    <select class="form-select" id="annee" name="annee">
-                        <option value="1"<?= selected($p['annee'] == "1") ?>>1</option>
-                        <option value="2"<?= selected($p['annee'] == "2") ?>>2</option>
-                        <option value="3"<?= selected($p['annee'] == "3") ?>>3</option>
-                    </select>
-                </div>
+                 </div>
                 <div class="col-12 col-md-6">
                     <label for="telephone" class="form-label text-secondary mb-1">Téléphone :</label>
                     <input class="form-control" type="tel" id="telephone" name="telephone" value="<?= e($p['telephone']) ?>">
                 </div>
                 <div class="col-12 col-md-6">
-                    <label for="vehicule" class="form-label text-secondary mb-1">Véhicule :</label>
-                    <input class="form-control" type="text" id="vehicule" name="vehicule" value="<?= e($p['vehicule']) ?>">
+                    <label for="email" class="form-label text-secondary mb-1">Email :</label>
+                    <input class="form-control" type="email" id="email" name="email" value="<?= e($p['email']) ?>" required>
                 </div>
-                <div class="col-12">
-                    <label for="bio" class="form-label text-secondary mb-1">Bio :</label>
-                    <textarea class="form-control" id="bio" name="bio" rows="3"><?= e($p['bio']) ?></textarea>
+                <div class="col-12 col-md-6 col-md-justify-center">
+                    <label for="motdepasse" class="form-label text-secondary mb-1">Mot de passe :</label>
+                    <input class="form-control" type="password" id="motdepasse" name="motdepasse" value="<?= e($p['motdepasse']) ?>" required>
                 </div>
-                <div class="col-12 col-md-7 mx-auto mt-4">
-                    <input class="btn btn-bb-primary w-100" type="submit" value="Enregistrer">
+                <div class="col-4 col-md-7 mx-auto mt-4">
+                    <input class="btn btn-bb-primary w-100" type="submit" value="Modifier">
                 </div>
             </div>
         </form>
