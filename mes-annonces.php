@@ -34,20 +34,22 @@ require 'php/entete.php';
     <div class="row g-3">
         <?php foreach ($annonces as $a): ?>
             <div class="col-6 col-lg-4">
-                <button type="button" class="card bb-card"> 
+                <div type="button" class="card bb-card">
 
-                    <div class="dropdown">
-                        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <div class="dropdown position-absolute top-0 end-0">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img src="assets/img/icon-settings.svg" alt="Icône">
                         </button>
-                        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                            <a class="dropdown-item" href="#">Action</a>
-                            <a class="dropdown-item" href="#">Another action</a>
-                            <a class="dropdown-item" href="#">Something else here</a>
-                        </div>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Modifier</a></li>
+                            <li><a class="dropdown-item" href="#">Marquer complet</a></li>
+                            <li><a class="dropdown-item" href="#">Masquer</a></li>
+                            <li><a class="dropdown-item" href="#">Supprimer</a></li>
+                        </ul>
                     </div>
 
                     <img src="assets/img/avatar1.png" class="card-img-top" max-width="50" alt="Image du trajet">
+                    
                     <p>
                         <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
                     </p>
@@ -83,7 +85,7 @@ require 'php/entete.php';
                     <p>
                         <a href="publier.php?modifier=<?= $a['id'] ?>">Modifier cette annonce</a>
                     </p>
-                </button>
+                </div>
             </div>
         <?php endforeach; ?>
         </div>
