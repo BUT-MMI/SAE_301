@@ -55,10 +55,10 @@ $pois = [
 
 // 4 cartes Exemples de trajet (ordre & libellés de la maquette Mobile)
 $exemples = [
-    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'icone' => 'assets/img/graduation-cap-solid-full.svg'],
-    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'icone' => 'assets/img/bowl-food-solid-full.svg'],
-    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'icone' => 'assets/img/train-solid-full.svg'],
-    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'icone' => 'assets/img/map-regular-full.svg'],
+    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'image' => 'assets/img/bb_iut.jpg'],
+    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'image' => 'assets/img/bb_ru.jpg'],
+    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'image' => 'assets/img/bb_gare.png'],
+    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'image' => 'assets/img/bb_centre_ville.jpg'],
 ];
 
 // Derniers trajets publiés
@@ -73,14 +73,6 @@ $sql = "SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
 $resultats = $pdo->query($sql)->fetchAll();
 
 $scripts = ['js/accueil.js'];
-
-ob_start();
-?>
-<style>
-/** TODO: Remplacer tout le CSS sur discord, le mettre dans main.css */
-</style>
-<?php
-$head_extra = ob_get_clean();
 
 require 'php/entete.php';
 ?>
@@ -237,13 +229,11 @@ require 'php/entete.php';
         <?php foreach ($exemples as $ex): ?>
             <div class="col">
                 <button type="button"
-                        class="card bb-card bb-example-card p-0 text-start w-100 h-100 overflow-hidden d-flex flex-column"
+                        class="card bb-card bb-card-interactive bb-example-card p-0 text-start w-100 h-100 overflow-hidden d-flex flex-column"
                         data-example-poi-id="<?= (int)$ex['id'] ?>"
                         data-example-poi-libelle="<?= e($ex['libelle']) ?>">
-                    <div class="bb-example-visual w-100 flex-grow-1 d-flex align-items-center justify-content-center">
-                        <span class="bb-example-icon-badge rounded-circle d-inline-flex align-items-center justify-content-center" aria-hidden="true">
-                            <img src="<?= e($ex['icone']) ?>" alt="" width="28" height="28">
-                        </span>
+                    <div class="bb-card-media w-100 flex-grow-1">
+                        <img src="<?= e($ex['image']) ?>" alt="<?= e($ex['titre']) ?>" class="w-100 h-100 object-fit-cover d-block">
                     </div>
                     <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis"><?= e($ex['titre']) ?></div>
                 </button>
