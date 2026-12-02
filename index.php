@@ -55,10 +55,10 @@ $pois = [
 
 // 4 cartes Exemples de trajet (ordre & libellés de la maquette Mobile)
 $exemples = [
-    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'icone' => 'img/graduation-cap-solid-full.svg'],
-    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'icone' => 'img/bowl-food-solid-full.svg'],
-    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'icone' => 'img/train-solid-full.svg'],
-    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'icone' => 'img/map-regular-full.svg'],
+    ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'icone' => 'assets/img/graduation-cap-solid-full.svg'],
+    ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'icone' => 'assets/img/bowl-food-solid-full.svg'],
+    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'icone' => 'assets/img/train-solid-full.svg'],
+    ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'icone' => 'assets/img/map-regular-full.svg'],
 ];
 
 // Derniers trajets publiés
@@ -297,7 +297,7 @@ require 'php/entete.php';
                         </div>
 
                         <div class="bb-card-footer bg-white px-3 py-2 d-flex align-items-center gap-2">
-                            <img src="img/<?= e($r['avatar']) ?>" alt="" width="30" height="30" class="rounded-circle object-fit-cover border flex-shrink-0">
+                            <img src="assets/img/<?= e($r['avatar']) ?>" alt="" width="30" height="30" class="rounded-circle object-fit-cover border flex-shrink-0">
                             <div class="text-truncate small">
                                 <span class="fw-semibold text-dark"><?= e($r['prenom']) ?></span>
                                 <span> · <?= e($r['formation']) ?> <?= (int)$r['annee'] ?></span>
