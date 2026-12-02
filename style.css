@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-/* VARIABLES ----------------------------------*/
+/* VARIABLES -------------------------------------*/
 
 :root {
   --theme-color: #8039E9;
@@ -44,16 +44,22 @@
   --bs-border-radius: 6px;
 }
 
+/* RESETS --------------------------------------*/
+
 a {
   color: inherit;
   text-decoration: none;
 }
+
+/* BODY ----------------------------------------*/
 
 body {
   background-color: var(--primary-color);
   color: var(--blanc);
   font-family: var(--font-body);
 }
+
+/* TITLES --------------------------------------*/
 
 h1, .h1 {
   font-family: var(--font-heading);
