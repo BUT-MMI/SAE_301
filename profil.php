@@ -22,7 +22,7 @@ require 'php/entete.php';
     <main class="container my-5 flex-grow-1">
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-6">
-                <h1 class="h3 text-center mb-4 d-none d-md-block">Profil</h1>
+                <h1 class="h3 text-center text-white mb-4 d-none d-md-block">Profil</h1>
 
                 <div class=" bg-white card text-dark mb-3">
                     <div class="card-body d-flex align-items-center gap-3">
@@ -35,8 +35,8 @@ require 'php/entete.php';
                 </div>
 
                 <div class="list-group">
-                    <a href="informations.php" class="bg-white list-group-item list-group-item-action">Informations</a>
-                    <a href="preferences.php" class="bg-white list-group-item list-group-item-action">Préférences</a>
+                    <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Informations</a>
+                    <a href="preferences.php" class="bg-white list-group-item list-group-item-action">👤 Préférences</a>
                 </div>
             </div>
         </div>
