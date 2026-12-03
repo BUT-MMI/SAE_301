@@ -16,32 +16,24 @@ require 'php/entete.php';
     </p>
 <?php endif; ?>
 <form method="post" action="php/validation_connection.php">
-    <p>
-        <form>
-            <div class="form-group">
-                <label>Votre Email :</label>
-                <input type="email" class="form-control" placeholder="exemple@email.com" name="email" required>
-        </div>
-    </p>
+    <div class="form-group mb-3">
+        <label for="email">Votre Email :</label>
+        <input type="email" class="form-control" id="email" placeholder="exemple@email.com" name="email" required>
+    </div>
 
-    <p>
-        <div class="form-group">
-            <label>Votre Mot de passe :</label>
-            <input type="password" class="form-control" placeholder="Mot de passe" name="mot_de_passe" required>
-        </div>
-    </p>
+    <div class="form-group mb-3">
+        <label for="mot_de_passe">Votre Mot de passe :</label>
+        <input type="password" class="form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
+    </div>
 
-    <div class="form-group form-check">
-    <input type="checkbox" class="form-check-input" id="exampleCheck1">
-    <label class="form-check-label" for="exampleCheck1">Afficher mot de passe</label>
-  </div>
-</form>
+    <div class="form-group form-check mb-3">
+        <input type="checkbox" class="form-check-input" id="exampleCheck1">
+        <label class="form-check-label" for="exampleCheck1">Afficher mot de passe</label>
+    </div>
 
-    <p>
-        <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center">
-            <button type="submit" class="btn btn-bb-primary w-100 bb-search-submit">Se connecter</button>
-        </div>
-    </p>
+    <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
+        <button type="submit" class="btn btn-bb-primary w-100 bb-search-submit">Se connecter</button>
+    </div>
 </form>
 <p>
     Vous n'avez pas de compte ? <a href="inscription.php">S'inscrire</a>
