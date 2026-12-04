@@ -17,12 +17,12 @@ require 'php/entete.php';
 <?php endif; ?>
 
 <form method="post" action="php/validation_connection.php">
-    <div class="form-group col-12 col-md-6 mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto">
         <label for="email">Votre Email :</label>
         <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
 
-    <div class="form-group col-12 col-md-6 mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto">
         <label for="mot_de_passe">Votre Mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
     </div>
@@ -34,9 +34,9 @@ require 'php/entete.php';
     </div>
 
 </form>
-<p>
+<div class="inscription col-12 col-md-6 mb-3 mx-auto">
     Vous n'avez pas de compte ? <a href="inscription.php">S'inscrire</a>
-</p>
+</div>
 <p>
     <style>
         .select { user-select: all; }
