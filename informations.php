@@ -18,7 +18,7 @@ require 'php/entete.php';
 <div class="row justify-content-center">
     <section class="col-12 col-md-10 col-lg-8">
         <a href="profil.php" class="d-inline-block small mb-3">&lt; Retour</a>
-        <h1 class="h4 text-center mb-4">Mes informations</h1>
+        <h1 class="text-center mb-4">Mes informations</h1>
 
         <?php if (isset($_GET['ok'])): ?>
             <p class="alert alert-success py-2" role="status">Informations mises à jour.</p>
@@ -58,3 +58,5 @@ require 'php/entete.php';
         </form>
     </section>
 </div>
+<script src="bootstrap/js/bootstrap.bundle.min.js"></script>
+<?php require 'php/pied.php'; ?>
