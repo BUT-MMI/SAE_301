@@ -18,19 +18,19 @@ require 'php/entete.php';
 <form method="post" action="php/validation_inscription.php">
     <div class="form-group mb-3">
         <label>Votre Email :</label>
-        <input type="email" class="form-control" id="email" placeholder="@etu.univ-amu.fr" name="email" required>
+        <input type="email" class="form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
     <div class="form-group mb-3">
         <label>Votre mot de passe (6 caractères min.) :</label>
-        <input type="password" name="mot_de_passe" required>
+        <input type="password" class="form-control" id="mot_de_passe" name="mot_de_passe" required>
     </div>
     <div class="form-group mb-3">
-        <label>prénom :</label>
-        <input type="text" name="prenom" required>
+        <label>Prénom :</label>
+        <input type="text" class="form-control" id="prénom" name="prenom" required>
 </div>
     <div class="form-group mb-3">
-        <label>nom :</label>
-        <input type="text" name="nom" required>
+        <label>Nom :</label>
+        <input type="text" class="form-control" id="nom" name="nom" required>
 </div>
     <p>
         <label>Diplôme :
