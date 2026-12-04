@@ -16,11 +16,12 @@ require 'php/entete.php';
     </p>
 <?php endif; ?>
 <form method="post" action="php/validation_inscription.php">
+    <div class="form-group mb-3">
+        <label>Votre Email :</label>
+        <input type="email" class="form-control" id="email" placeholder="@etu.univ-amu.fr" name="email" required>
+    </div>
     <p>
-        <label>Email (@etu.univ-amu.fr) : <input type="email" name="email" required></label>
-    </p>
-    <p>
-        <label>Mot de passe (6 caractères min.) : <input type="password" name="mot_de_passe" required></label>
+        <label>Votre Mot de passe (6 caractères min.) : <input type="password" name="mot_de_passe" required></label>
     </p>
     <p>
         <label>Prénom : <input type="text" name="prenom" required></label>
