@@ -18,18 +18,15 @@ require 'php/entete.php';
 <form method="post" action="php/validation_connection.php">
     <div class="form-group mb-3">
         <label for="email">Votre Email :</label>
-        <input type="email" class="form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
+        <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
 
     <div class="form-group mb-3">
         <label for="mot_de_passe">Votre Mot de passe :</label>
-        <input type="password" class="form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
+        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
     </div>
 
-    <div class="form-group form-check mb-3">
-        <input type="checkbox" class="form-check-input" id="exampleCheck1">
-        <label class="form-check-label" for="exampleCheck1">Afficher mot de passe</label>
-    </div>
+    
 
     <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
         <button type="submit" class="btn btn-bb-primary w-100">Se connecter</button>
