@@ -133,10 +133,18 @@ h3, .h3 {
 }
 
 .bb-map-box {
+  position: relative;
+  z-index: 0;
+  background-color: #E9ECEF;
   border: 2px solid var(--secondary-color);
   border-radius: 22px;
   height: 276px;
   overflow: hidden;
+}
+
+.bb-map-box .leaflet-tooltip,
+.bb-map-box .leaflet-popup-content {
+  color: var(--primary-color);
 }
 
 .bb-city-title {
