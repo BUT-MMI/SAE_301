@@ -20,15 +20,18 @@ require 'php/entete.php';
         <label>Votre Email :</label>
         <input type="email" class="form-control" id="email" placeholder="@etu.univ-amu.fr" name="email" required>
     </div>
-    <p>
-        <label>Votre Mot de passe (6 caractères min.) : <input type="password" name="mot_de_passe" required></label>
-    </p>
-    <p>
-        <label>Prénom : <input type="text" name="prenom" required></label>
-    </p>
-    <p>
-        <label>Nom : <input type="text" name="nom" required></label>
-    </p>
+    <div class="form-group mb-3">
+        <label>Votre mot de passe (6 caractères min.) :</label>
+        <input type="password" name="mot_de_passe" required>
+    </div>
+    <div class="form-group mb-3">
+        <label>prénom :</label>
+        <input type="text" name="prenom" required>
+</div>
+    <div class="form-group mb-3">
+        <label>nom :</label>
+        <input type="text" name="nom" required>
+</div>
     <p>
         <label>Diplôme :
         <select name="formation" required>
@@ -44,8 +47,8 @@ require 'php/entete.php';
             <option value="3">3</option>
         </select></label>
     </p>
-    <p>
-        <input type="submit" value="S'inscrire">
-    </p>
+    <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
+        <button type="submit" class="btn btn-bb-primary w-100">inscrire</button>
+</div>
 </form>
 <?php require 'php/pied.php'; ?>
