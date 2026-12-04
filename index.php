@@ -88,7 +88,7 @@ require 'php/entete.php';
                     <div class="row g-0 g-lg-3 align-items-center align-items-lg-end flex-grow-1">
                         <!-- Départ -->
                         <div class="col-12 col-lg-6">
-                            <label for="depart_libelle" class="form-label text-secondary d-none d-lg-block mb-1">Point de départ</label>
+                            <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
                             <div class="bb-location-field bb-location-depart d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
                                 <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
                                 <input type="text"
@@ -127,7 +127,7 @@ require 'php/entete.php';
 
                         <!-- Arrivée -->
                         <div class="col-12 col-lg-6">
-                            <label for="arrivee_libelle" class="form-label text-secondary d-none d-lg-block mb-1">Point d'arrivée</label>
+                            <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
                             <div class="bb-location-field d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
                                 <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
                                 <input type="text"
@@ -177,7 +177,7 @@ require 'php/entete.php';
 
             <!-- Date et heure -->
             <div class="col-11 col-sm-7 col-lg-3">
-                <label for="date" class="form-label text-secondary d-none d-lg-block mb-1">Partir :</label>
+                <label for="date" class="form-label bb-label d-none d-lg-block mb-1">Partir :</label>
                 <div class="bb-datetime-field d-flex align-items-center gap-1 px-2">
                     <span class="text-secondary d-inline-flex d-lg-none flex-shrink-0 me-1" aria-hidden="true">
                         <img src="assets/icons/calendar4.svg" alt="" width="16" height="16" aria-hidden="true">
@@ -215,7 +215,7 @@ require 'php/entete.php';
 
 <!-- Section Exemples de trajet (4 cartes POI) -->
 <section aria-labelledby="titre-exemples" class="mb-5">
-    <h2 id="titre-exemples" class="mb-3">Derniers trajets</h2>
+    <h2 id="titre-exemples" class="mb-3">Exemples de trajet</h2>
     <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($exemples as $ex): ?>
             <div class="col">
