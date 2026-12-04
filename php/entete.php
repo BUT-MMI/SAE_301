@@ -21,7 +21,7 @@ $page = basename($_SERVER['PHP_SELF']);
     <nav class="navbar navbar-expand-lg navbar-dark py-3" aria-label="Navigation principale">
         <div class="container bb-container">
             <a class="navbar-brand d-flex align-items-center py-0" href="index.php">
-                <img src="assets/logo/favicon_normal.svg" alt="BlaBlamU" width="41" height="41">
+                <img src="assets/logo/logo_blanc.svg" alt="BlaBlamU" height="41">
             </a>
 
             <button class="navbar-toggler border-0 p-1 shadow-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Ouvrir le menu">
