@@ -40,8 +40,8 @@ if (!empty($_SERVER['HTTP_REFERER'])) {
 }
 
 if ($a) {
-    $head_extra = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">';
-    $scripts = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'js/carte.js'];
+    $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
+    $scripts = ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 'js/carte.js'];
 }
 
 require 'php/entete.php';
@@ -70,7 +70,7 @@ require 'php/entete.php';
         <!-- Colonne gauche : carte interactive + carte conducteur desktop -->
         <div class="col-12 col-lg-6">
             <div class="px-3 px-lg-0">
-                <div id="carte" class="bb-map-box w-100" data-lieux="<?= $lieux_json ?>"></div>
+                <div id="carte" class="bb-map-box w-100" style="min-height: 276px;" data-lieux="<?= $lieux_json ?>"></div>
             </div>
 
             <div class="d-none d-lg-flex justify-content-center mt-4">
