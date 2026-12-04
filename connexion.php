@@ -15,6 +15,7 @@ require 'php/entete.php';
         <strong>Erreur :</strong> <?= e($_GET['erreur']) ?>
     </p>
 <?php endif; ?>
+
 <form method="post" action="php/validation_connection.php">
     <div class="form-group mb-3">
         <label for="email">Votre Email :</label>
@@ -28,8 +29,8 @@ require 'php/entete.php';
 
     
 
-    <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
-        <button type="submit" class="btn btn-bb-primary w-100">Se connecter</button>
+    <div class="col-10 mx-auto col-lg-3 text-center mb-3">
+        <input type="submit" class="btn btn-bb-primary w-100" value="Se connecter">
     </div>
 
 </form>

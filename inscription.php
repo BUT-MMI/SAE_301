@@ -49,7 +49,7 @@ require 'php/entete.php';
             <option value="3">3</option>
         </select></label>
     </p>
-    <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
+    <div class="col-10 mx-auto col-lg-3 text-center mb-3">
         <button type="submit" class="btn btn-bb-primary w-100">inscrire</button>
 </div>
 </form>
