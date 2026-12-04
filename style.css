@@ -301,14 +301,31 @@ h3, .h3 {
 }
 
 .bb-location-input,
-.bb-datetime-input {
-  color: var(--body-base);
+.bb-location-input:focus,
+.bb-datetime-input,
+.bb-datetime-input:focus {
+  color: var(--primary-color);
   font-size: 15px;
+  color-scheme: light;
 }
 
 .bb-location-input::placeholder {
   color: var(--body-base);
   opacity: 0.85;
+}
+
+.bb-search-panel .dropdown-menu {
+  background-color: var(--blanc);
+}
+
+.bb-search-panel .dropdown-item {
+  color: var(--primary-color);
+}
+
+.bb-search-panel .dropdown-item:hover,
+.bb-search-panel .dropdown-item:focus {
+  background-color: var(--accent-light);
+  color: var(--primary-color);
 }
 
 .bb-field-flash {
