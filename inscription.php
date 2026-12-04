@@ -20,11 +20,11 @@ require 'php/entete.php';
 <form method="post" action="php/validation_inscription.php">
     <div class="form-group mb-3">
         <label>Votre Email :</label>
-        <input type="email" class="form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
+        <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
     <div class="form-group mb-3">
         <label>Votre mot de passe (6 caractères min.) :</label>
-        <input type="password" class="form-control" id="mot_de_passe" name="mot_de_passe" required>
+        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" name="mot_de_passe" required>
     </div>
     <div class="form-group mb-3">
         <label>Prénom :</label>
