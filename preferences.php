@@ -55,7 +55,7 @@ require 'php/entete.php';
 
                 <div>
                     <label for="bio" class="form-label h3 d-block mb-3">Description</label>
-                    <textarea class="form-control p-3"
+                    <textarea class="bg-white text-black form-control p-3"
                               id="bio"
                               name="bio"
                               rows="5"

@@ -16,7 +16,7 @@ require 'php/entete.php';
 
 ?>
 <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
- <link href="main.css" rel="stylesheet">
+<link href="main.css" rel="stylesheet">
  
 <div class="d-flex bg-dark flex-column min-vh-100">
     <main class="container my-5 flex-grow-1">
