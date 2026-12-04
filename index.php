@@ -194,8 +194,7 @@ require 'php/entete.php';
                            name="heure"
                            id="heure"
                            value="<?= e($d['heure']) ?>"
-                           aria-label="Heure de départ"
-                           required>
+                           aria-label="Heure de départ">
                 </div>
             </div>
 

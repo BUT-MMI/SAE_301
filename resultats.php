@@ -43,12 +43,17 @@ if ($arrivee_val === '' && ctype_digit((string)$d['arrivee_id'])) {
     $arrivee_val = (string)(nom_lieu($pdo, (int)$d['arrivee_id']) ?: '');
 }
 
-$depart = lieu_recherche($pdo, $d['depart_libelle'], $d['depart_id']);
-$arrivee = lieu_recherche($pdo, $d['arrivee_libelle'], $d['arrivee_id']);
+$depart_saisi = trim((string)$d['depart_libelle']) !== '' || $d['depart_id'] !== '';
+$arrivee_saisi = trim((string)$d['arrivee_libelle']) !== '' || $d['arrivee_id'] !== '';
+
+$depart = $depart_saisi ? lieu_recherche($pdo, $d['depart_libelle'], $d['depart_id']) : null;
+$arrivee = $arrivee_saisi ? lieu_recherche($pdo, $d['arrivee_libelle'], $d['arrivee_id']) : null;
 
 $erreur = '';
-if (!$depart || !$arrivee) {
-    $erreur = "Lieu de départ ou d'arrivée introuvable.";
+if ($depart_saisi && !$depart) {
+    $erreur = "Lieu de départ introuvable.";
+} elseif ($arrivee_saisi && !$arrivee) {
+    $erreur = "Lieu d'arrivée introuvable.";
 }
 
 $par_page = 4;
@@ -62,21 +67,38 @@ if (!$erreur) {
     $date_sql = date('Y-m-d', $ts);
     $jour_sql = $jours[(int)date('N', $ts) - 1];
 
-    $where = "a.depart = :depart AND a.arrivee = :arrivee AND a.places > 0
-              AND ((a.regulier = 0 AND a.date = :date1)
-                   OR (a.regulier = 1 AND :date2 BETWEEN a.date AND a.date_fin
-                       AND FIND_IN_SET(:jour, a.jours_semaine) > 0))";
-    $params = [
-        ':depart' => $depart,
-        ':arrivee' => $arrivee,
-        ':date1' => $date_sql,
-        ':date2' => $date_sql,
-        ':jour' => $jour_sql,
-    ];
-    if ($d['heure'] !== '') {
-        $where .= ' AND a.heure >= :heure';
-        $params[':heure'] = $d['heure'];
+    $conditions = ["a.places > 0"];
+    $params = [];
+
+    if ($depart) {
+        $conditions[] = "a.depart = :depart";
+        $params[':depart'] = $depart;
     }
+    if ($arrivee) {
+        $conditions[] = "a.arrivee = :arrivee";
+        $params[':arrivee'] = $arrivee;
+    }
+
+    if ($d['heure'] !== '') {
+        $conditions[] = "((a.regulier = 0 AND (a.date > :date1 OR (a.date = :date2 AND a.heure >= :heure1)))
+                          OR (a.regulier = 1 AND (a.date_fin > :date3 OR (a.date_fin = :date4 AND FIND_IN_SET(:jour, a.jours_semaine) > 0 AND a.heure >= :heure2))))";
+        $params[':date1'] = $date_sql;
+        $params[':date2'] = $date_sql;
+        $params[':date3'] = $date_sql;
+        $params[':date4'] = $date_sql;
+        $params[':jour'] = $jour_sql;
+        $params[':heure1'] = $d['heure'];
+        $params[':heure2'] = $d['heure'];
+    } else {
+        $conditions[] = "((a.regulier = 0 AND a.date >= :date1)
+                          OR (a.regulier = 1 AND (a.date_fin > :date2 OR (a.date_fin = :date3 AND FIND_IN_SET(:jour, a.jours_semaine) > 0))))";
+        $params[':date1'] = $date_sql;
+        $params[':date2'] = $date_sql;
+        $params[':date3'] = $date_sql;
+        $params[':jour'] = $jour_sql;
+    }
+
+    $where = implode(' AND ', $conditions);
 
     $st_count = $pdo->prepare("SELECT COUNT(*) FROM annonces a WHERE $where");
     $st_count->execute($params);
@@ -93,10 +115,12 @@ if (!$erreur) {
             JOIN lieux l2 ON l2.id = a.arrivee
             JOIN utilisateurs u ON u.id = a.id_conducteur
             WHERE $where
-            ORDER BY a.heure
+            ORDER BY GREATEST(a.date, :date_order) ASC, a.heure ASC
             LIMIT " . (int)$par_page . " OFFSET " . (int)$offset;
+    $params_select = $params;
+    $params_select[':date_order'] = $date_sql;
     $st = $pdo->prepare($sql);
-    $st->execute($params);
+    $st->execute($params_select);
     $resultats = $st->fetchAll();
 }
 
