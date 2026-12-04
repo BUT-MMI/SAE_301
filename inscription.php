@@ -9,7 +9,9 @@ require_once 'config.php';
 $titre = 'Inscription';
 require 'php/entete.php';
 ?>
-<h1>Commencer Inscription</h1>
+
+<h1 class="text-center">Inscription</h1>
+
 <?php if (!empty($_GET['erreur'])): ?>
     <p>
         <strong>Erreur :</strong> <?= e($_GET['erreur']) ?>

@@ -9,7 +9,7 @@ require_once 'config.php';
 $titre = 'Connexion';
 require 'php/entete.php';
 ?>
-<h1>Se connecter</h1>
+<h1 class="text-center">Connexion</h1>
 <?php if (!empty($_GET['erreur'])): ?>
     <p>
         <strong>Erreur :</strong> <?= e($_GET['erreur']) ?>
