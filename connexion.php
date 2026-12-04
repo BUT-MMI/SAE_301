@@ -34,6 +34,7 @@ require 'php/entete.php';
     <div class="col-10 mx-auto col-lg-3 mx-lg-0 text-center mb-3">
         <button type="submit" class="btn btn-bb-primary w-100 bb-search-submit">Se connecter</button>
     </div>
+
 </form>
 <p>
     Vous n'avez pas de compte ? <a href="inscription.php">S'inscrire</a>
