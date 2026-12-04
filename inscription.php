@@ -24,15 +24,15 @@ require 'php/entete.php';
     </div>
     <div class="form-group mb-3">
         <label>Votre mot de passe (6 caractères min.) :</label>
-        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" name="mot_de_passe" required>
+        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
     </div>
     <div class="form-group mb-3">
         <label>Prénom :</label>
-        <input type="text" class="bg-white text-dark form-control" id="prénom" name="prenom" required>
+        <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
 </div>
     <div class="form-group mb-3">
         <label>Nom :</label>
-        <input type="text" class="bg-white text-dark form-control" id="nom" name="nom" required>
+        <input type="text" class="bg-white text-dark form-control" id="nom" placeholder="Nom" name="nom" required>
 </div>
     <p>
         <label>Diplôme :
