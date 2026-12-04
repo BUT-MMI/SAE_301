@@ -28,11 +28,11 @@ require 'php/entete.php';
     </div>
     <div class="form-group mb-3">
         <label>Prénom :</label>
-        <input type="text" class="form-control" id="prénom" name="prenom" required>
+        <input type="text" class="bg-white text-dark form-control" id="prénom" name="prenom" required>
 </div>
     <div class="form-group mb-3">
         <label>Nom :</label>
-        <input type="text" class="form-control" id="nom" name="nom" required>
+        <input type="text" class="bg-white text-dark form-control" id="nom" name="nom" required>
 </div>
     <p>
         <label>Diplôme :
