@@ -30,7 +30,7 @@ require 'php/entete.php';
     
 
     <div class="col-10 mx-auto col-lg-3 text-center mb-3">
-        <input type="submit" class="btn btn-bb-primary w-100" value="Se connecter">
+        <button type="submit" class="btn btn-bb-primary w-100">Se connecter</button>
     </div>
 
 </form>
