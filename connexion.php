@@ -38,7 +38,7 @@ require 'php/entete.php';
 </form>
 <div class="inscription col-12 col-md-6 mb-3 mx-auto d-flex justify-content-between align-items-center">
     <span>Vous n'avez pas de compte ?</span>
-    <a href="inscription.php bb-text">S'inscrire</a>
+    <a href="inscription.php" class="bb-text">S'inscrire</a>
 </div>
 <p>
     <style>
