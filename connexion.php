@@ -18,17 +18,17 @@ require 'php/entete.php';
 
 <form method="post" action="php/validation_connection.php">
     <div class="form-group col-12 col-md-6 mb-3 mx-auto">
-        <label for="email" class="text-secondary">Votre Email :</label>
+        <label for="email" class="bb-label">Votre Email :</label>
         <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
 
     <div class="form-group col-12 col-md-6 mx-auto">
-        <label for="mot_de_passe" class="text-secondary">Votre Mot de passe :</label>
+        <label for="mot_de_passe" class="bb-label">Votre Mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
     </div>
 
     <div class="inscription col-12 col-md-6 mb-3 mx-auto d-flex justify-content-end align-items-right">
-        <a href="informations.php">Mot de passe oublié</a>
+        <a href="informations.php" class="bb-text">Mot de passe oublié</a>
     </div>    
 
     <div class="col-12 col-md-6 mb-2 mx-auto text-center">
@@ -38,7 +38,7 @@ require 'php/entete.php';
 </form>
 <div class="inscription col-12 col-md-6 mb-3 mx-auto d-flex justify-content-between align-items-center">
     <span>Vous n'avez pas de compte ?</span>
-    <a href="inscription.php">S'inscrire</a>
+    <a href="inscription.php bb-text">S'inscrire</a>
 </div>
 <p>
     <style>
