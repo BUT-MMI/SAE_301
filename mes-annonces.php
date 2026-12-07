@@ -101,14 +101,14 @@ require 'php/entete.php';
                                 </div>
                             </div>
                             <div class="d-flex flex-wrap gap-2">
-                                <a class="btn btn-sm btn-outline-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
-                                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="complet">Marquer complet</button>
+                                <a class="btn btn-bb-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
+                                <button class="btn btn-bb-secondary" type="submit" name="action" value="complet">Marquer complet</button>
                                 <?php if ((int)$a['masquee'] === 1): ?>
-                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="afficher">Réafficher</button>
+                                    <button class="btn btn-bb-yellow" type="submit" name="action" value="afficher">Réafficher</button>
                                 <?php else: ?>
-                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="masquer">Masquer</button>
+                                    <button class="btn btn-bb-yellow" type="submit" name="action" value="masquer">Masquer</button>
                                 <?php endif; ?>
-                                <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="supprimer">Supprimer</button>
+                                <button class="btn btn-bb-red" type="submit" name="action" value="supprimer">Supprimer</button>
                             </div>
                         </form>
                     </div>
