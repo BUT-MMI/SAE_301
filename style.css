@@ -200,6 +200,25 @@ h3, .h3 {
   color: var(--accent-light);
 }
 
+.bb-card-ribbon {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 2px 10px;
+  border-bottom-right-radius: 8px;
+}
+
+.bb-ribbon-ar {
+  background-color: var(--accent-light);
+  color: var(--primary-color);
+}
+
+.bb-ribbon-simple {
+  background-color: #E9ECEF;
+  color: var(--primary-light);
+}
+
 /* ICON  ----------------------------------------*/
 
 .icon-dropdown {
@@ -309,6 +328,11 @@ h3, .h3 {
   color-scheme: light;
 }
 
+.bb-datetime-input,
+.bb-datetime-input:focus {
+  font-size: 13.5px;
+}
+
 .bb-location-input::placeholder {
   color: var(--body-base);
   opacity: 0.85;
@@ -357,6 +381,7 @@ h3, .h3 {
 }
 
 .bb-pagination .page-link {
+  background-color: var(--blanc);
   color: #6C757D;
   border-color: #E9ECEF;
   font-family: var(--font-ui);

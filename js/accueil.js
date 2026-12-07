@@ -381,4 +381,60 @@ document.addEventListener('DOMContentLoaded', function () {
             fermerMenus();
         }
     });
+
+    // Calcul du temps de trajet et de l'heure d'arrivée par GPS (OSRM)
+    const trajetsGps = document.querySelectorAll('[data-gps-route="1"]');
+    if (trajetsGps.length > 0) {
+        function formaterDureeJs(minutes) {
+            const m = Math.max(1, Math.round(minutes));
+            if (m < 60) return m + ' min';
+            const h = Math.floor(m / 60);
+            const reste = m % 60;
+            return h + 'h' + (reste > 0 ? String(reste).padStart(2, '0') : '');
+        }
+
+        function ajouterMinutesJs(heureStr, minutes) {
+            const parts = (heureStr || '00:00').split(':');
+            const h = parseInt(parts[0], 10) || 0;
+            const m = parseInt(parts[1], 10) || 0;
+            const total = (((h * 60 + m + Math.round(minutes)) % 1440) + 1440) % 1440;
+            return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+        }
+
+        const groupes = new Map();
+        trajetsGps.forEach(function (el) {
+            const dLat = parseFloat(el.dataset.depLat);
+            const dLon = parseFloat(el.dataset.depLon);
+            const aLat = parseFloat(el.dataset.arrLat);
+            const aLon = parseFloat(el.dataset.arrLon);
+            if (![dLat, dLon, aLat, aLon].every(Number.isFinite)) return;
+            const cle = dLon + ',' + dLat + ';' + aLon + ',' + aLat;
+            if (!groupes.has(cle)) groupes.set(cle, []);
+            groupes.get(cle).push(el);
+        });
+
+        groupes.forEach(function (elements, cle) {
+            fetch('https://router.project-osrm.org/route/v1/driving/' + cle + '?overview=false')
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (data) {
+                    if (data.code !== 'Ok' || !data.routes || !data.routes[0]) return;
+                    const minutes = Math.max(1, Math.round(data.routes[0].duration / 60));
+                    const texteDuree = formaterDureeJs(minutes);
+                    elements.forEach(function (el) {
+                        const dureeEl = el.querySelector('.js-duree-trajet');
+                        const arrEl = el.querySelector('.js-heure-arrivee');
+                        if (dureeEl) dureeEl.textContent = texteDuree;
+                        if (arrEl && el.dataset.heureDepart) {
+                            arrEl.textContent = ajouterMinutesJs(el.dataset.heureDepart, minutes);
+                        }
+                    });
+                })
+                .catch(function () {
+                    // Conserve l'estimation GPS initiale calculée en PHP
+                });
+        });
+    }
 });

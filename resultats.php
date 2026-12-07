@@ -129,6 +129,33 @@ function formater_distance($km) {
     return str_replace('.', ',', number_format($km, 1)) . ' km';
 }
 
+function estimer_duree_minutes($lat1, $lon1, $lat2, $lon2) {
+    $toRad = M_PI / 180;
+    $dLat = ((float)$lat2 - (float)$lat1) * $toRad;
+    $dLon = ((float)$lon2 - (float)$lon1) * $toRad;
+    $a = sin($dLat / 2) ** 2 + cos((float)$lat1 * $toRad) * cos((float)$lat2 * $toRad) * sin($dLon / 2) ** 2;
+    $km = 6371 * 2 * asin(min(1.0, sqrt($a))) * 1.25;
+    $vitesse = $km < 8 ? 28.0 : ($km < 30 ? 60.0 : 80.0);
+    return max(5, (int)round(($km / $vitesse) * 60));
+}
+
+function formater_duree($minutes) {
+    $minutes = max(1, (int)$minutes);
+    if ($minutes < 60) {
+        return $minutes . ' min';
+    }
+    $h = intdiv($minutes, 60);
+    $m = $minutes % 60;
+    return $h . 'h' . ($m > 0 ? str_pad((string)$m, 2, '0', STR_PAD_LEFT) : '');
+}
+
+function ajouter_minutes_heure($heure_sql, $minutes) {
+    $parts = explode(':', (string)$heure_sql);
+    $total = ((int)($parts[0] ?? 0)) * 60 + ((int)($parts[1] ?? 0)) + (int)$minutes;
+    $total = (($total % 1440) + 1440) % 1440;
+    return sprintf('%02d:%02d', intdiv($total, 60), $total % 60);
+}
+
 $d = [
     'depart_id' => $_GET['depart_id'] ?? '',
     'depart_libelle' => $_GET['depart_libelle'] ?? '',
@@ -161,7 +188,7 @@ if ($point_depart === false) {
     $erreur = "Adresse d'arrivée introuvable.";
 }
 
-$par_page = 4;
+$par_page = 8;
 $total_resultats = 0;
 $total_pages = 1;
 $page_courante = 1;
@@ -234,6 +261,8 @@ if (!$erreur) {
     }
 
     $sql = "SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
+                   l1.latitude AS depart_lat, l1.longitude AS depart_lon,
+                   l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon,
                    u.prenom, u.formation, u.annee, u.avatar,
                    $dist_depart_sql AS dist_depart,
                    $dist_arrivee_sql AS dist_arrivee
@@ -431,12 +460,35 @@ require 'php/entete.php';
                     <?php
                     $dist_dep = (float)$r['dist_depart'];
                     $dist_arr = (float)$r['dist_arrivee'];
-                    $est_exact = ($point_depart || $point_arrivee)
-                        && (!$point_depart || $dist_dep < 0.2)
-                        && (!$point_arrivee || $dist_arr < 0.2);
+                    $heure_dep = substr($r['heure'], 0, 5);
+                    $a_heure_arrivee = !empty($r['heure_arrivee']);
+                    if ($a_heure_arrivee) {
+                        $heure_arr = substr($r['heure_arrivee'], 0, 5);
+                        [$hd, $md] = array_map('intval', explode(':', $heure_dep));
+                        [$ha, $ma] = array_map('intval', explode(':', $heure_arr));
+                        $diff_min = ($ha * 60 + $ma) - ($hd * 60 + $md);
+                        if ($diff_min <= 0) {
+                            $diff_min += 1440;
+                        }
+                        $duree_texte = formater_duree($diff_min);
+                    } else {
+                        $duree_min = estimer_duree_minutes($r['depart_lat'], $r['depart_lon'], $r['arrivee_lat'], $r['arrivee_lon']);
+                        $duree_texte = formater_duree($duree_min);
+                        $heure_arr = ajouter_minutes_heure($r['heure'], $duree_min);
+                    }
                     ?>
-                    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive p-2 px-lg-3 py-lg-2 text-decoration-none">
-                        <div class="d-flex align-items-center gap-2 gap-lg-3">
+                    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
+                        <div>
+                            <?php if ($r['aller_retour']): ?>
+                                <span class="bb-card-ribbon bb-ribbon-ar">
+                                    Aller-retour &middot; Retour <?= e(substr($r['heure_retour'], 0, 5)) ?>
+                                </span>
+                            <?php else: ?>
+                                <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
                             <img src="assets/img/<?= e($r['avatar']) ?>"
                                  alt="<?= e($r['prenom']) ?>"
                                  width="44"
@@ -451,45 +503,48 @@ require 'php/entete.php';
                                     <div class="small text-muted text-truncate"><?= e($r['formation']) ?> · Année <?= (int)$r['annee'] ?></div>
                                 </div>
 
-                                <div class="col-12 col-lg-6">
-                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                <div class="col-12 col-lg-6"<?= $a_heure_arrivee ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($heure_dep) . '"' ?>>
+                                    <div class="d-flex align-items-start justify-content-between gap-2">
                                         <div class="min-w-0">
-                                            <div class="fw-semibold text-dark"><?= e(substr($r['heure'], 0, 5)) ?></div>
+                                            <div class="fw-semibold text-dark"><?= e($heure_dep) ?></div>
                                             <div class="small text-truncate"><?= e($r['depart_libelle']) ?></div>
+                                            <?php if ($point_depart): ?>
+                                                <div class="mt-1">
+                                                    <?php if ($dist_dep < 0.2): ?>
+                                                        <span class="badge rounded-pill text-bg-success">Exact</span>
+                                                    <?php else: ?>
+                                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">à <?= e(formater_distance($dist_dep)) ?></span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
 
-                                        <div class="text-center flex-shrink-0 px-1">
-                                            <span class="small text-muted d-block lh-1">&rarr;</span>
+                                        <div class="text-center flex-shrink-0 px-1 pt-1">
+                                            <div class="small text-muted text-nowrap lh-1">
+                                                &rarr; <span class="js-duree-trajet"><?= e($duree_texte) ?></span> &rarr;
+                                            </div>
                                             <span class="badge rounded-pill bg-light text-dark border mt-1">
                                                 <?= (int)$r['places'] ?> pl.
                                             </span>
                                         </div>
 
                                         <div class="text-end min-w-0">
-                                            <div class="fw-semibold text-dark">
-                                                <?= $r['aller_retour'] ? 'Retour ' . e(substr($r['heure_retour'], 0, 5)) : 'Aller simple' ?>
-                                            </div>
+                                            <div class="fw-semibold text-dark js-heure-arrivee"><?= e($heure_arr) ?></div>
                                             <div class="small text-truncate"><?= e($r['arrivee_libelle']) ?></div>
+                                            <?php if ($point_arrivee): ?>
+                                                <div class="mt-1">
+                                                    <?php if ($dist_arr < 0.2): ?>
+                                                        <span class="badge rounded-pill text-bg-success">Exact</span>
+                                                    <?php else: ?>
+                                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">à <?= e(formater_distance($dist_arr)) ?></span>
+                                                    <?php endif; ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="col-12 col-lg-3 d-flex flex-wrap justify-content-lg-end gap-1">
-                                    <?php if ($est_exact): ?>
-                                        <span class="badge rounded-pill text-bg-success">Trajet exact</span>
-                                    <?php else: ?>
-                                        <?php if ($point_depart): ?>
-                                            <span class="badge rounded-pill bg-warning-subtle text-dark border">
-                                                Départ à <?= e(formater_distance($dist_dep)) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                        <?php if ($point_arrivee): ?>
-                                            <span class="badge rounded-pill bg-warning-subtle text-dark border">
-                                                Arrivée à <?= e(formater_distance($dist_arr)) ?>
-                                            </span>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
-
                                     <?php if ($r['regulier']): ?>
                                         <span class="badge rounded-pill text-bg-primary">Régulier</span>
                                         <span class="badge rounded-pill bg-light text-dark border text-truncate">
