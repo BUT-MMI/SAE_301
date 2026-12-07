@@ -50,14 +50,6 @@ function get($cle, $defaut = "") {
     return e($defaut);
 }
 
-// 4 Points d'intérêt prédéfinis (table `lieux` de sql/schema.sql)
-$pois = [
-    ['id' => 1, 'libelle' => 'IUT', 'label' => 'IUT'],
-    ['id' => 2, 'libelle' => 'Gare', 'label' => 'Gare'],
-    ['id' => 4, 'libelle' => 'Resto U', 'label' => 'Resto U (Crous)'],
-    ['id' => 3, 'libelle' => 'Centre-ville', 'label' => 'Centre-ville'],
-];
-
 // 4 cartes Exemples de trajet (ordre & libellés de la maquette Mobile)
 $exemples = [
     ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'image' => 'assets/img/bb_iut.jpg', 'icone' => 'assets/img/graduation-cap-solid-full.svg'],
@@ -123,7 +115,7 @@ require 'php/entete.php';
                         <!-- Départ -->
                         <div class="col-12 col-lg-6">
                             <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
-                            <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
+                            <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center px-lg-3 pb-1 pb-lg-0 mb-1 mb-lg-0">
                                 <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
                                 <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
                                 <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
@@ -135,35 +127,6 @@ require 'php/entete.php';
                                        placeholder="Point de départ"
                                        aria-label="Point de départ"
                                        value="<?= e($depart_val) ?>">
-                                <div class="dropdown">
-                                    <button class="btn rounded-circle border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0 bb-poi-btn"
-                                            type="button"
-                                            data-bs-toggle="dropdown"
-                                            aria-expanded="false"
-                                            aria-label="Choisir un point d'intérêt de départ"
-                                            title="Points d'intérêt">
-                                        <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        <li>
-                                            <button type="button" class="dropdown-item fw-semibold" id="btn-plus-proche">
-                                                Le plus proche de moi
-                                            </button>
-                                        </li>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <?php foreach ($pois as $poi): ?>
-                                            <li>
-                                                <button type="button"
-                                                        class="dropdown-item"
-                                                        data-poi-target="depart"
-                                                        data-poi-id="<?= (int)$poi['id'] ?>"
-                                                        data-poi-libelle="<?= e($poi['libelle']) ?>">
-                                                    <?= e($poi['label']) ?>
-                                                </button>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
                                 <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" aria-label="Suggestions de départ"></ul>
                             </div>
                         </div>
@@ -171,7 +134,7 @@ require 'php/entete.php';
                         <!-- Arrivée -->
                         <div class="col-12 col-lg-6">
                             <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
-                            <div class="bb-location-field position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
+                            <div class="bb-location-field position-relative d-flex align-items-center px-lg-3">
                                 <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
                                 <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
                                 <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
@@ -183,29 +146,6 @@ require 'php/entete.php';
                                        placeholder="Point d'arrivée"
                                        aria-label="Point d'arrivée"
                                        value="<?= e($arrivee_val) ?>">
-                                <div class="dropdown">
-                                    <button class="btn rounded-circle border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0 bb-poi-btn"
-                                            type="button"
-                                            data-bs-toggle="dropdown"
-                                            aria-expanded="false"
-                                            aria-label="Choisir un point d'intérêt d'arrivée"
-                                            title="Points d'intérêt">
-                                        <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        <?php foreach ($pois as $poi): ?>
-                                            <li>
-                                                <button type="button"
-                                                        class="dropdown-item"
-                                                        data-poi-target="arrivee"
-                                                        data-poi-id="<?= (int)$poi['id'] ?>"
-                                                        data-poi-libelle="<?= e($poi['libelle']) ?>">
-                                                    <?= e($poi['label']) ?>
-                                                </button>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
                                 <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" aria-label="Suggestions d'arrivée"></ul>
                             </div>
                         </div>
