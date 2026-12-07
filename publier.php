@@ -34,6 +34,7 @@ $d = [
     'arrivee' => '',
     'date' => '',
     'heure' => '',
+    'heure_arrivee' => '',
     'date_fin' => '',
     'jours' => ['lun', 'mar', 'mer', 'jeu', 'ven'],
     'aller_retour' => 'non',
@@ -60,6 +61,7 @@ if (isset($_GET['modifier'])) {
     $d['arrivee'] = $annonce['arrivee'];
     $d['date'] = $annonce['date'];
     $d['heure'] = substr($annonce['heure'], 0, 5);
+    $d['heure_arrivee'] = !empty($annonce['heure_arrivee']) ? substr($annonce['heure_arrivee'], 0, 5) : '';
     $d['date_fin'] = $annonce['date_fin'] ?? '';
     $d['jours'] = $annonce['jours_semaine'] ? explode(',', $annonce['jours_semaine']) : [];
     $d['aller_retour'] = $annonce['aller_retour'] ? 'oui' : 'non';
@@ -161,6 +163,7 @@ if (isset($_SESSION['erreurs'])) {
     <p>
         Date de départ : <input type="date" name="date" value="<?= e($d['date']) ?>" required>
         Heure de départ : <input type="time" name="heure" value="<?= e($d['heure']) ?>" required>
+        Heure d'arrivée : <input type="time" name="heure_arrivee" value="<?= e($d['heure_arrivee']) ?>" required>
     </p>
 
     <div id="section-regulier">

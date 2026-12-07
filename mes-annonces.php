@@ -57,18 +57,35 @@ require 'php/entete.php';
                         </div>
                     </div>
 
-                    <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis d-flex align-items-center gap-2">
-                        <strong class="text-truncate"><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
+                    <div class="bb-example-label bb-annonce-itinerary w-100 bg-white px-3 py-2 text-secondary-emphasis align-items-center">
+                        <span class="bb-annonce-depart">
+                            <span class="bb-annonce-lieu"><?= e($a['depart_libelle']) ?></span>
+                            <span class="bb-annonce-heure"><?= e(substr($a['heure'], 0, 5)) ?></span>
+                        </span>
+                        <span class="bb-annonce-arrow" aria-hidden="true">→</span>
+                        <span class="bb-annonce-arrivee">
+                            <span class="bb-annonce-lieu"><?= e($a['arrivee_libelle']) ?></span>
+                            <span class="bb-annonce-heure"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
+                        </span>
                     </div>
 
                     <div class="card-body d-flex flex-column gap-2 p-3">
+                        <div class="d-flex flex-wrap gap-1">
+                            <?php if ($a['regulier']): ?>
+                                <span class="badge rounded-pill text-bg-primary">Régulier</span>
+                                <span class="badge rounded-pill bg-light text-dark border"><?= e(str_replace(',', ', ', $a['jours_semaine'])) ?></span>
+                            <?php else: ?>
+                                <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
+                                <span class="badge rounded-pill bg-light text-dark border"><?= e($a['date']) ?></span>
+                            <?php endif; ?>
+                        </div>
+
                         <div class="small text-secondary lh-sm">
-                            <div>Départ le <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?></div>
+                            <?php if ($a['regulier']): ?>
+                                <div>Jusqu'au <?= e($a['date_fin']) ?></div>
+                            <?php endif; ?>
                             <?php if ($a['aller_retour']): ?>
                                 <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
-                            <?php endif; ?>
-                            <?php if ($a['regulier']): ?>
-                                <div>Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?></div>
                             <?php endif; ?>
                         </div>
 

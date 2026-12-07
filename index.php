@@ -94,6 +94,7 @@ $sql = "SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
         JOIN lieux l1 ON l1.id = a.depart
         JOIN lieux l2 ON l2.id = a.arrivee
         JOIN utilisateurs u ON u.id = a.id_conducteur
+        WHERE a.masquee = 0
         ORDER BY a.id DESC
         LIMIT 10";
 $resultats = $pdo->query($sql)->fetchAll();
