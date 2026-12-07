@@ -266,19 +266,19 @@ require 'php/entete.php';
                         <div class="vr d-lg-none align-self-stretch"></div>
 
                         <div class="row align-items-center g-1 g-lg-2 flex-grow-1 min-w-0">
-                            <div class="col-12 col-lg-3">
+                            <div class="col-12 col-lg-2">
                                 <div class="fw-semibold text-dark text-truncate"><?= e($r['prenom']) ?></div>
                                 <div class="small text-muted text-truncate"><?= e($r['formation']) ?> · Année <?= (int)$r['annee'] ?></div>
                             </div>
 
-                            <div class="col-12 col-lg-6"<?= $a_heure_arrivee ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($heure_dep) . '"' ?>>
-                                <div class="d-flex align-items-start justify-content-between gap-2">
-                                    <div class="min-w-0">
+                            <div class="col-12 col-lg-7"<?= $a_heure_arrivee ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($heure_dep) . '"' ?>>
+                                <div class="row g-2 align-items-center">
+                                    <div class="col overflow-hidden">
                                         <div class="fw-semibold text-dark"><?= e($heure_dep) ?></div>
                                         <div class="small text-truncate"><?= e($r['depart_libelle']) ?></div>
                                     </div>
 
-                                    <div class="text-center flex-shrink-0 px-1 pt-1">
+                                    <div class="col-auto text-center px-1">
                                         <div class="small text-muted text-nowrap lh-1">
                                             &rarr; <span class="js-duree-trajet"><?= e($duree_texte) ?></span> &rarr;
                                         </div>
@@ -287,17 +287,17 @@ require 'php/entete.php';
                                         </span>
                                     </div>
 
-                                    <div class="text-end min-w-0">
+                                    <div class="col text-end overflow-hidden">
                                         <div class="fw-semibold text-dark js-heure-arrivee"><?= e($heure_arr) ?></div>
                                         <div class="small text-truncate"><?= e($r['arrivee_libelle']) ?></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-12 col-lg-3 d-flex flex-wrap justify-content-lg-end gap-1">
+                            <div class="col-12 col-lg-3 d-flex flex-column align-items-start align-items-lg-end gap-1">
                                 <?php if ($r['regulier']): ?>
                                     <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                                    <span class="badge rounded-pill bg-light text-dark border text-truncate">
+                                    <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
                                         <?= e(str_replace(',', ', ', $r['jours_semaine'])) ?>
                                     </span>
                                 <?php else: ?>
