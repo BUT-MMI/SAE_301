@@ -37,7 +37,7 @@ require 'php/entete.php';
 <?php endif; ?>
 
 <div class="container">
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 g-lg-4">
         <?php foreach ($annonces as $a): ?>
             <?php
             $lieux = [
@@ -52,6 +52,8 @@ require 'php/entete.php';
                         <div id="annonce-carte-<?= (int)$a['id'] ?>"
                              class="bb-annonce-map w-100 h-100"
                              data-lieux="<?= $lieux_json ?>"
+                             data-heure-depart="<?= e(substr($a['heure'], 0, 5)) ?>"
+                             data-heure-arrivee="<?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : '' ?>"
                              role="img"
                              aria-label="Carte du trajet de <?= e($a['depart_libelle']) ?> à <?= e($a['arrivee_libelle']) ?>">
                         </div>
@@ -65,7 +67,7 @@ require 'php/entete.php';
                         <span class="bb-annonce-arrow" aria-hidden="true">→</span>
                         <span class="bb-annonce-arrivee">
                             <span class="bb-annonce-lieu"><?= e($a['arrivee_libelle']) ?></span>
-                            <span class="bb-annonce-heure"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
+                            <span class="bb-annonce-heure bb-annonce-heure-arrivee"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
                         </span>
                     </div>
 
@@ -92,7 +94,11 @@ require 'php/entete.php';
                         <form method="post" action="php/actions_annonce.php" class="mt-auto position-relative z-2">
                             <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                <span class="small fw-semibold">Places restantes : <?= (int)$a['places'] ?></span>
+                                <?php if ((int)$a['places'] === 0): ?>
+                                    <span class="badge rounded-pill text-bg-danger">Complet</span>
+                                <?php else: ?>
+                                    <span class="small fw-semibold">Places restantes : <?= (int)$a['places'] ?></span>
+                                <?php endif; ?>
                                 <div class="btn-group btn-group-sm" role="group" aria-label="Modifier le nombre de places">
                                     <button class="btn btn-outline-secondary" type="submit" name="action" value="moins" aria-label="Retirer une place">−</button>
                                     <button class="btn btn-outline-secondary" type="submit" name="action" value="plus" aria-label="Ajouter une place">+</button>
@@ -121,6 +127,23 @@ require 'php/entete.php';
 <?php if ($annonces): ?>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const ajouterMinutesHeure = (heure, minutes) => {
+                const [h, m] = heure.split(':').map(Number);
+                const total = ((h * 60 + m + minutes) % 1440 + 1440) % 1440;
+                return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+            };
+
+            const estimerDureeMinutes = (depart, arrivee) => {
+                const radians = Math.PI / 180;
+                const dLat = (arrivee[0] - depart[0]) * radians;
+                const dLon = (arrivee[1] - depart[1]) * radians;
+                const a = Math.sin(dLat / 2) ** 2
+                    + Math.cos(depart[0] * radians) * Math.cos(arrivee[0] * radians) * Math.sin(dLon / 2) ** 2;
+                const distanceKm = 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a))) * 1.25;
+                const vitesse = distanceKm < 8 ? 28 : (distanceKm < 30 ? 60 : 80);
+                return Math.max(5, Math.round(distanceKm / vitesse * 60));
+            };
+
             document.querySelectorAll('.bb-annonce-map[data-lieux]').forEach((element) => {
                 const lieux = JSON.parse(element.dataset.lieux || '[]');
                 const carte = L.map(element, { scrollWheelZoom: false, zoomControl: false });
@@ -131,6 +154,13 @@ require 'php/entete.php';
                 const points = lieux
                     .map((lieu) => ({ lieu, point: [parseFloat(lieu.lat), parseFloat(lieu.lon)] }))
                     .filter(({ point }) => point.every(Number.isFinite));
+                const heureArrivee = element.dataset.heureArrivee;
+                const affichageArrivee = element.closest('.card').querySelector('.bb-annonce-heure-arrivee');
+                const afficherEstimation = (minutes) => {
+                    if (!heureArrivee && affichageArrivee) {
+                        affichageArrivee.textContent = `≈ ${ajouterMinutesHeure(element.dataset.heureDepart, minutes)}`;
+                    }
+                };
 
                 points.forEach(({ lieu, point }) => {
                     L.marker(point).addTo(carte).bindTooltip(lieu.libelle);
@@ -142,6 +172,7 @@ require 'php/entete.php';
                 }
 
                 const [depart, arrivee] = points.map(({ point }) => point);
+                afficherEstimation(estimerDureeMinutes(depart, arrivee));
                 if (depart[0] === arrivee[0] && depart[1] === arrivee[1]) {
                     carte.setView(depart, 14);
                     return;
@@ -152,10 +183,12 @@ require 'php/entete.php';
                 fetch(url)
                     .then((response) => response.json())
                     .then((data) => {
-                        if (data.code !== 'Ok') {
+                        if (data.code !== 'Ok' || !data.routes || !data.routes[0]) {
                             throw new Error(data.code);
                         }
-                        const chemin = data.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+                        const route = data.routes[0];
+                        afficherEstimation(Math.max(1, Math.round(route.duration / 60)));
+                        const chemin = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
                         L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte);
                     })
                     .catch(() => {
