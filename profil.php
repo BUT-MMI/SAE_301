@@ -19,7 +19,7 @@ require 'php/entete.php';
 <link href="style.css" rel="stylesheet">
  
 <div class="d-flex flex-column min-vh-100">
-    <main class="container my-5 flex-grow-1">
+    <main class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-md-8 col-lg-6">
                 <h1 class="text-center text-white mb-4 d-none d-md-block">Profil</h1>
@@ -49,7 +49,7 @@ require 'php/entete.php';
     </div>
 
 
-<div class="row justify-content-center d-none d-md-block">
+<div class="row justify-content-center d-none d-md-flex">
     <div class="col-12 col-md-10 col-lg-9">
         <?php if (isset($_GET['ok'])): ?>
             <div class="alert alert-success py-2 mb-3" role="status">Préférences mises à jour.</div>
