@@ -68,7 +68,7 @@ require 'php/entete.php';
                     </div>
 
                     <div class="card-body d-flex flex-column gap-2 p-3">
-                        <div class="d-flex flex-wrap gap-1">
+                        <div class="d-flex flex-wrap justify-content-center gap-1">
                             <?php if ($a['regulier']): ?>
                                 <span class="badge rounded-pill text-bg-primary">Régulier</span>
                                 <span class="badge rounded-pill bg-light text-dark border"><?= e(str_replace(',', ', ', $a['jours_semaine'])) ?></span>
@@ -100,7 +100,7 @@ require 'php/entete.php';
                                     <button class="btn btn-outline-secondary" type="submit" name="action" value="plus" aria-label="Ajouter une place">+</button>
                                 </div>
                             </div>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="bb-annonce-actions gap-2">
                                 <a class="btn btn-bb-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
                                 <button class="btn btn-bb-secondary" type="submit" name="action" value="complet">Marquer complet</button>
                                 <?php if ((int)$a['masquee'] === 1): ?>
