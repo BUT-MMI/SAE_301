@@ -109,17 +109,19 @@ Utilisées sur **Fiche trajet** (`Infos`), **Contact**, **Publier**, **Modifier*
 
 ---
 
-## 7. Correspondance des champs HTML/PHP du squelette
+## 7. Implémentation actuelle des formulaires PHP / CSS / JS
 
-Lors de la refonte en Bootstrap 5 (`.form-control`, `.form-select`, `.form-check`, `.btn-check`), conservez impérativement les attributs `name` et `value` attendus par les scripts PHP :
+### Recherche (`index.php` & `resultats.php` → `GET resultats.php`)
 
-### Recherche (`index.php` → `GET resultats.php`)
+- Conteneur `.bb-search-panel` (transparent sur mobile, panneau noir `#000000` dès `992px`).
+- Bloc `.bb-itinerary-group` (encadré `2px solid #3478F6` sur mobile, éclaté en 2 `.bb-location-field` blanches `h: 48px` dès `992px`) + `.bb-datetime-field` (date + heure côte à côte, icône `assets/icons/calendar4.svg` sur mobile).
+- Chaque champ lieu (`#depart_libelle`, `#arrivee_libelle`) embarque **3 inputs cachés** (`*_id`, `*_lat`, `*_lon`) et un `<ul class="dropdown-menu bb-autocomplete-menu">` géré par `js/accueil.js` (`Ma position`, 4 POI, lieux BDD, API IGN dès 3 caractères).
 
-| Champ HTML (`name`) | Type actuel | Comportement PHP dans `resultats.php` |
-| :--- | :--- | :--- |
-| `depart_id`, `arrivee_id` | `radio` (`1..4`) | Priorité au champ texte `*_libelle` si non vide ; sinon utilise l'ID numérique (`1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U`) |
-| `depart_libelle`, `arrivee_libelle` | `text` + `<datalist id="lieux">` | Recherche exacte sur `lieux.libelle = :l` |
-| `date`, `heure` | `date`, `time` | Filtre `annonces.date` (ou `BETWEEN date AND date_fin` + `FIND_IN_SET(:jour, jours_semaine)` si `regulier = 1`) et `a.heure >= :heure` |
+| Champ HTML (`name`) | Rôle côté PHP (`resultats.php`) |
+| :--- | :--- |
+| `depart_libelle`, `depart_id`, `depart_lat`, `depart_lon` | Résolus par `resoudre_point()` (priorité aux coords GPS, sinon BDD exact/LIKE, sinon `geocoder_adresse()` IGN, sinon ID) |
+| `arrivee_libelle`, `arrivee_id`, `arrivee_lat`, `arrivee_lon` | Idem pour le tri Haversine SQL (`dist_arrivee`) |
+| `date`, `heure` | Filtre `a.places > 0 AND a.masquee = 0` à partir de la date et de l'heure choisies |
 
 ### Publication / Modification (`publier.php` → `POST php/validation_publier.php`)
 
@@ -128,9 +130,9 @@ Lors de la refonte en Bootstrap 5 (`.form-control`, `.form-select`, `.form-check
 | `id_annonce` | `hidden` | Vide en création (`INSERT`), ID existant en modification (`UPDATE`) |
 | `type_trajet` | `'ponctuel'` \| `'regulier'` | `js/publier.js` affiche `#section-regulier` si `'regulier'` |
 | `depart`, `arrivee` | `select` (`lieux.id` ou `'nouveau'`) | `js/publier.js` affiche `#nouveau-depart` / `#nouveau-arrivee` (`*_libelle`, `*_lat`, `*_lon`) si `'nouveau'` |
-| `date`, `heure` | `date`, `time` (`required`) | Date et heure de départ |
-| `date_fin`, `jours[]` | `date`, checkboxes `JOURS` (`lun..dim`) | Obligatoires si `type_trajet == 'regulier'` (`date_fin >= date`, au moins 1 jour) |
+| `date`, `heure`, **`heure_arrivee`** | `date`, `time`, `time` (`required`) | **`heure_arrivee` est obligatoire** et validée au format `HH:MM` par `validation_publier.php` |
+| `date_fin`, `jours[]` | `date`, checkboxes `JOURS` (`lun..dim`) | Obligatoires si `type_trajet == 'regulier'` |
 | `aller_retour`, `heure_retour` | `'oui'` \| `'non'`, `time` | `js/publier.js` affiche `#section-retour` si `'oui'` |
 | `places`, `vehicule`, `message` | `number` (`1..8`), `text`, `textarea` | `vehicule` pré-rempli depuis le profil |
 | `PREFERENCES` (`5` clés) | `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` (`1`/`0`) | Pré-remplies depuis `utilisateurs` en création |
-| `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité des coordonnées sur `annonce.php` |
+| `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité dans `#modalContactConducteur` sur `annonce.php` |

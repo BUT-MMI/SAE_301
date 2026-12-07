@@ -10,6 +10,8 @@ $titre = 'Inscription';
 require 'php/entete.php';
 ?>
 
+<div class="row justify-content-center">
+    <section class="col-12 col-10 col-8">
 <h1 class="text-center">Inscription</h1>
 
 <?php if (!empty($_GET['erreur'])): ?>
@@ -61,6 +63,7 @@ require 'php/entete.php';
 </div>
     <div class="col-10 mx-auto col-lg-3 text-center mb-3">
         <button type="submit" class="btn btn-bb-primary w-100">inscrire</button>
+</div>
 </div>
 </form>
 <?php require 'php/pied.php'; ?>

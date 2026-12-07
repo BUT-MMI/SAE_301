@@ -1,168 +1,154 @@
-# Architecture du squelette PHP / MySQL
+# Architecture PHP & MySQL actuelle
 
-<span class="node-badge">SAE 301 / 303</span> <span class="node-badge">PHP 8 + PDO · MariaDB</span>
+<span class="node-badge">SAE 301 / 303</span> <span class="node-badge">PHP 8 + PDO · MariaDB</span> <span class="node-badge">10 pages PHP · 3 tables SQL</span>
 
-Ce document décrit l'architecture réelle du **squelette applicatif** fourni dans le dépôt afin de raccorder fidèlement les maquettes **Figma BlaBlamU** et l'intégration **Bootstrap 5 (R312)** aux scripts PHP, aux formulaires et à la base de données existants.
+Ce document décrit le **fonctionnement exact du code PHP et de la base de données** tels qu'ils sont implémentés dans le dépôt à l'heure actuelle.
 
 ---
 
-## 1. Inventaire complet des fichiers du squelette
+## 1. Inventaire complet des fichiers de l'application
 
-### Pages principales (racine du projet)
+### Pages racine (vues + logique)
 
-| Fichier | Accès | Rôle |
+| Fichier | Accès | Rôle actuel |
 | :--- | :--- | :--- |
-| `index.php` | Public | Accueil, formulaire de recherche (`GET resultats.php`) et liste des 10 derniers trajets |
-| `resultats.php` | Public | Filtrage des annonces par départ, arrivée, date, jour et heure minimale |
-| `annonce.php` | Public | Fiche détaillée d'un trajet (`?id=`) et coordonnées du conducteur |
-| `connexion.php` | Public | Formulaire de connexion (`POST php/validation_connection.php`) |
+| `index.php` | Public | Accueil, moteur de recherche géolocalisé, 4 cartes POI, 10 derniers trajets non masqués |
+| `resultats.php` | Public | Résolution GPS/IGN des critères, filtrage SQL, tri par proximité Haversine, pagination par `8` |
+| `annonce.php` | Public | Fiche détaillée (`?id=`), carte Leaflet (`js/carte.js`), modale `#modalContactConducteur` |
+| `connexion.php` | Public | Formulaire de connexion Bootstrap (`POST php/validation_connection.php`) |
 | `inscription.php` | Public | Formulaire d'inscription (`POST php/validation_inscription.php`) |
-| `publier.php` | Connecté (`exiger_connexion()`) | Création d'annonce ou modification (`?modifier=ID`) |
-| `mes-annonces.php` | Connecté (`exiger_connexion()`) | Liste des annonces en cours du conducteur et actions rapides |
-| `profil.php` | Connecté (`exiger_connexion()`) | Modification complète du profil, avatar et préférences |
+| `publier.php` | Connecté (`exiger_connexion()`) | Création ou modification (`?modifier=ID`) avec heure d'arrivée obligatoire |
+| `mes-annonces.php` | Connecté (`exiger_connexion()`) | Annonces en cours avec mini-cartes Leaflet, compteur places, `masquer`/`afficher`/`complet`/`supprimer` |
+| `profil.php` | Connecté (`exiger_connexion()`) | Hub Profil + formulaire Préférences inline sur desktop (`md+`) |
+| `informations.php` | Connecté (`exiger_connexion()`) | Page d'édition des informations personnelles |
+| `preferences.php` | Connecté (`exiger_connexion()`) | Page dédiée aux préférences et à la description (`bio`) |
 
-### Templates, scripts de traitement et configuration
+### Configuration, templates et scripts `php/`
 
 | Fichier | Rôle |
 | :--- | :--- |
-| `config.php` | Constantes (`JOURS`, `AVATARS`, `PREFERENCES`) et helpers (`getPDO()`, `e()`, sessions, `nom_lieu()`, `resoudre_lieu()`) |
-| `secret_example.php` | Modèle de configuration BDD (`DB_NAME`, `DB_USER`, `DB_PASS`) à dupliquer vers `secret.php` |
-| `secret.php` | Identifiants locaux / pédagogiques (ignoré par `.gitignore`, **ne pas commiter**) |
-| `php/entete.php` | En-tête HTML commun (`<!DOCTYPE html>`, `<head>`, `<nav>`) |
-| `php/pied.php` | Fermeture HTML commune (`</body></html>`) |
-| `php/validation_connection.php` | Vérifie email + `password_verify()`, régénère la session (`$_SESSION['utilisateur']`) |
-| `php/validation_inscription.php` | Valide email `@etu.univ-amu.fr`, mot de passe (`>= 6` car.), insère dans `utilisateurs` |
-| `php/deconnexion.php` | Détruit la session et redirige vers `index.php` |
-| `php/validation_publier.php` | Valide les données de `publier.php`, crée un nouveau lieu si besoin, `INSERT` ou `UPDATE` dans `annonces` |
-| `php/actions_annonce.php` | Actions POST sur `mes-annonces.php` (`plus`, `moins`, `complet`, `pas_cette_semaine`, `supprimer`) |
-| `php/validation_profil.php` | Met à jour `utilisateurs` et `$_SESSION['utilisateur']['prenom']` |
+| `config.php` | Constantes (`JOURS`, `AVATARS`, `PREFERENCES`), singleton `getPDO()`, `e()`, sessions, `nom_lieu()`, `resoudre_lieu()` |
+| `secret_example.php` | Modèle de configuration BDD (`DB_NAME`, `DB_USER`, `DB_PASS`) à copier vers `secret.php` |
+| `secret.php` | Identifiants locaux / pédagogiques (ignoré par `.gitignore`) |
+| `php/entete.php` | `<head>` commun (Bootstrap local, Google Fonts, `style.css`, `$head_extra`), navbar desktop + offcanvas `#mobileMenu` |
+| `php/pied.php` | `<footer>` commun, 3 modales (`#modalAPropos`, `#modalContact`, `#modalMentions`), `bootstrap.bundle.min.js`, `$scripts` |
+| `php/validation_connection.php` | Vérifie email + `password_verify()`, régénère la session (`$_SESSION['utilisateur'] = ['id', 'prenom']`) |
+| `php/validation_inscription.php` | Valide champs + `@etu.univ-amu.fr` + mdp `>= 6` car., insère dans `utilisateurs` |
+| `php/deconnexion.php` | Vide et détruit la session puis redirige vers `index.php` |
+| `php/validation_publier.php` | Valide `heure_arrivee` (`HH:MM`), dates/jours, lieux (`resoudre_lieu()`), `INSERT` ou `UPDATE` dans `annonces` |
+| `php/actions_annonce.php` | 7 actions POST sécurisées par `id_conducteur = :c` (`plus`, `moins`, `complet`, `pas_cette_semaine`, `supprimer`, `masquer`, `afficher`) |
+| `php/validation_profil.php` | Met à jour `utilisateurs` (identité, formation, année, téléphone, bio, véhicule, avatar, 5 préférences) |
 
-### Ressources front & base de données
+### Ressources statiques & JavaScript
 
-| Fichier / dossier | Rôle |
+| Dossier / fichier | Rôle |
 | :--- | :--- |
-| `js/publier.js` | Affiche/masque `#section-regulier`, `#section-retour`, `#nouveau-depart` et `#nouveau-arrivee` |
-| `img/avatar1.png` … `avatar4.png` | 4 avatars disponibles pour les comptes utilisateurs |
-| `assets/logo/` & `assets/fonts/` | 9 SVG du logo `amU` et 8 fontes `Monument Grotesk` (`.ttf`) |
-| `sql/schema.sql` | Script de création et de peuplement initial de la base MariaDB/MySQL |
+| `bootstrap/` | Bootstrap 5.3 compilé en local (`bootstrap/css/bootstrap.min.css`, `bootstrap/js/bootstrap.bundle.min.js`) |
+| `style.css` | Feuille de style personnalisée chargée après Bootstrap (avec `?v=filemtime(...)`) |
+| `js/accueil.js`, `js/carte.js`, `js/publier.js` | Scripts client (voir [JavaScript & APIs](implementation/javascript-et-apis.md)) |
+| `assets/img/` | 4 avatars (`avatar1..4.png`), 4 photos POI (`bb_iut.jpg`, `bb_ru.jpg`, `bb_gare.png`, `bb_centre_ville.jpg`) et 5 icônes POI SVG |
+| `assets/icons/` | 7 icônes SVG d'interface (`arrow-down-up`, `calendar4`, `check`, `chevron-right`, `geo-alt-fill`, `menu-burger`, `person`) |
+| `assets/logo/` & `assets/fonts/` | 9 SVG du logo `amU` et 8 fontes `Monument Grotesk` |
+| `sql/schema.sql` | Dump complet (tables + `12` utilisateurs + `12` lieux + `36` annonces) |
 
 ---
 
-## 2. Schéma MySQL (`sql/schema.sql`)
+## 2. Base de données (`sql/schema.sql`)
 
-La base de données s'articule autour de **3 tables** (`utf8mb4_general_ci`, moteur `InnoDB`).
+La base `sae301` (`InnoDB`, `utf8mb4_general_ci`) contient **3 tables** :
 
-### Table `utilisateurs`
+### Table `utilisateurs` (`12` comptes de test)
 
-| Colonne | Type | Contraintes / Défaut |
+- Colonnes : `id`, `prenom`, `nom`, `email` (`UNIQUE`), `mot_de_passe`, `telephone` (`NULL`), `formation` (`'MMI'`/`'Info'`), `annee` (`1..3`), `avatar` (`DEFAULT 'avatar1.png'`), `bio`, `vehicule`, les **5 préférences** (`pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` à `1` par défaut), `date_inscription`.
+- **Comptes de test** (hash vérifiés) :
+  - `user1@etu.univ-amu.fr` / `user111` (Emma User1, MMI 1, `avatar1.png`)
+  - `user2@etu.univ-amu.fr` / `user222` (Enzo User2, Info 2, `avatar2.png`)
+  - Comptes `3` à `12` (Raphaël, Chloé, Lucas, Camille, Nataël, Inès, Théo, Manon, Hugo, Léa) : mot de passe `user111`.
+
+### Table `lieux` (`12` lieux pré-enregistrés)
+
+- Colonnes : `id`, `libelle`, `latitude`, `longitude`.
+- **4 POI principaux** : `1` `IUT` (`43.6723, 4.6397`), `2` `Gare` (`43.6847, 4.6318`), `3` `Centre-ville` (`43.6749, 4.6268`), `4` `Resto U` (`43.6736, 4.6279`).
+- **8 villes / gares régionales** : `5` `Nîmes - Gare SNCF`, `6` `Marseille - Metro Noailles`, `7` `Miramas - Gare SNCF`, `8` `Avignon - Centre`, `9` `Salon-de-Provence`, `10` `Tarascon - Gare`, `11` `Saint-Martin-de-Crau`, `12` `Istres - Centre`.
+
+### Table `annonces` (`36` trajets de démonstration)
+
+Colonnes clés (incluant les **2 ajouts récents** `heure_arrivee` et `masquee`) :
+
+| Colonne | Type | Rôle actuel |
 | :--- | :--- | :--- |
-| `id` | `int(11)` | `PRIMARY KEY`, `AUTO_INCREMENT` |
-| `prenom`, `nom` | `varchar(100)` | `NOT NULL` |
-| `email` | `varchar(100)` | `NOT NULL`, `UNIQUE` (`@etu.univ-amu.fr` à l'inscription) |
-| `mot_de_passe` | `varchar(255)` | `NOT NULL` (hash `password_hash(..., PASSWORD_DEFAULT)`) |
-| `telephone` | `varchar(20)` | `NULL` |
-| `formation` | `varchar(20)` | `NOT NULL` (`MMI` ou `Info`) |
-| `annee` | `tinyint(4)` | `NOT NULL`, `CHECK (annee BETWEEN 1 AND 3)` |
-| `avatar` | `varchar(100)` | `NOT NULL DEFAULT 'avatar1.png'` |
-| `bio` | `text` | `NULL` |
-| `vehicule` | `varchar(100)` | `NULL` |
-| `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` | `tinyint(1)` | `NOT NULL DEFAULT 1` |
-| `date_inscription` | `datetime` | `NOT NULL DEFAULT current_timestamp()` |
-
-### Table `lieux` et 6 points pré-enregistrés
-
-| Colonne | Type | Rôle |
-| :--- | :--- | :--- |
-| `id` | `int(11)` | `PRIMARY KEY`, `AUTO_INCREMENT` |
-| `libelle` | `varchar(150)` | Nom affiché dans les boutons radio, `<datalist>` et `<select>` |
-| `latitude`, `longitude` | `double` | Coordonnées GPS (exploitables pour une carte interactive) |
-
-**Lieux insérés par défaut dans `sql/schema.sql` :**
-
-| `id` | `libelle` | `latitude` | `longitude` |
-| :-: | :--- | :--- | :--- |
-| `1` | `IUT` | `43.6723` | `4.6397` |
-| `2` | `Gare` | `43.6847` | `4.6318` |
-| `3` | `Centre-ville` | `43.6749` | `4.6268` |
-| `4` | `Resto U` | `43.6736` | `4.6279` |
-| `5` | `Nîmes - Gare SNCF` | `43.832664800083` | `4.3659850400683` |
-| `6` | `Marseille - Metro Noailles` | `43.297359979891` | `5.3810416424084` |
-
-### Table `annonces`
-
-| Colonne | Type | Contraintes / Défaut |
-| :--- | :--- | :--- |
-| `id` | `int(11)` | `PRIMARY KEY`, `AUTO_INCREMENT` |
-| `id_conducteur` | `int(11)` | `FK -> utilisateurs(id) ON DELETE CASCADE` |
-| `depart`, `arrivee` | `int(11)` | `FK -> lieux(id)` |
-| `date` | `date` | `NOT NULL` (date du trajet ou date de début si régulier) |
-| `regulier` | `tinyint(1)` | `NOT NULL DEFAULT 0` |
-| `date_fin` | `date` | `NULL` (obligatoire si `regulier = 1`) |
-| `jours_semaine` | `varchar(50)` | `NULL` (ex. `'lun,mar,mer,jeu,ven'`) |
-| `heure` | `time` | `NOT NULL` (heure de départ) |
-| `aller_retour` | `tinyint(1)` | `NOT NULL DEFAULT 0` |
-| `heure_retour` | `time` | `NULL` (obligatoire si `aller_retour = 1`) |
-| `places` | `int(11)` | `NOT NULL DEFAULT 1` (borné `0..8` dans `actions_annonce.php`, `1..8` dans `publier.php`) |
-| `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` | `tinyint(1)` | `NOT NULL DEFAULT 1` |
-| `vehicule` | `varchar(100)` | `NULL` |
-| `message` | `text` | `NULL` |
-| `afficher_telephone`, `afficher_email` | `tinyint(1)` | `NOT NULL DEFAULT 0` |
-| `date_creation` | `datetime` | `NOT NULL DEFAULT current_timestamp()` |
+| `id_conducteur`, `depart`, `arrivee` | `int(11)` (FK) | `id_conducteur -> utilisateurs.id ON DELETE CASCADE` ; `depart`/`arrivee -> lieux.id` |
+| `date`, `regulier`, `date_fin`, `jours_semaine` | `date`, `tinyint(1)`, `varchar(50)` | Trajet ponctuel (`regulier=0`) ou périodique (`regulier=1`, ex. `'lun,mar,mer,jeu,ven'`) |
+| `heure`, **`heure_arrivee`** | `time`, `time DEFAULT NULL` | Heure de départ (`NOT NULL`) et heure d'arrivée déclarée (`NULL` sur les anciennes annonces du dump, obligatoire en création/édition) |
+| `aller_retour`, `heure_retour` | `tinyint(1)`, `time DEFAULT NULL` | Trajet retour éventuel |
+| **`masquee`** | `tinyint(1) NOT NULL DEFAULT 0` | Permet de masquer une annonce sans la supprimer (`index.php` et `resultats.php` filtrent `a.masquee = 0`) |
+| `places` | `int(11) DEFAULT 1` | `0..8` (`0` = affiché `Complet`) |
+| `pref_*`, `vehicule`, `message`, `afficher_telephone`, `afficher_email` | — | Préférences héritées du profil puis personnalisables par annonce |
 
 ---
 
-## 3. Constantes et helpers (`config.php`)
+## 3. Fonctionnement détaillé du PHP page par page
 
-- **`JOURS`** : `['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim']`
-- **`AVATARS`** : `['avatar1.png', 'avatar2.png', 'avatar3.png', 'avatar4.png']`
-- **`PREFERENCES`** : `pref_animaux => 'Animaux'`, `pref_musique => 'Musique'`, `pref_non_fumeur => 'Non-fumeur'`, `pref_discussion => 'Discussion'`, `pref_calme => 'Calme'`
-- **Fonctions disponibles** :
-  - `getPDO()` : singleton PDO configuré en `ERRMODE_EXCEPTION` et `FETCH_ASSOC`.
-  - `e($valeur)` : échappement `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`.
-  - `demarrer_session()`, `utilisateur_connecte()`, `exiger_connexion($redirection = 'connexion.php')`.
-  - `checked($condition)`, `selected($condition)`.
-  - `nom_lieu($pdo, $id)` et `resoudre_lieu($pdo, $champ, $libelle_champ, &$erreurs)`.
+### Gabarit commun (`php/entete.php` & `php/pied.php`)
+
+- Variables injectables avant `require 'php/entete.php';` :
+  - `$titre` : `<title>` de la page.
+  - `$head_extra` : HTML additionnel dans `<head>` (ex. CSS Leaflet sur `annonce.php` et `mes-annonces.php`).
+  - `$scripts` (utilisé avant `require 'php/pied.php';`) : tableau de chemins JS locaux (cache-bustés via `filemtime`) ou CDN.
+- `php/entete.php` calcule `$utilisateur = utilisateur_connecte()` et `$page = basename($_SERVER['PHP_SELF'])` pour marquer `.active` dans la navbar et basculer les liens vers `connexion.php` si l'utilisateur est déconnecté.
+- `php/pied.php` ferme `<main>`, rend le `<footer>`, les 3 modales (`#modalAPropos`, `#modalContact`, `#modalMentions`) et charge Bootstrap JS + `$scripts`.
+
+### `index.php` (Accueil & Recherche)
+
+1. Charge tous les `lieux` (`id`, `libelle`, `latitude`, `longitude`) et les encode dans `data-lieux` sur `#form-recherche`.
+2. Pré-remplit les critères `$_GET` (y compris lorsqu'on revient depuis `resultats.php` avec seulement `depart_id` ou `arrivee_id`).
+3. Définit les 4 cartes POI `$exemples` (`IUT`, `Resto Universitaire`, `Gare`, `Centre Ville`) avec leurs images `assets/img/bb_*` et icônes SVG.
+4. Récupère les **10 derniers trajets visibles** (`WHERE a.masquee = 0 ORDER BY a.id DESC LIMIT 10`).
+5. Pour chaque trajet :
+   - Si `heure_arrivee` est renseignée, calcule la durée exacte entre `heure` et `heure_arrivee` (avec gestion du passage à minuit).
+   - Sinon, calcule une estimation Haversine côté serveur (`estimer_duree_minutes()`) et ajoute `data-gps-route="1"` pour que `js/accueil.js` affine la durée via OSRM.
+
+### `resultats.php` (Recherche géolocalisée, tri par proximité & pagination)
+
+1. **`resoudre_point($pdo, $texte, $id, $lat, $lon)`** :
+   - Si coordonnées GPS fournies (`*_lat`, `*_lon`), les utilise directement.
+   - Sinon si texte saisi : cherche d'abord une correspondance exacte dans `lieux`, puis `LIKE '%texte%'`, et sinon appelle **`geocoder_adresse($texte)`** (API IGN Géocodage côté serveur via cURL ou `file_get_contents`).
+   - Sinon si ID numérique : lit le lieu en base.
+2. **Filtrage SQL** : impose `a.places > 0 AND a.masquee = 0`, gère les trajets ponctuels (`date > :date` ou `date = :date AND heure >= :heure`) et réguliers (`date_fin > :date` ou `date_fin = :date AND FIND_IN_SET(:jour, jours_semaine) > 0 AND heure >= :heure`).
+3. **Tri par proximité GPS (Haversine SQL)** : calcule `dist_depart` et `dist_arrivee` en km, trie par `ROUND(dist_depart + dist_arrivee, 2) ASC, GREATEST(a.date, :date_order) ASC, a.heure ASC`.
+4. **Badges & pagination** : affiche `Exact` (`< 0.2 km`) ou `à X km` (`formater_distance()`), et pagine par **`8` résultats** (`$par_page = 8`, `LIMIT ... OFFSET ...`, liens `url_page()`).
+
+### `annonce.php` (Fiche trajet & contact conducteur)
+
+1. Valide `$_GET['id']` avec `ctype_digit` et charge l'annonce + coordonnées GPS départ/arrivée + infos conducteur.
+2. Construit un lien `$retour_url` sûr à partir de `$_SERVER['HTTP_REFERER']` (uniquement si même hôte et `index.php`, `resultats.php` ou `mes-annonces.php`, sinon `index.php`).
+3. Injecte Leaflet `1.9.4` et `js/carte.js` via `$head_extra` / `$scripts` et sérialise `data-lieux` sur `#carte`.
+4. Affiche le bloc `Départ`/`Arrivée`, les horaires/badges, les pastilles de places `.bb-place-pill`, les 5 préférences `.bb-check-box`, la description et la **Modal `#modalContactConducteur`** (qui respecte `afficher_email` et `afficher_telephone`).
+
+### `mes-annonces.php` & `php/actions_annonce.php`
+
+1. Récupère les annonces actives du conducteur (`WHERE id_conducteur = :c` et non expirées) avec les coordonnées GPS.
+2. Chaque carte intègre un conteneur `.bb-annonce-map` (initialisé par le script Leaflet inline), l'itinéraire, le voile `.bb-annonce-masquee` si `masquee == 1`, et un formulaire `POST php/actions_annonce.php` gérant **7 actions** (vérifiées avec `id_conducteur = :c`) :
+   - `plus` (`LEAST(places + 1, 8)`), `moins` (`GREATEST(places - 1, 0)`), `complet` (`places = 0`)
+   - `pas_cette_semaine` (`DATE_ADD(GREATEST(date, CURDATE()), INTERVAL 7 DAY)` si `regulier = 1`)
+   - `masquer` (`masquee = 1`), `afficher` (`masquee = 0`), `supprimer` (`DELETE`)
+
+### `publier.php` & `php/validation_publier.php`
+
+1. Remplit `$d` en 3 étapes (valeurs par défaut + préférences/véhicule profil → annonce chargée via `?modifier=ID` → `$_SESSION['saisie']` en cas d'erreur).
+2. `php/validation_publier.php` exige désormais `heure_arrivee` au format `HH:MM` (`preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureArrivee)`), valide `date_fin >= date` et `jours[]` si régulier, résout/crée les lieux via `resoudre_lieu()`, puis exécute `INSERT` ou `UPDATE ... WHERE id = :id AND id_conducteur = :c`.
 
 ---
 
-## 4. Comptes de test vérifiés
-
-Les deux comptes suivants sont présents dans `sql/schema.sql` (leurs hash bcrypt ont été vérifiés directement) :
-
-| ID | Email | Mot de passe réel | Identité | Avatar | Véhicule |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| `1` | `user1@etu.univ-amu.fr` | `user111` | Emma User1 (`MMI`, année `1`) | `avatar1.png` | `Renault Twingo jaune` |
-| `2` | `user2@etu.univ-amu.fr` | `user222` | Enzo User2 (`Info`, année `2`) | `avatar2.png` | `Citroën C3` |
+## 4. Points d'attention & anomalies identifiées dans le code actuel
 
 <div class="note-squelette">
-  <strong>Points d'attention sur les fichiers d'origine du dépôt :</strong><br>
-  • Le <code>README.md</code> racine mentionne par erreur <code>user1/user123</code> et <code>user2/user200</code> : les mots de passe valides pour le dump SQL sont bien <code>user111</code> et <code>user222</code> (affichés dans <code>connexion.php</code>).<br>
-  • Le fichier <code>secret_example.php</code> définit <code>DB_NAME</code> à <code>'sae-301'</code> (avec tiret), tandis que <code>sql/schema.sql</code> et <code>README.md</code> nomment la base <code>sae301</code> (sans tiret). Veillez à aligner <code>secret.php</code> sur le nom exact de votre base locale ou pédagogique.
+  <strong>Points PHP / HTML à corriger lors des prochains commits :</strong><br>
+  1. <code>php/validation_preferences.php</code> est <strong>manquant</strong> : <code>profil.php</code> (ligne 63) et <code>preferences.php</code> (ligne 41) soumettent vers ce fichier inexistant (erreur 404 à la validation).<br>
+  2. <code>informations.php</code> pointe vers <code>php/validation_profil.php</code> mais n'envoie ni <code>formation</code> ni <code>annee</code> (obligatoires dans <code>validation_profil.php</code> → redirige vers <code>profil.php?erreur=1</code>), et utilise <code>name="motdepasse"</code> / <code>$p['motdepasse']</code> alors que la colonne SQL s'appelle <code>mot_de_passe</code>.<br>
+  3. <code>profil.php</code>, <code>informations.php</code> et <code>preferences.php</code> ré-incluent <code>bootstrap.min.css</code> / <code>style.css</code> / <code>bootstrap.bundle.min.js</code> déjà chargés par <code>php/entete.php</code> et <code>php/pied.php</code> (et <code>profil.php</code> ouvre un second <code>&lt;main&gt;</code> et affiche un badge statique <code>L</code> au lieu de <code>assets/img/&lt;?= e($p['avatar']) ?&gt;</code>).<br>
+  4. <code>connexion.php</code> pointe le lien <em>Mot de passe oublié</em> vers <code>informations.php</code> (page qui exige d'être déjà connecté).<br>
+  5. <code>inscription.php</code> contient une balise incomplète <code>&lt;div class="co</code> (ligne 43) et des <code>&lt;select&gt;</code> sans classe Bootstrap <code>form-select</code>.<br>
+  6. <code>publier.php</code> n'est pas encore mis en page avec Bootstrap 5, conserve le <code>TODO</code> d'autorisation propriétaire (<code>AND id_conducteur = :c</code> manquant au chargement de <code>?modifier=</code>), et ne ré-affiche pas les champs <code>nouveau-depart</code>/<code>nouveau-arrivee</code> en cas d'erreur.<br>
+  7. <code>php/validation_inscription.php</code> et <code>php/validation_publier.php</code> affichent encore une page HTML minimale brute au lieu d'inclure <code>entete.php</code>/<code>pied.php</code>.
 </div>
-
----
-
-## 5. Synthèse des écarts Maquettes Figma ↔ Squelette PHP
-
-| Sujet | Maquettes Figma | Squelette PHP actuel | Recommandation d'intégration |
-| :--- | :--- | :--- | :--- |
-| **Écran Contact** | Écran dédié `Contact` | Absent : coordonnées affichées en bas de `annonce.php` | Créer `contact.php?id=` **ou** ouvrir une **Modal Bootstrap** depuis la carte conducteur de `annonce.php` |
-| **Écrans Profil** | 3 écrans séparés (`Profil`, `Informations`, `Préférences`) | 1 seule page `profil.php` (tous les champs dans un `<form>`) | Structurer `profil.php` avec une carte résumé en haut et 2 onglets Bootstrap (`nav-tabs` : *Informations* / *Préférences*) |
-| **Inscription** | Prénom, Nom, Email (`@etu.univ-amu.com`), Mot de passe, Upload image | Exige `formation` (`MMI`/`Info`), `annee` (`1..3`), email `@etu.univ-amu.fr`, mdp `>= 6` car. ; pas d'upload fichier | Conserver les champs PHP obligatoires et le domaine `@etu.univ-amu.fr` ; laisser le choix des 4 avatars dans `profil.php` |
-| **Préférences** | 2 cases (`Musique`, `Animaux`) | **5 préférences** (`Animaux`, `Musique`, `Non-fumeur`, `Discussion`, `Calme`) | Afficher les 5 préférences dynamiquement via `foreach (PREFERENCES ...)` |
-| **Horaires & durée** | Départ + durée + arrivée (`7h → 30 min → 7h30`) | `annonces.heure` (départ uniquement) et `heure_retour` si `aller_retour = 1` | Afficher l'heure de départ et, si `aller_retour = 1`, l'heure de retour |
-| **Jours & places** | 5 jours (`L M M J V`), 5 places (`1..5`) | **7 jours** (`JOURS` `lun..dim`), **1 à 8 places**, `type_trajet` (`ponctuel`/`regulier`), `date_fin` | Supporter les 7 jours et les 8 places (ou groupe de boutons) sans casser la validation PHP |
-| **Points d'intérêt** | `IUT`, `Gare`, `Crous`, `Centre ville` | `1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U` + création d'un nouveau lieu (`nouveau` + GPS) | Mapper le POI `Crous` sur l'ID `4` (`Resto U`) et garder la section nouveau lieu dans `publier.php` |
-
----
-
-## 6. Évolutions PHP recommandées (tolérées avec aide IA raisonnée)
-
-Conformément aux consignes R312 (*« Développer d'autres fonctionnalités en PHP si nécessaire »*), les améliorations PHP suivantes rendent l'interface fidèle aux maquettes et corrigent les `TODO` du squelette :
-
-1. **Sécurité de modification (`publier.php`)** : ligne 54, filtrer `WHERE id = :id AND id_conducteur = :c` (avec redirection ou erreur si l'annonce n'appartient pas à `$u['id']`), comme déjà fait dans `php/actions_annonce.php`.
-2. **Réinjection des champs nouveau lieu (`publier.php`)** : pré-remplir `depart_libelle`, `depart_lat`, `depart_lon` (et `arrivee_*`) depuis `$d` si la validation échoue après avoir choisi `+ Nouveau lieu`.
-3. **Affichage de l'avatar dans les listes (`index.php` et `resultats.php`)** : ajouter `u.avatar` dans les requêtes `SELECT` afin d'afficher `img/<?= e($r['avatar']) ?>` sur les cartes `Trajet`.
-4. **Coordonnées GPS pour la carte (`annonce.php`)** : sélectionner `l1.latitude AS depart_lat, l1.longitude AS depart_lon, l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon` pour tracer le trajet sur une carte (ex. Leaflet).
-5. **Pages de confirmation (`php/validation_inscription.php` et `php/validation_publier.php`)** : remplacer les pages HTML brutes de fin de script par un gabarit incluant `entete.php`/`pied.php` stylé en Bootstrap 5 (ou rediriger avec un paramètre de succès).
-6. **Pagination SQL** : ajouter un calcul `COUNT(*)` + `LIMIT` / `OFFSET` sur `resultats.php` et `mes-annonces.php` pour brancher le composant `Simple Pagination`.

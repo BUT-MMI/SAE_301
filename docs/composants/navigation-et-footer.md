@@ -56,63 +56,12 @@ Barre horizontale de `1280 × 72px` commune aux 12 écrans Desktop.
   <strong>Note factuelle sur l'état actif dans Figma :</strong> Sur les maquettes Desktop <code>Contact</code>, <code>Informations</code>, <code>Préférences</code> et <code>Modifier le trajet</code>, le lien actif affiché dans le composant instance reste sur <code>Accueil et recherche</code> en <code>#DAC4FB</code> ; sur <code>Inscription</code>, c'est <code>Connexion</code> qui est en <code>#DAC4FB</code>.
 </div>
 
-### Exemple de structure PHP / Bootstrap 5 (`php/entete.php` & `php/pied.php`)
+### Implémentation actuelle (`php/entete.php` & `php/pied.php`)
 
-Dans le squelette, `php/entete.php` dispose déjà de `$utilisateur = utilisateur_connecte();`. Il suffit d'y intégrer la `navbar` Bootstrap 5, le menu `offcanvas` mobile et de gérer dynamiquement la classe `active` avec `basename($_SERVER['PHP_SELF'])` :
-
-```php
-<?php $page = basename($_SERVER['PHP_SELF']); ?>
-<header class="bb-navbar">
-  <nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container">
-      <a class="navbar-brand" href="index.php">
-        <img src="assets/logo/favicon_normal.svg" alt="BlaBlamU" width="41" height="41">
-      </a>
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Ouvrir le menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse">
-        <ul class="navbar-nav flex-grow-1 justify-content-between ms-lg-5">
-          <li class="nav-item">
-            <a class="nav-link<?= ($page === 'index.php' || $page === 'resultats.php' || $page === 'annonce.php') ? ' active' : '' ?>" href="index.php">Accueil et recherche</a>
-          </li>
-          <?php if ($utilisateur): ?>
-            <li class="nav-item"><a class="nav-link<?= $page === 'publier.php' ? ' active' : '' ?>" href="publier.php">Publier un trajet</a></li>
-            <li class="nav-item"><a class="nav-link<?= $page === 'mes-annonces.php' ? ' active' : '' ?>" href="mes-annonces.php">Mes annonces</a></li>
-            <li class="nav-item"><a class="nav-link<?= $page === 'profil.php' ? ' active' : '' ?>" href="profil.php">Profil</a></li>
-            <li class="nav-item"><a class="nav-link" href="php/deconnexion.php">Déconnexion (<?= e($utilisateur['prenom']) ?>)</a></li>
-          <?php else: ?>
-            <li class="nav-item"><a class="nav-link" href="connexion.php">Publier un trajet</a></li>
-            <li class="nav-item"><a class="nav-link<?= ($page === 'connexion.php' || $page === 'inscription.php') ? ' active' : '' ?>" href="connexion.php">Connexion</a></li>
-          <?php endif; ?>
-        </ul>
-      </div>
-    </div>
-  </nav>
-</header>
-
-<!-- Offcanvas Mobile (Menu Drawer 65:239) -->
-<div class="offcanvas offcanvas-end bb-offcanvas" tabindex="-1" id="mobileMenu">
-  <div class="offcanvas-header border-bottom border-secondary">
-    <span class="fw-semibold"><?= $utilisateur ? e($utilisateur['prenom']) : 'Invité' ?></span>
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
-  </div>
-  <div class="offcanvas-body d-flex flex-column gap-3">
-    <a class="nav-link text-white" href="index.php">Accueil et recherche</a>
-    <?php if ($utilisateur): ?>
-      <a class="nav-link text-white" href="profil.php">Profil</a>
-      <a class="nav-link text-white" href="publier.php">Publier un trajet</a>
-      <a class="nav-link text-white" href="mes-annonces.php">Mes annonces</a>
-      <a class="nav-link text-danger" href="php/deconnexion.php">Déconnexion</a>
-    <?php else: ?>
-      <a class="nav-link text-white" href="connexion.php">Connexion</a>
-      <a class="nav-link text-white" href="inscription.php">Inscription</a>
-    <?php endif; ?>
-  </div>
-</div>
-```
-
-> **Note :** `php/pied.php` n'affiche actuellement que `</body></html>`. Y placer le `<footer>` Bootstrap commun (`À propos - Contact - Mentions Légales`, `© 2026 Tous droits réservés.`) avec des **Modales Bootstrap** pour *À propos* et *Mentions Légales*, suivi du script `bootstrap.bundle.min.js`.
+- **Navbar Desktop (`php/entete.php`)** : `<header class="bb-navbar">` avec `.navbar.navbar-expand-lg.navbar-dark.py-3` et `.container.bb-container`, logo `assets/logo/logo_blanc.svg` (`height="41"`), bouton burger `assets/icons/menu-burger.svg` (`data-bs-toggle="offcanvas" data-bs-target="#mobileMenu"`).
+- **Liens & état actif** : `$page = basename($_SERVER['PHP_SELF'])` applique `.active` (couleur `--accent-light` `#DAC4FB`). Si `$utilisateur` est `null`, les liens `Publier un trajet`, `Mes annonces` et `Profil` pointent vers `connexion.php` ; sinon `Déconnexion (Prénom)` pointe vers `php/deconnexion.php`.
+- **Offcanvas Mobile (`#mobileMenu`)** : `.offcanvas.offcanvas-end.bg-black.text-white`, avatar `assets/icons/person.svg`, liens `Accueil et recherche`, `Profil`, `Publier un trajet`, `Mes annonces`, `Contact` (ouvre `#modalContact`), et `Déconnexion` / `Inscription`.
+- **Footer (`php/pied.php`)** : `<footer class="bg-black mt-auto py-3">` avec `assets/logo/logo_blanc.svg`, liens `À propos` (`#modalAPropos`), `Contact` (`#modalContact`) et `Mentions Légales` (`#modalMentions`) utilisant `.modal-content.bb-modal`, puis `bootstrap/js/bootstrap.bundle.min.js` et `$scripts`.
 
 ---
 

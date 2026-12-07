@@ -56,13 +56,16 @@ Conteneur principal positionné à `left: 84px`, `top: 108px`, `w: 1152px`, `h: 
 
 ---
 
-## 3. Intégration Squelette PHP (`annonce.php`) & Bootstrap 5 (R312)
+## 3. Implémentation actuelle (`annonce.php`, `style.css`, `js/carte.js`)
 
-- **Paramètre & gestion d'erreur** : `annonce.php` lit `$_GET['id']`. Si `!$a`, afficher un `<div class="alert alert-warning">Annonce introuvable.</div>` avec bouton retour vers `index.php`.
-- **Grille Bootstrap (`row g-4`)** :
+- **Chargement & sécurité** : `annonce.php` valide `$_GET['id']` via `ctype_digit`. Si introuvable : `.alert.alert-warning` + retour accueil. Le lien `< Retour` (`$retour_url`) vérifie `HTTP_REFERER` (même hôte et page `index.php`, `resultats.php` ou `mes-annonces.php`).
+- **Grille Bootstrap (`row g-4 align-items-start`)** :
   - **Colonne gauche (`.col-12.col-lg-6`)** :
-    1. **Carte géographique** (`border: 2px solid #3478F6`, `rounded: 8px`) : en ajoutant `l1.latitude AS depart_lat, l1.longitude AS depart_lon, l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon` au `SELECT` de `annonce.php`, vous pouvez initialiser une carte **Leaflet** reliant les deux points GPS.
-    2. **`Carte contact` conducteur** : affiche `<img src="img/<?= e($a['avatar']) ?>">`, `$a['prenom'] . ' ' . $a['nom']`, `$a['formation']` + `année $a['annee']`, et un bouton `Contacter` ouvrant la **Modal Bootstrap Contact** (ou pointant vers `contact.php?id=<?= (int)$a['id'] ?>`).
+    - Conteneur `#carte.bb-map-box` avec `data-lieux="<?= $lieux_json ?>"` initialisé par Leaflet `1.9.4` + `js/carte.js` (marqueurs + itinéraire routier OSRM `#3478F6`).
+    - Carte conducteur desktop (`d-none d-lg-flex`, `<button class="card bb-card bb-card-interactive">` avec `assets/img/<?= e($a['avatar']) ?>`) ouvrant `#modalContactConducteur` (dupliquée en bas en `d-lg-none` pour mobile).
   - **Colonne droite (`.col-12.col-lg-6`)** :
-    - Panneau `.bb-panel` : `depart_libelle → arrivee_libelle`, date (`$a['date']`), heure de départ (`substr($a['heure'], 0, 5)`), fréquence (`regulier` → `jours_semaine` jusqu'au `date_fin`), retour (`aller_retour` → `heure_retour`), `places` restantes, `vehicule`, les **5 préférences** de `PREFERENCES` (badges ou coches lecture seule), et `message`.
-    - Coordonnées (`email` si `$a['afficher_email']`, `telephone` si `$a['afficher_telephone']`) et `bio` : affichées dans la modale/page Contact ou directement dans un panneau dédié.
+    - Panneau `.bb-panel` `Départ` / `Arrivée` (`.bb-city-title`).
+    - Panneau `.bb-panel` horaires (`.bb-time-accent`) + badges (`Régulier`/`Ponctuel`, `Aller-retour`, `vehicule`).
+    - Pastilles `.bb-place-pill` (`1..max(5, $places)`, `.active` sur `$places`, badge `Complet` si `0`).
+    - `Infos` : `.bb-infos-box` (encadré pointillé sur mobile uniquement) listant les **5 préférences** `PREFERENCES` avec `.bb-check-box` (`.is-checked` + `assets/icons/check.svg`).
+    - Description blanche `.bg-white.text-dark.rounded-2.p-3.border` (`message` + `vehicule`).
