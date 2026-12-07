@@ -76,21 +76,14 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 
 ---
 
-## 5. Intégration Squelette PHP (`publier.php` & `js/publier.js`) & Bootstrap 5
+## 5. État actuel (`publier.php`, `php/validation_publier.php`, `js/publier.js`)
 
-La page `publier.php` (protégée par `exiger_connexion()`, traitée par `php/validation_publier.php`) gère à la fois la **création** et la **modification** (`?modifier=ID`) grâce au tableau `$d` en 3 étapes (défaut profil → annonce existante → `$_SESSION['saisie']`).
-
-- **Grille Bootstrap (`row g-4`)** :
-  - **Panneau gauche (`col-12 col-lg-6`) — Itinéraire & Horaires** :
-    - `type_trajet` (`ponctuel` | `regulier`, boutons radio ou `.btn-check`).
-    - `depart` et `arrivee` (`<select>` des lieux + option `+ Nouveau lieu` révélant `#nouveau-depart` / `#nouveau-arrivee` avec `*_libelle`, `*_lat`, `*_lon` via `js/publier.js` — une **Modal Bootstrap** d'aide peut expliquer comment récupérer les coordonnées GPS).
-    - `date` et `heure` (obligatoires).
-    - `#section-regulier` (affiché par `js/publier.js` si `regulier`) : `date_fin` et `jours[]` sur les **7 jours** `JOURS` (`lun..dim`, style `.btn-check` / pastilles).
-    - `aller_retour` (`oui` | `non`) + `#section-retour` (`heure_retour`).
-  - **Panneau droit (`col-12 col-lg-6`) — Places, Préférences & Contact** :
-    - `places` (`1` à `8`), `vehicule` (pré-rempli depuis le profil).
-    - **5 préférences** (`PREFERENCES` : `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` en `1`/`0`).
-    - `message` (`textarea`) et visibilité des coordonnées (`afficher_telephone`, `afficher_email` en `1`/`0`).
-- **Alertes & points de vigilance PHP** :
-  - Afficher `$_SESSION['erreurs']` dans une `.alert.alert-danger`.
-  - Penser à sécuriser `?modifier=` dans `publier.php` (`WHERE id = :id AND id_conducteur = :c`) et à styler la page de confirmation de `php/validation_publier.php` avec `entete.php`/`pied.php`.
+- **Fonctionnement PHP en 3 étapes (`$d`)** : valeurs par défaut (profil + préférences) → valeurs de l'annonce si `?modifier=ID` → réinjection de `$_SESSION['saisie']` en cas d'échec de validation.
+- **Ajouts récents dans `publier.php` & `php/validation_publier.php`** :
+  - Lien `< Retour` vers `mes-annonces.php` lorsqu'on édite une annonce (`if ($d['id_annonce'])`).
+  - Champ **`heure_arrivee`** (`<input type="time" name="heure_arrivee" required>`), validé au format `HH:MM` dans `php/validation_publier.php`.
+- **JS (`js/publier.js`)** : affiche/masque `#section-regulier`, `#section-retour`, `#nouveau-depart` et `#nouveau-arrivee`.
+- **Reste à finaliser sur cette page** :
+  - Le HTML de `publier.php` utilise encore les balises brutes du squelette (`<fieldset>`, `<p>`) et n'a pas encore été stylé avec la grille/classes Bootstrap 5 (`.bb-search-panel`, `.row g-4`, `.form-control`, `.form-select`, `.alert-danger` sur `$_SESSION['erreurs']`).
+  - Vérification propriétaire `AND id_conducteur = :c` manquante au chargement `?modifier=ID` (`TODO` ligne 54).
+  - Page de confirmation de `php/validation_publier.php` encore en HTML brut.

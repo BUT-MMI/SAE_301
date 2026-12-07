@@ -73,16 +73,21 @@ Ensemble des trois écrans dédiés au compte utilisateur : le hub **Profil**, l
 
 ---
 
-## 4. Intégration Squelette PHP (`profil.php`) & Bootstrap 5 (R312)
+## 4. État actuel dans le code (`profil.php`, `informations.php`, `preferences.php`)
+
+Contrairement au squelette initial qui regroupait tout dans `profil.php`, les 3 écrans ont été découpés en **3 fichiers PHP distincts** :
+
+1. **`profil.php`** :
+   - Affiche la carte résumé (badge `L` + `prenom` `nom` + lien `Voir mes annonces` → `mes-annonces.php`) et le `.list-group` vers `informations.php` et `preferences.php` (`d-md-none` pour le lien Préférences).
+   - Sur desktop (`d-none d-md-block`), embarque directement le formulaire **Préférences** (`PREFERENCES` + `bio`) dans `.bb-search-panel`.
+2. **`informations.php`** :
+   - Lien `< Retour` vers `profil.php`, grille `.row.g-3` (`.col-12.col-md-6`) avec `prenom`, `nom`, `telephone`, `email`, `motdepasse` et bouton `.btn.btn-bb-primary` (`Modifier`) soumis vers `php/validation_profil.php`.
+3. **`preferences.php`** :
+   - Lien `< Retour` vers `profil.php`, panneau `.bb-search-panel` avec les **5 checkboxes** `PREFERENCES` (`Animaux`, `Musique`, `Non-fumeur`, `Discussion`, `Calme`), `textarea` `bio` et bouton `Appliquer`.
 
 <div class="note-squelette">
-  <strong>Fusion des 3 écrans Figma :</strong> Dans le squelette, <code>profil.php</code> (traité par <code>php/validation_profil.php</code>) regroupe en un seul formulaire les écrans <em>Profil</em>, <em>Informations</em> et <em>Préférences</em>.
+  <strong>Points PHP à finaliser sur ces 3 pages :</strong><br>
+  • Créer <code>php/validation_preferences.php</code> (cible actuelle des formulaires de <code>profil.php</code> et <code>preferences.php</code>).<br>
+  • Aligner <code>informations.php</code> avec <code>php/validation_profil.php</code> (qui attend actuellement <code>formation</code>, <code>annee</code>, <code>avatar</code>, <code>vehicule</code> et les préférences, et non <code>email</code>/<code>motdepasse</code>).<br>
+  • Supprimer les inclusions redondantes de <code>bootstrap.min.css</code>, <code>style.css</code>, <code>bootstrap.bundle.min.js</code> et le second <code>&lt;main&gt;</code> dans <code>profil.php</code>, <code>informations.php</code> et <code>preferences.php</code>, et afficher l'avatar réel <code>assets/img/&lt;?= e($p['avatar']) ?&gt;</code>.
 </div>
-
-- **Structure recommandée (fidèle aux 3 écrans sans casser `validation_profil.php`)** :
-  - **En haut (Hub Profil)** : carte résumé `.bb-card` affichant `<img src="img/<?= e($p['avatar']) ?>">`, `<?= e($p['prenom'] . ' ' . $p['nom']) ?>`, `<?= e($p['formation']) ?> · Année <?= (int)$p['annee'] ?>`, un bouton/lien vers `mes-annonces.php` et un bouton `Déconnexion` (`php/deconnexion.php`).
-  - **Alertes PHP** : `.alert.alert-success` si `isset($_GET['ok'])`, `.alert.alert-danger` si `isset($_GET['erreur'])`.
-  - **Onglets Bootstrap (`nav-tabs.bb-tabs` + `tab-content`) à l'intérieur d'un unique `<form method="post" action="php/validation_profil.php">`** (ainsi tous les champs sont toujours envoyés ensemble à `validation_profil.php`) :
-    - **Onglet `Informations`** : `prenom`, `nom`, `formation` (`MMI`/`Info`), `annee` (`1..3`), `telephone`, `vehicule`, et sélection radio visuelle des **4 avatars** (`img/avatar1.png` à `avatar4.png` issus de `AVATARS`). *(Note : `email` et `mot_de_passe` ne sont pas modifiés par `validation_profil.php`).*
-    - **Onglet `Préférences`** : les **5 préférences** (`PREFERENCES` : `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` en `1`/`0`) + `bio` (`textarea`).
-  - **Bouton `Enregistrer`** : visible sous les onglets pour soumettre le formulaire complet.

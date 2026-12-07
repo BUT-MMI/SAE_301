@@ -121,9 +121,11 @@ Le dossier `assets/fonts/` du dépôt contient 8 fichiers `.ttf` de la famille *
 
 ---
 
-## 3. Avatars du squelette (`img/avatar1.png` à `avatar4.png`)
+## 3. Avatars, images POI et icônes du projet (`assets/img/` & `assets/icons/`)
 
-Le squelette PHP fournit **4 avatars PNG** dans le dossier `img/` à la racine de l'application web, déclarés dans la constante `AVATARS` de `config.php` (`['avatar1.png', 'avatar2.png', 'avatar3.png', 'avatar4.png']`). `avatar1.png` est attribué par défaut à la création d'un compte.
+### Avatars (`assets/img/avatar1.png` à `avatar4.png`)
+
+Le projet stocke **4 avatars PNG** dans `assets/img/`, déclarés dans la constante `AVATARS` de `config.php` (`['avatar1.png', 'avatar2.png', 'avatar3.png', 'avatar4.png']`). `avatar1.png` est attribué par défaut à la création d'un compte.
 
 <div class="avatar-grid">
   <div class="avatar-tile">
@@ -131,7 +133,7 @@ Le squelette PHP fournit **4 avatars PNG** dans le dossier `img/` à la racine d
       <img src="assets/avatars/avatar1.png" alt="Avatar 1">
     </div>
     <div class="avatar-tile-caption">
-      <code>img/avatar1.png</code>
+      <code>assets/img/avatar1.png</code>
       Avatar par défaut (Emma)
     </div>
   </div>
@@ -140,7 +142,7 @@ Le squelette PHP fournit **4 avatars PNG** dans le dossier `img/` à la racine d
       <img src="assets/avatars/avatar2.png" alt="Avatar 2">
     </div>
     <div class="avatar-tile-caption">
-      <code>img/avatar2.png</code>
+      <code>assets/img/avatar2.png</code>
       Enzo (compte test 2)
     </div>
   </div>
@@ -149,8 +151,8 @@ Le squelette PHP fournit **4 avatars PNG** dans le dossier `img/` à la racine d
       <img src="assets/avatars/avatar3.png" alt="Avatar 3">
     </div>
     <div class="avatar-tile-caption">
-      <code>img/avatar3.png</code>
-      Choix profil 3
+      <code>assets/img/avatar3.png</code>
+      Avatar profil 3
     </div>
   </div>
   <div class="avatar-tile">
@@ -158,24 +160,44 @@ Le squelette PHP fournit **4 avatars PNG** dans le dossier `img/` à la racine d
       <img src="assets/avatars/avatar4.png" alt="Avatar 4">
     </div>
     <div class="avatar-tile-caption">
-      <code>img/avatar4.png</code>
-      Choix profil 4
+      <code>assets/img/avatar4.png</code>
+      Avatar profil 4
     </div>
   </div>
 </div>
 
-Côté PHP, l'affichage se fait avec `<img src="img/<?= e($avatar) ?>" alt="Avatar">` (la copie dans `docs/assets/avatars/` sert uniquement à la prévisualisation dans cette documentation GitHub Pages).
+Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" alt="...">` (la copie dans `docs/assets/avatars/` sert uniquement à la prévisualisation dans cette documentation GitHub Pages).
+
+### Photos & icônes des cartes POI (`assets/img/`)
+
+`index.php` associe aux 4 cartes *Exemples de trajet* les ressources suivantes :
+- `assets/img/bb_iut.jpg` + `assets/img/graduation-cap-solid-full.svg` (`IUT`)
+- `assets/img/bb_ru.jpg` + `assets/img/bowl-food-solid-full.svg` (`Resto Universitaire`)
+- `assets/img/bb_gare.png` + `assets/img/train-solid-full.svg` (`Gare`)
+- `assets/img/bb_centre_ville.jpg` + `assets/img/map-regular-full.svg` (`Centre Ville`)
+- `assets/img/icon-settings.svg`
+
+### Icônes d'interface (`assets/icons/`)
+
+| Fichier | Emplacements |
+| :--- | :--- |
+| `assets/icons/menu-burger.svg` | Bouton d'ouverture de l'offcanvas dans `php/entete.php` |
+| `assets/icons/person.svg` | Avatar de l'en-tête offcanvas `#mobileMenu` |
+| `assets/icons/arrow-down-up.svg` | Bouton `#btn-inverser` dans `index.php` et `resultats.php` |
+| `assets/icons/calendar4.svg` | Icône champ date/heure sur mobile (`index.php`, `resultats.php`) |
+| `assets/icons/chevron-right.svg` | Bouton rond `.bb-circle-btn` sur les cartes (`index.php`, `resultats.php`, `annonce.php`) |
+| `assets/icons/check.svg` | Case cochée `.bb-check-box.is-checked` sur `annonce.php` |
+| `assets/icons/geo-alt-fill.svg` | Option `Ma position` injectée par `js/accueil.js` |
 
 ---
 
-## 4. Placeholders Figma & remplacement dans le squelette
+## 4. Placeholders Figma & état actuel de remplacement
 
-Les maquettes Figma utilisent plusieurs éléments visuels temporaires (« wireframe ») qu'il faut remplacer par les assets et données réelles du squelette lors de l'intégration Bootstrap 5 :
-
-| Élément dans Figma | Apparence dans la maquette | Emplacements | Remplacement réel dans le squelette |
-| :--- | :--- | :--- | :--- |
-| **Logo `L` violet** | Cercle violet `41 × 41px` avec lettre `L` noire | Nav Bar (Mobile & Desktop), Footer (Mobile & Desktop), avatar Profil (`50×50` Mobile, `56×56` Desktop), avatar Contact Desktop (`100×100`) | Logo `assets/logo/favicon_normal.svg` dans Nav Bar & Footer ; `img/<?= e($utilisateur['avatar']) ?>` pour les avatars |
-| **Bouton `Point d'intérêt`** | Cercle gris `#D9D9D9` `44 × 44px` avec lettre `L` noire | Champs Départ/Arrivée (`Itinéraire` Mobile, `Accueil` & `Résultats` Desktop), cartes résultats Desktop | Bouton Bootstrap `dropdown-toggle` avec icône Bootstrap Icons (`geo-alt-fill`) ouvrant la liste des 4 POI (`1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U`) |
-| **Visuel `Carte Exemple trajet` / `Carte Annonces`** | Fond blanc avec croix diagonale `X` noire sur la zone haute | `Accueil et Recherche` (Mobile & Desktop), `Mes annonces` (Mobile & Desktop) | Carte Bootstrap récapitulant le trajet (`depart_libelle → arrivee_libelle`, date, heure, places, badges) ou vignette thématique / carte |
-| **Avatar vide** | Cercle gris (`#D9D9D9`) ou cercle noir (`#000000`) / contour fin | Carte `Trajet` (Résultats Mobile/Desktop), `Carte contact` (`Fiche trajet`, `Contact` Mobile), `Menu` drawer Mobile (`43×43`) | `img/<?= e($r['avatar']) ?>` (après ajout de `u.avatar` dans les requêtes de `index.php` et `resultats.php`) |
-| **Carte itinéraire** | Capture statique d'itinéraire Miramas → Arles | `Fiche trajet` (Mobile `306×276`, Desktop `600×300`) | Carte interactive (ex. Leaflet + OpenStreetMap) initialisée avec `latitude` et `longitude` de la table `lieux` |
+| Élément dans Figma | Emplacements | État actuel dans le code |
+| :--- | :--- | :--- |
+| **Logo `L` violet** | Nav Bar, Footer, Profil | Remplacé par `assets/logo/logo_blanc.svg` dans `php/entete.php` & `php/pied.php` ; favicon `assets/logo/favicon_normal.svg` (`profil.php` affiche encore un badge `L` statique) |
+| **Bouton `Point d'intérêt`** | Champs Départ/Arrivée | Remplacé par l'autocomplétion directe `.bb-autocomplete-menu` dans `js/accueil.js` (focus = `Ma position` + 4 POI) |
+| **Visuel `Carte Exemple trajet`** | `Accueil et Recherche` | Remplacé par les 4 photos `assets/img/bb_*.jpg|png` dans `index.php` |
+| **Visuel `Carte Annonces`** | `Mes annonces` | Remplacé par des mini-cartes Leaflet interactives (`.bb-annonce-map`) dans `mes-annonces.php` |
+| **Avatar vide** | Résultats, Fiche trajet, Contact | Remplacé par `assets/img/<?= e($r['avatar']) ?>` sur `index.php`, `resultats.php`, `annonce.php` |
+| **Carte itinéraire** | `Fiche trajet` | Remplacée par Leaflet `1.9.4` + OpenStreetMap + tracé OSRM dans `js/carte.js` |

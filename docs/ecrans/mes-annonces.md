@@ -48,10 +48,13 @@ Liste des trajets publiés par l'utilisateur connecté, avec pagination et actio
 
 ---
 
-## 3. Intégration Squelette PHP (`mes-annonces.php`) & Bootstrap 5 (R312)
+## 3. Implémentation actuelle (`mes-annonces.php`, `php/actions_annonce.php`, `style.css`)
 
-- **Données & compteur dynamique** : `mes-annonces.php` (protégé par `exiger_connexion()`) récupère uniquement les annonces en cours (`date >= CURDATE()` ou `date_fin >= CURDATE()`). Remplacer `00 Trajets` par `<?= count($annonces) ?> trajet(s)` (et afficher une `.alert.alert-info` avec bouton vers `publier.php` si `!$annonces`).
-- **Grille Bootstrap responsive** : `.row.row-cols-1.row-cols-sm-2.row-cols-md-3.row-cols-lg-4.g-3.g-lg-4`.
-- **Contrôles interactifs sur chaque carte (Mobile ET Desktop)** :
-  - **Places restantes** : groupe de boutons Bootstrap `.btn-group.btn-group-sm` envoyant `POST php/actions_annonce.php` avec `action=moins` / `action=plus`.
-  - **Menu `dropdown` (3 points)** : `Modifier` (`publier.php?modifier=<?= (int)$a['id'] ?>`), `Complet` (`action=complet`), `Pas cette semaine` (`action=pas_cette_semaine`, affiché uniquement si `$a['regulier']`), et `Supprimer` déclenchant une **Modal Bootstrap** `#modalSupprimer` qui soumet `action=supprimer` après confirmation.
+- **Requête PHP** : récupère les annonces en cours du conducteur (`WHERE a.id_conducteur = :c`) avec les libellés et coordonnées GPS des lieux.
+- **Grille Bootstrap** : `.row.row-cols-1.row-cols-sm-2.row-cols-lg-3.g-3.g-lg-4`.
+- **Contenu de chaque carte (`.card.bb-card.bb-example-card`)** :
+  - **Mini-carte Leaflet** (`.bb-annonce-map` dans `.bb-card-media`, `z-2`) initialisée par le script inline de `mes-annonces.php` : trace l'itinéraire OSRM (ou pointillé) et estime `≈ HH:MM` dans `.bb-annonce-heure-arrivee` si `heure_arrivee` est vide.
+  - **Itinéraire** (`.bb-example-label.bb-annonce-itinerary`) : départ + heure `→` arrivée + heure d'arrivée.
+  - **Badges & détails** : `Régulier` (`jours_semaine`, `date_fin`) ou `Ponctuel` (`date`), `Retour à HH:MM` si `aller_retour`.
+  - **État masqué** : si `(int)$a['masquee'] === 1`, la classe `.bb-annonce-masquee` applique un voile hachuré tout en gardant le formulaire au-dessus (`z-index: 4`).
+  - **Actions (`POST php/actions_annonce.php`, `z-2`)** : badge `Complet` ou `Places restantes : X`, `.btn-group.btn-group-sm` (`moins` / `plus`), puis boutons `Modifier` (`publier.php?modifier=ID`), `Marquer complet` (`complet`), `Masquer`/`Réafficher` (`masquer`/`afficher`) et `Supprimer` (`supprimer`). Une `.stretched-link` permet aussi de cliquer sur la carte pour éditer.

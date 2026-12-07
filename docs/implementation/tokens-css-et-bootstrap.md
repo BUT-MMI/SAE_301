@@ -1,303 +1,153 @@
-# Tokens CSS & Bootstrap 5
+# CSS, Tokens & Bootstrap 5 actuels
 
-Ce guide fournit tout le nécessaire pour démarrer le développement manuel de l'interface BlaBlamU par-dessus **Bootstrap 5** (CDN ou SCSS) et les templates PHP `php/entete.php` / `php/pied.php`.
+<span class="node-badge">bootstrap/ (Bootstrap 5.3 local)</span> <span class="node-badge">style.css (532 lignes)</span>
 
-<div class="note-squelette">
-  <strong>Rappel R312 :</strong> L'interface front (HTML, CSS, Bootstrap 5 et JavaScript) doit être codée manuellement. Placez le CSS Bootstrap 5, Google Fonts et votre feuille <code>css/style.css</code> dans <code>php/entete.php</code>, et le bundle JS Bootstrap 5 dans <code>php/pied.php</code>.
-</div>
+Cette page recense le fonctionnement réel de **`style.css`** et des **classes Bootstrap 5** utilisées dans le projet, tels qu'ils sont actuellement chargés par `php/entete.php` et `php/pied.php`.
 
 ---
 
-## 1. Intégration dans `php/entete.php` et `php/pied.php`
+## 1. Chargement réel dans `php/entete.php` & `php/pied.php`
 
 ### Dans `php/entete.php` (`<head>`)
 
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/logo/favicon_normal.svg">
+1. `bootstrap/css/bootstrap.min.css` (Bootstrap 5 hébergé en local dans `bootstrap/`)
+2. Google Fonts : `Golos Text` (`400;500;600;700`), `Inter` (`400;600;700;800`), `SUSE Mono` (`700;800`)
+3. `style.css?v=<?= filemtime(__DIR__ . '/../style.css') ?>` (chargé **après** Bootstrap avec cache-busting automatique)
+4. `<?= $head_extra ?? '' ?>` (ex. CSS Leaflet `1.9.4` sur `annonce.php` et `mes-annonces.php`)
 
-<!-- Bootstrap 5.3 CSS + Bootstrap Icons -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+### Dans `php/pied.php` (fin de `<body>`)
 
-<!-- Polices Google Fonts -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=SUSE+Mono:wght@700;800&display=swap" rel="stylesheet">
-
-<!-- Surcharges BlaBlamU (après Bootstrap) -->
-<link rel="stylesheet" href="css/style.css">
-```
-
-### Dans `php/pied.php` (avant `</body>`)
-
-```html
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-```
-
-Si vous affichez les SVG `amU` en HTML/CSS sans vectoriser le texte, déclarez aussi `Monument Grotesk` depuis `assets/fonts/` :
-
-```css
-@font-face {
-  font-family: 'Monument Grotesk';
-  src: url('../assets/fonts/MonumentGrotesk-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-```
+1. `bootstrap/js/bootstrap.bundle.min.js` (local, inclut Popper pour Dropdown, Offcanvas et Modal)
+2. Boucle sur `$scripts` (avec `?v=filemtime(...)` pour les scripts locaux `js/accueil.js`, `js/carte.js`)
 
 ---
 
-## 2. Fichier `tokens.css` complet (`:root`)
+## 2. Variables `:root` et surcharges Bootstrap (`style.css`)
+
+Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fonts/MonumentGrotesk-Regular.ttf`), puis les variables suivantes :
 
 ```css
 :root {
-  /* Palette principale (variables Figma) */
+  --theme-color: #8039E9;
+  --bb-primary: #090B10;
+  --bb-primary-dark: #000000;
+  --bb-primary-light: #4E495B;
+  --bb-secondary: #3478F6;
+  --bb-secondary-dark: #0758A9;
+  --bb-secondary-light: #4BD8FF;
+  --bb-accent: #B08AE8;
+  --bb-accent-dark: #8039E9;
+  --bb-accent-light: #DAC4FB;
+
   --primary-color: #090B10;
   --primary-dark: #000000;
   --primary-light: #4E495B;
-  --gris: #4E495B;
-
   --secondary-color: #3478F6;
-  --secondary-dark: #0758A9;
-  --secondary-light: #4BD8FF;
-
   --accent-color: #B08AE8;
   --accent-dark: #8039E9;
   --accent-light: #DAC4FB;
-
-  /* Neutres & Kit UI */
   --blanc: #FFFFFF;
-  --gray-100: #F8F9FA;
-  --gray-200: #E9ECEF;
-  --gray-300: #DEE2E6;
-  --gray-500: #ADB5BD;
-  --gray-600: #6C757D;
-  --gray-800: #343A40;
   --body-base: #68717A;
-  --border-checkbox: #ABB5BE;
   --surface-muted: #D9D9D9;
-  --footer-muted: #BDBDBD;
 
-  /* Sémantique / statuts */
-  --color-success: #28A745;
-  --color-danger: #DC3545;
-  --color-info: #17A2B8;
-  --color-warning: #FFC107;
-  --kit-purple: #7749F8;
-  --kit-purple-dark: #5227CC;
-  --kit-indigo: #6610F2;
-
-  /* Typographies */
   --font-heading: 'SUSE Mono', monospace;
   --font-body: 'Golos Text', sans-serif;
   --font-ui: 'Inter', sans-serif;
 
-  /* Tailles titres */
-  --h1-pc: 40px;
-  --h2-pc: 32px;
-  --h3-pc: 28px;
-  --h1-mobile: 32px;
-  --h2-mobile: 24px;
-  --h3-mobile: 20px;
-
-  /* Rayons */
-  --radius-checkbox: 2px;
-  --radius-pill: 4px;
-  --radius-hour-pill: 5px;
-  --radius-control: 6px;
-  --radius-panel: 8px;
-  --radius-card: 10px;
-  --radius-mobile-block: 14px;
-  --radius-map-mobile: 22px;
-
-  /* Layout */
-  --navbar-height: 72px;
-  --footer-height-mobile: 85px;
-  --footer-height-desktop: 72px;
-  --container-desktop-max: 1152px;
+  /* Surcharges Bootstrap 5 */
+  --bs-body-bg: var(--primary-color);
+  --bs-body-color: var(--blanc);
+  --bs-body-font-family: var(--font-body);
+  --bs-primary: var(--accent-color);
+  --bs-secondary: var(--secondary-color);
+  --bs-border-radius: 6px;
 }
 ```
 
 ---
 
-## 3. Adaptation Bootstrap 5
+## 3. Catalogue complet des classes CSS personnalisées (`style.css`)
 
-### Option A — Bootstrap via CDN (surcharges CSS)
+### Layout, navigation et typographie
 
-Ajoutez ce bloc **après** le CSS de Bootstrap 5 pour retrouver immédiatement les couleurs, polices et composants BlaBlamU :
+| Classe | Rôle actuel dans `style.css` | Pages |
+| :--- | :--- | :--- |
+| `.bb-container` | Limite la largeur du conteneur à `1152px` à partir de `1200px` (`@media (min-width: 1200px)`) | Toutes (`entete.php`, `pied.php`) |
+| `.bb-navbar` | Liens blancs (`--blanc`), passant à `--accent-light` (`#DAC4FB`) au `:hover`, `:focus-visible` et `.active` | `php/entete.php` |
+| `.bb-panel` | Panneau noir `--primary-dark` (`#000000`) avec `border-radius: 8px` | `annonce.php` |
+| `.bb-label` | Couleur `--secondary-color` (`#3478F6`) pour labels/titres de champs | `index.php`, `resultats.php`, `annonce.php`, `connexion.php`, `inscription.php`, `informations.php` |
+| `.bb-text` | Couleur `--accent-color` (`#B08AE8`) pour liens d'action (`S'inscrire`, `Mot de passe oublié`) | `connexion.php` |
+| `.bb-city-title` | Titre de ville en `SUSE Mono` `700` (`20px` mobile, `28px` dès `992px`) | `annonce.php` |
+| `.bb-time-accent` | Texte horaire en `--accent-light` (`#DAC4FB`) | `annonce.php` |
 
-```css
-:root {
-  --bs-body-bg: var(--primary-color);
-  --bs-body-color: var(--blanc);
-  --bs-body-font-family: var(--font-body);
-  --bs-body-font-size: 16px;
-  --bs-body-line-height: 28px;
+### Cartes, rubans et annonces (`mes-annonces.php`, `index.php`, `resultats.php`)
 
-  --bs-primary: var(--accent-color);
-  --bs-secondary: var(--secondary-color);
-  --bs-success: var(--color-success);
-  --bs-danger: var(--color-danger);
-  --bs-info: var(--color-info);
-  --bs-warning: var(--color-warning);
-  --bs-border-color: var(--gray-300);
-  --bs-border-radius: 6px;
-}
+| Classe | Rôle actuel dans `style.css` | Pages |
+| :--- | :--- | :--- |
+| `.bb-card` | Carte blanche (`--blanc`), `border: 2px solid #3478F6`, `border-radius: 10px`, texte `--body-base` | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
+| `.bb-card-interactive`, `.bb-example-card`, `.bb-trip-card` | Élévation au survol/focus (`translateY(-2px)` + `box-shadow` bleu) | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
+| `.bb-example-card` | `min-height: 167px` (`200px` dès `992px`) | `index.php`, `mes-annonces.php` |
+| `.bb-card-media` | Conteneur média haut des cartes (`height: 120px` mobile, `150px` dès `992px`, `overflow: hidden`) | `index.php`, `mes-annonces.php` |
+| `.bb-card-footer`, `.bb-example-label` | Séparateur supérieur `border-top: 2px solid #3478F6` | `index.php`, `mes-annonces.php` |
+| `.bb-card-ribbon`, `.bb-ribbon-ar`, `.bb-ribbon-simple` | Ruban coin supérieur gauche (`Aller-retour · Retour ...` en `#DAC4FB`, `Aller simple` en `#E9ECEF`) | `index.php`, `resultats.php` |
+| `.bb-annonce-itinerary`, `.bb-annonce-depart`, `.bb-annonce-arrivee`, `.bb-annonce-lieu`, `.bb-annonce-heure`, `.bb-annonce-arrow` | Grille CSS 3 colonnes (`minmax(0, 1fr) auto minmax(0, 1fr)`) affichant départ, flèche `→` et arrivée dans `mes-annonces.php` | `mes-annonces.php` |
+| `.bb-annonce-masquee` | Overlay hachuré gris semi-transparent (`::after`, `z-index: 3`, `pointer-events: none`) ; garde `form` au-dessus (`z-index: 4`) avec boutons fond blanc | `mes-annonces.php` |
 
-body {
-  background-color: var(--primary-color);
-  color: var(--blanc);
-  font-family: var(--font-body);
-}
+### Fiche trajet & carte (`annonce.php`)
 
-h1, .h1 {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  color: var(--blanc);
-  line-height: 1;
-}
+| Classe | Rôle actuel dans `style.css` | Pages |
+| :--- | :--- | :--- |
+| `.bb-map-box` | Conteneur Leaflet (`height: 276px`, `border: 2px solid #3478F6`, `border-radius: 22px` ; `300px` / `8px` dès `992px`) ; force les tooltips/popups Leaflet en `--primary-color` | `annonce.php` |
+| `.bb-place-pill` (`.active`) | Pastille nombre de places (`1..5+`) ; état actif en `#8039E9` / bordure `#7749F8` | `annonce.php` |
+| `.bb-check-box` (`.is-checked`) | Case à cocher visuelle `16 × 16px` (`#7749F8` quand cochée) | `annonce.php` |
+| `.bb-infos-box` | Cadre pointillé `1px dashed #8039E9` sur mobile (supprimé dès `992px`) | `annonce.php` |
 
-h2, .h2, h3, .h3 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--secondary-color);
-  line-height: 1;
-}
+### Boutons & contrôles
 
-/* Boutons CTA BlaBlamU */
-.btn-bb-primary {
-  --bs-btn-bg: var(--accent-color);
-  --bs-btn-border-color: var(--accent-color);
-  --bs-btn-color: #FFFFFF;
-  --bs-btn-hover-bg: var(--accent-dark);
-  --bs-btn-hover-border-color: var(--accent-dark);
-  --bs-btn-hover-color: #FFFFFF;
-  --bs-btn-disabled-bg: var(--accent-light);
-  --bs-btn-disabled-border-color: var(--accent-light);
-  --bs-btn-disabled-opacity: 0.55;
-  border-radius: 6px;
-  font-weight: 600;
-}
+| Classe | Rôle actuel dans `style.css` | Pages |
+| :--- | :--- | :--- |
+| `.btn-bb-primary` | Surcharge Bootstrap `.btn` (`#B08AE8` → hover/active `#8039E9` → disabled `#DAC4FB` `opacity: 0.55`, `border-radius: 6px`, `font-weight: 600`) | Toutes |
+| `.bb-invert-btn` (`.is-rotated`) | Bouton rond `44 × 44px` violet d'inversion Départ/Arrivée mobile ; icône pivote à `180deg` avec `.is-rotated` | `index.php`, `resultats.php` |
+| `.bb-circle-btn` | Bouton rond `44 × 44px` (`#B08AE8` → `#8039E9`) contenant le chevron blanc | `index.php`, `resultats.php`, `annonce.php` |
+| `.bb-poi-btn` | Style bouton rond POI `40 × 40px` (`#D9D9D9`, hover `#B08AE8` + filtre icône blanc) | *(réservé CSS)* |
+| `.bb-search-submit` | Hauteur `44px` / `max-width: 272px` sur mobile (`48px` / pleine colonne dès `992px`) | `index.php`, `resultats.php` |
 
-/* Panneaux noirs Desktop */
-.bb-panel {
-  background-color: var(--primary-dark);
-  border-radius: 8px;
-  padding: 24px;
-}
+### Formulaire de recherche & autocomplétion (`index.php`, `resultats.php`)
 
-/* Cartes à bordure bleue 2px */
-.bb-card {
-  background-color: var(--blanc);
-  border: 2px solid var(--secondary-color);
-  border-radius: 10px;
-  color: var(--body-base);
-}
+| Classe | Rôle actuel dans `style.css` |
+| :--- | :--- |
+| `.bb-search-panel` | Transparent sur mobile ; devient panneau noir `#000000` (`padding: 18px 24px 24px`, `rounded: 8px`) dès `992px` (également utilisé dans `profil.php` et `preferences.php`) |
+| `.bb-itinerary-group`, `.bb-datetime-field` | Blocs blancs encadrés `2px solid #3478F6`, `border-radius: 14px` sur mobile ; sur desktop (`992px+`), `.bb-itinerary-group` devient transparent et chaque `.bb-location-field` / `.bb-datetime-field` passe en bloc blanc `h: 48px`, `border-radius: 6px` |
+| `.bb-location-depart` | Filet séparateur bas `#C5CBD2` sur mobile (`0` sur desktop) |
+| `.bb-location-input`, `.bb-datetime-input` | Texte `#090B10` (`color-scheme: light`), `15px` (lieux) / `13.5px` (date/heure) |
+| `.bb-autocomplete-menu` | Dropdown positionné sous `.bb-location-field` (`top: 100%`, `z-index: 1050`, `max-height: 260px`, `overflow-y: auto`) |
+| `.bb-field-flash` | Contour `2px solid #B08AE8` temporaire (`700 ms`) après sélection d'une suggestion ou d'un exemple |
 
-/* Pagination */
-.pagination .page-link {
-  color: var(--gray-600);
-  border-color: var(--gray-200);
-  font-family: var(--font-ui);
-  border-radius: 4px;
-  padding: 12px 16px;
-  line-height: 16px;
-}
+### Pagination, modales et responsive
 
-.pagination .page-item.active .page-link {
-  background-color: var(--accent-dark);
-  border-color: var(--kit-purple);
-  color: #FFFFFF;
-}
+| Classe / Media | Rôle actuel dans `style.css` |
+| :--- | :--- |
+| `.bb-pagination` | Style des `.page-link` (`Inter`, `border-radius: 4px`, actif `#8039E9` / `#7749F8`, disabled `#ADB5BD`) |
+| `.modal-content.bb-modal` | Modales sombres `#000000`, texte blanc, `border: 2px solid #3478F6`, `border-radius: 10px` |
+| `@media (min-width: 992px)` | Agrandit `h1` (`40px`), `h2` (`28px`), `h3` (`24px`), `.bb-city-title` (`28px`), `.bb-map-box` (`300px`, `8px`), `.bb-example-card` (`200px`), `.bb-card-media` (`150px`), et bascule le formulaire de recherche en disposition desktop |
+| `@media (min-width: 1200px)` | Fixe `.bb-container { max-width: 1152px; }` |
 
-/* Offcanvas Menu Mobile */
-.offcanvas.bb-offcanvas {
-  background-color: var(--primary-dark);
-  color: var(--blanc);
-}
+---
 
-/* Modales Bootstrap (confirmation suppression, contact, mentions légales) */
-.modal-content.bb-modal {
-  background-color: var(--primary-dark);
-  color: var(--blanc);
-  border: 2px solid var(--secondary-color);
-  border-radius: 10px;
-}
+## 4. Composants et classes Bootstrap 5 réellement utilisés dans les pages
 
-.modal-content.bb-modal .modal-header,
-.modal-content.bb-modal .modal-footer {
-  border-color: rgba(52, 120, 246, 0.25);
-}
-
-/* Dropdowns (Menu 3 points & Menu POI) */
-.dropdown-menu.bb-dropdown {
-  background-color: var(--blanc);
-  border: 1px solid var(--gray-300);
-  border-radius: 6px;
-  font-family: var(--font-ui);
-}
-
-.dropdown-menu.bb-dropdown .dropdown-item {
-  color: #000000;
-}
-
-.dropdown-menu.bb-dropdown .dropdown-item.text-danger {
-  color: #FF0000 !important;
-}
-
-/* Onglets Profil (Informations / Préférences) */
-.nav-tabs.bb-tabs {
-  border-bottom-color: var(--secondary-color);
-}
-
-.nav-tabs.bb-tabs .nav-link {
-  color: var(--blanc);
-  font-family: var(--font-heading);
-}
-
-.nav-tabs.bb-tabs .nav-link.active {
-  background-color: var(--primary-dark);
-  color: var(--accent-light);
-  border-color: var(--secondary-color) var(--secondary-color) var(--primary-dark);
-}
-```
-
-### Option B — Bootstrap avec Sass (SCSS)
-
-Déclarez ces variables **avant** `@import "bootstrap/scss/bootstrap";` :
-
-```scss
-$body-bg: #090B10;
-$body-color: #FFFFFF;
-
-$primary: #B08AE8;
-$secondary: #3478F6;
-$success: #28A745;
-$danger: #DC3545;
-$info: #17A2B8;
-$warning: #FFC107;
-
-$font-family-sans-serif: 'Golos Text', sans-serif;
-$headings-font-family: 'SUSE Mono', monospace;
-$font-size-base: 1rem; // 16px
-$line-height-base: 1.75; // 28px
-
-$border-radius: 6px;
-$border-radius-sm: 4px;
-$border-radius-lg: 8px;
-
-$input-bg: #FFFFFF;
-$input-border-color: #DEE2E6;
-$input-color: #4E495B;
-$input-placeholder-color: #ADB5BD;
-
-$pagination-color: #6C757D;
-$pagination-bg: #FFFFFF;
-$pagination-border-color: #E9ECEF;
-$pagination-active-bg: #8039E9;
-$pagination-active-border-color: #7749F8;
-$pagination-active-color: #FFFFFF;
-$pagination-disabled-color: #ADB5BD;
-```
+| Composant / Utilitaire Bootstrap 5 | Emplacements exacts |
+| :--- | :--- |
+| **Grille (`container`, `row`, `col-*`, `row-cols-*`, `g-*`)** | Toutes les pages (`index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `connexion.php`, `inscription.php`, `profil.php`, `informations.php`, `preferences.php`) |
+| **Sticky footer (`d-flex flex-column min-vh-100`, `flex-grow-1`, `mt-auto`)** | `php/entete.php` + `php/pied.php` |
+| **`navbar` + `navbar-expand-lg`** | `php/entete.php` |
+| **`offcanvas` (`#mobileMenu`)** | `php/entete.php` |
+| **`modal` (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalContactConducteur`)** | `php/pied.php` et `annonce.php` |
+| **`dropdown-menu` (autocomplétion dynamique)** | `index.php` et `resultats.php` (piloté par `js/accueil.js`) |
+| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `profil.php` |
+| **`list-group`** | `profil.php` (liens vers `informations.php` et `preferences.php`) |
+| **`pagination`** | `resultats.php` |
+| **`btn-group`** | `mes-annonces.php` (boutons `-` / `+` places) |
+| **`badge rounded-pill text-bg-*`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `js/accueil.js` |
+| **`alert` (`alert-info`, `alert-warning`, `alert-danger`, `alert-success`)** | `index.php`, `resultats.php`, `annonce.php`, `profil.php`, `informations.php`, `preferences.php` |
+| **`form-control`, `form-check`, `vstack`, `vr`** | Formulaires et listes de trajets |

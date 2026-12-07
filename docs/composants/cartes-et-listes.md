@@ -74,12 +74,12 @@ Carte cliquable affichant le conducteur en bas de **Fiche trajet** (Mobile & Des
 
 ---
 
-## 5. Liaison des cartes avec les données SQL du squelette
+## 5. Implémentation actuelle des cartes dans les pages PHP
 
-| Composant carte | Page PHP | Colonnes SQL affichées & adaptations |
+| Composant carte | Page PHP | Classes CSS / Bootstrap & données affichées |
 | :--- | :--- | :--- |
-| **`Carte Exemple trajet`** | `index.php` | Peut afficher les **4 raccourcis POI** (`IUT`, `Gare`, `Centre-ville`, `Resto U`) et/ou la boucle **« Derniers trajets »** (`depart_libelle → arrivee_libelle`, `heure`, `date`/`jours_semaine`, `places`, `aller_retour`, `prenom`, `formation`, `annee`) dans une `.card.bb-card` |
-| **`Trajet`** | `resultats.php` | `u.prenom`, `u.formation`, `u.annee`, `a.heure`, `depart_libelle → arrivee_libelle`, `a.places`, badges `regulier` (`jours_semaine`, `date_fin`) et `aller_retour` (`heure_retour`). *(Ajouter `u.avatar` au `SELECT` pour afficher l'avatar `img/<?= e($r['avatar']) ?>` à gauche ; pas d'heure d'arrivée ni de durée stockées en BDD)* |
-| **`Carte contact`** | `annonce.php` | `img/<?= e($a['avatar']) ?>`, `prenom` + `nom`, `formation` + `annee`, bouton `Contacter` vers la modale Bootstrap ou `contact.php?id=` |
-| **`Carte Annonces`** | `mes-annonces.php` | `depart_libelle → arrivee_libelle`, `date`, `heure`, `heure_retour`, `jours_semaine`, `date_fin`, `places` + formulaire `POST php/actions_annonce.php` (`-`/`+`, `complet`, `pas_cette_semaine`, `supprimer`) + lien `publier.php?modifier=ID` |
-| **Cartes `Profil`** | `profil.php` | Résumé (`img/<?= e($p['avatar']) ?>`, `prenom` `nom`, lien vers `mes-annonces.php`) + onglets/sections *Informations* et *Préférences* |
+| **`Carte Exemple trajet`** | `index.php` | `<button class="card bb-card bb-card-interactive bb-example-card">` avec photo `.bb-card-media` (`assets/img/bb_*.jpg|png`), pied `.bb-example-label` + icône SVG, et `data-example-poi-id` / `data-example-poi-libelle` lus par `js/accueil.js` |
+| **`Trajet`** | `index.php` & `resultats.php` | `<a class="card bb-card bb-card-interactive">` avec ruban `.bb-card-ribbon` (`.bb-ribbon-ar` / `.bb-ribbon-simple`), avatar `assets/img/<?= e($r['avatar']) ?>`, séparateur `.vr.d-lg-none`, durée `.js-duree-trajet` + heure d'arrivée `.js-heure-arrivee` (réelle ou estimée Haversine/OSRM), badges `Exact` (`< 0.2 km`) / `à X km`, `Complet` / `X pl.`, `Régulier` / `Ponctuel`, et `.bb-circle-btn` |
+| **`Carte contact`** | `annonce.php` | `<button class="card bb-card bb-card-interactive" data-bs-toggle="modal" data-bs-target="#modalContactConducteur">` (desktop sous la carte, mobile en bas de page) avec `assets/img/<?= e($a['avatar']) ?>`, nom complet, `formation` + `annee`, et `.bb-circle-btn` |
+| **`Carte Annonces`** | `mes-annonces.php` | `.card.bb-card.bb-example-card` (avec `.bb-annonce-masquee` si `masquee == 1`), mini-carte Leaflet `.bb-annonce-map`, grille `.bb-annonce-itinerary`, badges fréquence, boutons `-`/`+`, `Modifier`, `Marquer complet`, `Masquer`/`Réafficher`, `Supprimer` et `.stretched-link` |
+| **Cartes `Profil`** | `profil.php` | Carte `.card.bg-white.text-dark` (badge `L`, nom + lien `mes-annonces.php`) + `.list-group` vers `informations.php` et `preferences.php` |
