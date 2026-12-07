@@ -20,6 +20,11 @@
   --bb-accent-dark: #8039E9;
   --bb-accent-light: #DAC4FB;
 
+  --bb-yellow: #FFC107;
+  --bb-red: #DC3545;
+  --bb-white: #FFFFFF;
+  --bb-black: #000000;
+
   --primary-color: #090B10;
   --primary-dark: #000000;
   --primary-light: #4E495B;
@@ -174,6 +179,19 @@ h3, .h3 {
   font-size: 0.875em;
 }
 
+.bb-annonce-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bb-annonce-actions > .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+}
+
 .bb-annonce-arrow {
   grid-column: 2;
   grid-row: 1;
@@ -195,10 +213,6 @@ h3, .h3 {
 
 .bb-annonce-masquee form {
   z-index: 4 !important;
-}
-
-.bb-annonce-masquee form .btn:not(:hover):not(:focus) {
-  background-color: #fff;
 }
 
 .bb-map-box {
@@ -242,6 +256,36 @@ h3, .h3 {
   color: var(--blanc);
 }
 
+.bb-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bb-places-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bb-day-pill {
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.bb-day-pill.active {
+  background-color: var(--accent-dark);
+  border-color: #7749F8;
+  color: var(--blanc);
+  font-weight: 600;
+}
+
 .bb-check-box {
   width: 16px;
   height: 16px;
@@ -263,6 +307,33 @@ h3, .h3 {
   border: 1px dashed var(--accent-dark);
   border-radius: 6px;
   padding: 12px;
+}
+
+.bb-pref-sign {
+  width: 72px;
+}
+
+.bb-pref-sign span {
+  font-size: 12px;
+}
+
+.bb-route-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+  align-items: start;
+}
+
+.bb-route-grid .bb-city-title {
+  font-size: 20px;
+}
+
+.bb-route-line {
+  height: 2px;
+  min-width: 24px;
+  background-color: var(--secondary-color);
+  opacity: 0.7;
 }
 
 .bb-time-accent {
@@ -303,6 +374,57 @@ h3, .h3 {
   --bs-btn-hover-bg: var(--accent-dark);
   --bs-btn-hover-border-color: var(--accent-dark);
   --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-bg: var(--accent-dark);
+  --bs-btn-active-border-color: var(--accent-dark);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-disabled-bg: var(--accent-light);
+  --bs-btn-disabled-border-color: var(--accent-light);
+  --bs-btn-disabled-opacity: 0.55;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.btn-bb-secondary {
+  --bs-btn-bg: var(--bb-secondary);
+  --bs-btn-border-color: var(--bb-secondary);
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--bb-secondary-dark);
+  --bs-btn-hover-border-color: var(--bb-secondary-dark);
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-bg: var(--bb-secondary-light);
+  --bs-btn-active-border-color: var(--bb-secondary-light);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-disabled-bg: var(--bb-secondary-light);
+  --bs-btn-disabled-border-color: var(--bb-secondary-light);
+  --bs-btn-disabled-opacity: 0.55;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.btn-bb-yellow {
+  --bs-btn-bg: var(--bb-yellow);
+  --bs-btn-border-color: var(--bb-yellow);
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--bb-white);
+  --bs-btn-hover-border-color: var(--bb-yellow);
+  --bs-btn-hover-color: var(--bb-yellow);
+  --bs-btn-active-bg: var(--accent-dark);
+  --bs-btn-active-border-color: var(--accent-dark);
+  --bs-btn-active-color: #FFFFFF;
+  --bs-btn-disabled-bg: var(--accent-light);
+  --bs-btn-disabled-border-color: var(--accent-light);
+  --bs-btn-disabled-opacity: 0.55;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.btn-bb-red {
+  --bs-btn-bg: var(--bb-red);
+  --bs-btn-border-color: var(--bb-red);
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-bg: var(--bb-white);
+  --bs-btn-hover-border-color: var(--bb-red);
+  --bs-btn-hover-color: var(--bb-red);
   --bs-btn-active-bg: var(--accent-dark);
   --bs-btn-active-border-color: var(--accent-dark);
   --bs-btn-active-color: #FFFFFF;
@@ -535,6 +657,10 @@ h3, .h3 {
 
   .bb-city-title {
     font-size: 28px;
+  }
+
+  .bb-route-grid .bb-city-title {
+    font-size: 22px;
   }
 
   .bb-infos-box {

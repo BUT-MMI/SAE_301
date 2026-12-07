@@ -54,14 +54,62 @@ document.addEventListener('DOMContentLoaded', () => {
                     `${depart[1]},${depart[0]};${arrivee[1]},${arrivee[0]}` +
                     `?overview=full&geometries=geojson`
 
+        const formaterDuree = (minutes) => {
+            const m = Math.max(1, Math.round(minutes))
+            if (m < 60) {
+                return `${m} min`
+            }
+            const h = Math.floor(m / 60)
+            const reste = m % 60
+            return `${h}h${reste > 0 ? String(reste).padStart(2, '0') : ''}`
+        }
+
+        const formaterDistance = (metres) => {
+            if (metres < 1000) {
+                return `${Math.max(50, Math.round(metres / 10) * 10)} m`
+            }
+            if (metres < 10000) {
+                return `${(metres / 1000).toFixed(1).replace('.', ',')} km`
+            }
+            return `${Math.round(metres / 1000)} km`
+        }
+
+        const ajouterMinutes = (heureStr, minutes) => {
+            const parts = (heureStr || '00:00').split(':')
+            const h = parseInt(parts[0], 10) || 0
+            const m = parseInt(parts[1], 10) || 0
+            const total = (((h * 60 + m + Math.round(minutes)) % 1440) + 1440) % 1440
+            return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+        }
+
         fetch(url)
             .then(r => r.json())
             .then(data => {
-                if (data.code !== 'Ok') {
-                    throw new Error(data.code)
+                if (data.code !== 'Ok' || !data.routes || !data.routes[0]) {
+                    throw new Error(data.code || 'OSRM')
                 }
-                const chemin = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]])
+                const route = data.routes[0]
+                const chemin = route.geometry.coordinates.map(c => [c[1], c[0]])
                 L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte)
+
+                if (Number.isFinite(route.distance)) {
+                    const distanceTexte = formaterDistance(route.distance)
+                    document.querySelectorAll('.js-distance-trajet').forEach(el => {
+                        el.textContent = distanceTexte
+                    })
+                }
+
+                if (div.dataset.gpsRoute === '1' && div.dataset.heureDepart && Number.isFinite(route.duration)) {
+                    const minutes = Math.max(1, Math.round(route.duration / 60))
+                    const dureeTexte = formaterDuree(minutes)
+                    const heureArrivee = ajouterMinutes(div.dataset.heureDepart, minutes)
+                    document.querySelectorAll('.js-duree-trajet').forEach(el => {
+                        el.textContent = dureeTexte
+                    })
+                    document.querySelectorAll('.js-heure-arrivee').forEach(el => {
+                        el.textContent = heureArrivee
+                    })
+                }
             })
             .catch(() => {
                 L.polyline(points, { color: '#4E495B', dashArray: '5, 10' }).addTo(carte)
