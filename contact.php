@@ -273,7 +273,7 @@ require 'php/entete.php';
                                         </span>
                                     <?php else: ?>
                                         <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                                        <span class="badge rounded-pill bg-light text-dark border"><?= e($r['date']) ?></span>
+                                        <span class="badge rounded-pill bg-light text-dark border"><?= e(bb_formater_date_fr($r['date'])) ?></span>
                                     <?php endif; ?>
                                 </div>
                             </div>

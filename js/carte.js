@@ -64,6 +64,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return `${h}h${reste > 0 ? String(reste).padStart(2, '0') : ''}`
         }
 
+        const formaterDistance = (metres) => {
+            if (metres < 1000) {
+                return `${Math.max(50, Math.round(metres / 10) * 10)} m`
+            }
+            if (metres < 10000) {
+                return `${(metres / 1000).toFixed(1).replace('.', ',')} km`
+            }
+            return `${Math.round(metres / 1000)} km`
+        }
+
         const ajouterMinutes = (heureStr, minutes) => {
             const parts = (heureStr || '00:00').split(':')
             const h = parseInt(parts[0], 10) || 0
@@ -81,6 +91,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const route = data.routes[0]
                 const chemin = route.geometry.coordinates.map(c => [c[1], c[0]])
                 L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte)
+
+                if (Number.isFinite(route.distance)) {
+                    const distanceTexte = formaterDistance(route.distance)
+                    document.querySelectorAll('.js-distance-trajet').forEach(el => {
+                        el.textContent = distanceTexte
+                    })
+                }
 
                 if (div.dataset.gpsRoute === '1' && div.dataset.heureDepart && Number.isFinite(route.duration)) {
                     const minutes = Math.max(1, Math.round(route.duration / 60))

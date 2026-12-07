@@ -98,6 +98,8 @@ function bb_afficher_carte_conducteur(array $a, ?array $u): void {
                     <a href="connexion.php" class="position-relative z-2 link-primary fw-semibold text-decoration-underline">Se connecter</a>
                 </div>
             <?php endif; ?>
+
+            <div class="small text-primary fw-medium pt-1">Voir le profil et ses autres trajets &rsaquo;</div>
         </div>
     </div>
     <?php
@@ -130,6 +132,16 @@ require 'php/entete.php';
     $max_pastilles = max(5, $places);
     $horaires = bb_calculer_horaires_trajet($a);
     $preferences = bb_infos_preferences($a);
+    $jours_labels = [
+        'lun' => 'Lun',
+        'mar' => 'Mar',
+        'mer' => 'Mer',
+        'jeu' => 'Jeu',
+        'ven' => 'Ven',
+        'sam' => 'Sam',
+        'dim' => 'Dim',
+    ];
+    $jours_actifs = array_filter(array_map('trim', explode(',', strtolower((string)$a['jours_semaine']))));
     ?>
 
     <div class="row g-4 align-items-start">
@@ -150,73 +162,100 @@ require 'php/entete.php';
 
         <!-- Colonne droite : informations du trajet -->
         <div class="col-12 col-lg-6 d-flex flex-column gap-3">
-            <!-- Départ / Durée / Arrivée -->
+            <!-- Départ / Durée & Distance / Arrivée -->
             <div class="bb-panel p-3 p-lg-4">
-                <div class="row g-2 align-items-center text-center">
-                    <div class="col text-lg-start overflow-hidden">
-                        <h2 class="mb-2">Départ</h2>
-                        <div class="fw-semibold text-white fs-5 mb-1"><?= e($horaires['heure_dep']) ?></div>
-                        <div class="bb-city-title text-white text-break"><?= e($a['depart_libelle']) ?></div>
-                    </div>
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                    <?php if ($a['aller_retour']): ?>
+                        <span class="badge rounded-pill bb-ribbon-ar px-3 py-2">
+                            Aller-retour &middot; Retour <?= e(substr($a['heure_retour'], 0, 5)) ?>
+                        </span>
+                    <?php else: ?>
+                        <span class="badge rounded-pill bb-ribbon-simple px-3 py-2">Aller simple</span>
+                    <?php endif; ?>
+                    <?php if (!empty($a['masquee'])): ?>
+                        <span class="badge rounded-pill text-bg-warning text-dark px-3 py-2">Annonce masquée</span>
+                    <?php endif; ?>
+                </div>
 
-                    <div class="col-auto px-1 px-lg-2">
+                <div class="bb-route-grid">
+                    <!-- Ligne 1 : Titres Départ / Arrivée -->
+                    <h2 class="mb-0 text-start">Départ</h2>
+                    <div aria-hidden="true"></div>
+                    <h2 class="mb-0 text-end">Arrivée</h2>
+
+                    <!-- Ligne 2 : Heures + Durée -->
+                    <div class="fw-semibold text-white fs-5 text-start align-self-center"><?= e($horaires['heure_dep']) ?></div>
+                    <div class="text-center align-self-center px-1 px-lg-2">
                         <div class="d-inline-flex align-items-center gap-2">
                             <span class="bb-route-line d-none d-sm-inline-block" aria-hidden="true"></span>
                             <span class="bb-time-accent fw-semibold small text-nowrap js-duree-trajet"><?= e($horaires['duree_texte']) ?></span>
                             <span class="bb-route-line d-none d-sm-inline-block" aria-hidden="true"></span>
                         </div>
                     </div>
+                    <div class="fw-semibold text-white fs-5 text-end align-self-center js-heure-arrivee"><?= e($horaires['heure_arr']) ?></div>
 
-                    <div class="col text-lg-end overflow-hidden">
-                        <h2 class="mb-2">Arrivée</h2>
-                        <div class="fw-semibold text-white fs-5 mb-1 js-heure-arrivee"><?= e($horaires['heure_arr']) ?></div>
-                        <div class="bb-city-title text-white text-break"><?= e($a['arrivee_libelle']) ?></div>
-                    </div>
+                    <!-- Ligne 3 : Lieux + Distance -->
+                    <div class="bb-city-title text-white text-start text-break"><?= e($a['depart_libelle']) ?></div>
+                    <div class="small text-white-50 text-center text-nowrap px-1 px-lg-2 js-distance-trajet"><?= e($horaires['distance_texte']) ?></div>
+                    <div class="bb-city-title text-white text-end text-break"><?= e($a['arrivee_libelle']) ?></div>
                 </div>
             </div>
 
-            <!-- Horaires & fréquence -->
+            <!-- Fréquence & jours de la semaine -->
             <div class="bb-panel p-3 px-lg-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-2 bb-time-accent">
-                    <?php if ($a['aller_retour']): ?>
-                        <span class="badge rounded-pill bb-ribbon-ar">
-                            Aller-retour &middot; Retour <?= e(substr($a['heure_retour'], 0, 5)) ?>
-                        </span>
-                    <?php else: ?>
-                        <span class="badge rounded-pill bb-ribbon-simple">Aller simple</span>
-                    <?php endif; ?>
-
-                    <?php if ($a['regulier']): ?>
+                <?php if ($a['regulier']): ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-between gap-2 mb-3">
                         <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                        <span><?= e(str_replace(',', ', ', $a['jours_semaine'])) ?> (jusqu'au <?= e($a['date_fin']) ?>)</span>
-                    <?php else: ?>
+                        <?php if (!empty($a['date_fin'])): ?>
+                            <span class="small bb-time-accent">Jusqu'au <?= e(bb_formater_date_fr($a['date_fin'])) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="bb-days-grid" role="group" aria-label="Jours de la semaine">
+                        <?php foreach (JOURS as $jour): ?>
+                            <?php
+                            $est_actif = in_array($jour, $jours_actifs, true);
+                            $jour_libelle = $jours_labels[$jour] ?? ucfirst($jour);
+                            ?>
+                            <div class="bb-day-pill d-flex flex-column align-items-center justify-content-center text-center gap-1<?= $est_actif ? ' active' : '' ?>"
+                                 aria-label="<?= e($jour_libelle . ' : ' . ($est_actif ? 'inclus' : 'non inclus')) ?>">
+                                <span><?= e($jour_libelle) ?></span>
+                                <?php if ($est_actif): ?>
+                                    <img src="assets/icons/check.svg" alt="Inclus" width="12" height="12">
+                                <?php else: ?>
+                                    <span aria-hidden="true">&mdash;</span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-start gap-2">
                         <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                        <span>Le <?= e($a['date']) ?></span>
-                    <?php endif; ?>
-                </div>
-
-                <?php if (!empty($a['vehicule']) || !empty($a['masquee'])): ?>
-                    <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-2 mt-2">
-                        <?php if (!empty($a['vehicule'])): ?>
-                            <span class="badge rounded-pill bg-light text-dark"><?= e($a['vehicule']) ?></span>
-                        <?php endif; ?>
-                        <?php if (!empty($a['masquee'])): ?>
-                            <span class="badge rounded-pill text-bg-warning text-dark">Annonce masquée</span>
-                        <?php endif; ?>
+                        <span class="bb-time-accent fw-semibold">Le <?= e(bb_formater_date_fr($a['date'])) ?></span>
                     </div>
                 <?php endif; ?>
             </div>
 
             <!-- Nombre de places -->
-            <div class="text-center text-lg-start">
-                <div class="bb-label fw-semibold mb-2">Nombre de place</div>
-                <div class="d-inline-flex flex-wrap justify-content-center justify-content-lg-start align-items-center gap-2">
-                    <?php for ($i = 1; $i <= $max_pastilles; $i++): ?>
-                        <span class="bb-place-pill<?= $i === $places ? ' active' : '' ?>"><?= $i ?></span>
-                    <?php endfor; ?>
+            <div class="bb-panel p-3 px-lg-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-between gap-2 mb-3">
+                    <div class="bb-label fw-semibold">Nombre de place</div>
                     <?php if ($places <= 0): ?>
-                        <span class="badge text-bg-danger ms-1">Complet</span>
+                        <span class="badge rounded-pill text-bg-danger">Complet</span>
                     <?php endif; ?>
+                </div>
+                <div class="bb-places-grid" role="group" aria-label="Nombre de places disponibles">
+                    <?php for ($i = 1; $i <= $max_pastilles; $i++): ?>
+                        <?php $est_active = ($i === $places); ?>
+                        <div class="bb-day-pill d-flex flex-column align-items-center justify-content-center text-center gap-1<?= $est_active ? ' active' : '' ?>"
+                             aria-label="<?= $i ?> place<?= $i > 1 ? 's' : '' ?><?= $est_active ? ' (sélectionné)' : '' ?>">
+                            <span><?= $i ?></span>
+                            <?php if ($est_active): ?>
+                                <img src="assets/icons/check.svg" alt="Sélectionné" width="12" height="12">
+                            <?php else: ?>
+                                <span aria-hidden="true">&mdash;</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endfor; ?>
                 </div>
             </div>
 
@@ -233,16 +272,24 @@ require 'php/entete.php';
                 </div>
             </div>
 
+            <!-- Véhicule -->
+            <div class="text-center text-lg-start">
+                <div class="bb-label fw-semibold mb-2">Véhicule</div>
+                <div class="bb-panel px-3 py-2 text-white">
+                    <?= e($a['vehicule'] ?: 'Non précisé') ?>
+                </div>
+            </div>
+
             <!-- Description -->
-            <div class="bg-white text-dark rounded-2 p-3 border" style="min-height: 80px;">
-                <?php if (!empty($a['message'])): ?>
-                    <p class="mb-0"><?= nl2br(e($a['message'])) ?></p>
-                <?php else: ?>
-                    <p class="mb-0 text-muted">Aucune description fournie.</p>
-                <?php endif; ?>
-                <?php if (!empty($a['vehicule'])): ?>
-                    <p class="small text-muted mb-0 mt-2">Véhicule : <?= e($a['vehicule']) ?></p>
-                <?php endif; ?>
+            <div class="text-center text-lg-start">
+                <div class="bb-label fw-semibold mb-2">Description</div>
+                <div class="bg-white text-dark text-start rounded-2 p-3 border" style="min-height: 80px;">
+                    <?php if (!empty($a['message'])): ?>
+                        <p class="mb-0"><?= nl2br(e($a['message'])) ?></p>
+                    <?php else: ?>
+                        <p class="mb-0 text-muted">Aucune description fournie.</p>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
 

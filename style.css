@@ -256,6 +256,36 @@ h3, .h3 {
   color: var(--blanc);
 }
 
+.bb-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bb-places-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bb-day-pill {
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.45);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.bb-day-pill.active {
+  background-color: var(--accent-dark);
+  border-color: #7749F8;
+  color: var(--blanc);
+  font-weight: 600;
+}
+
 .bb-check-box {
   width: 16px;
   height: 16px;
@@ -285,6 +315,18 @@ h3, .h3 {
 
 .bb-pref-sign span {
   font-size: 12px;
+}
+
+.bb-route-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+  align-items: start;
+}
+
+.bb-route-grid .bb-city-title {
+  font-size: 20px;
 }
 
 .bb-route-line {
@@ -615,6 +657,10 @@ h3, .h3 {
 
   .bb-city-title {
     font-size: 28px;
+  }
+
+  .bb-route-grid .bb-city-title {
+    font-size: 22px;
   }
 
   .bb-infos-box {

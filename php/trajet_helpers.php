@@ -4,12 +4,38 @@
  * et panneaux de préférences conducteur).
  */
 
-function bb_estimer_duree_minutes($lat1, $lon1, $lat2, $lon2): int {
+function bb_estimer_distance_km($lat1, $lon1, $lat2, $lon2): float {
     $toRad = M_PI / 180;
     $dLat = ((float)$lat2 - (float)$lat1) * $toRad;
     $dLon = ((float)$lon2 - (float)$lon1) * $toRad;
     $a = sin($dLat / 2) ** 2 + cos((float)$lat1 * $toRad) * cos((float)$lat2 * $toRad) * sin($dLon / 2) ** 2;
-    $km = 6371 * 2 * asin(min(1.0, sqrt($a))) * 1.25;
+    return 6371 * 2 * asin(min(1.0, sqrt($a))) * 1.25;
+}
+
+function bb_formater_distance_km(float $km): string {
+    if ($km < 1.0) {
+        return max(50, (int)round($km * 1000)) . ' m';
+    }
+    if ($km < 10.0) {
+        return str_replace('.', ',', number_format($km, 1, '.', '')) . ' km';
+    }
+    return (int)round($km) . ' km';
+}
+
+function bb_formater_date_fr(?string $date_sql): string {
+    $str = trim((string)$date_sql);
+    if ($str === '') {
+        return '';
+    }
+    $dt = DateTimeImmutable::createFromFormat('Y-m-d', $str);
+    if ($dt instanceof DateTimeImmutable) {
+        return $dt->format('d/m/Y');
+    }
+    return $str;
+}
+
+function bb_estimer_duree_minutes($lat1, $lon1, $lat2, $lon2): int {
+    $km = bb_estimer_distance_km($lat1, $lon1, $lat2, $lon2);
     $vitesse = $km < 8 ? 28.0 : ($km < 30 ? 60.0 : 80.0);
     return max(5, (int)round(($km / $vitesse) * 60));
 }
@@ -57,11 +83,19 @@ function bb_calculer_horaires_trajet(array $trajet): array {
         $heure_arr = bb_ajouter_minutes_heure((string)$trajet['heure'], $duree_min);
     }
 
+    $distance_km = bb_estimer_distance_km(
+        $trajet['depart_lat'],
+        $trajet['depart_lon'],
+        $trajet['arrivee_lat'],
+        $trajet['arrivee_lon']
+    );
+
     return [
         'a_heure_arrivee' => $a_heure_arrivee,
         'heure_dep' => $heure_dep,
         'heure_arr' => $heure_arr,
         'duree_texte' => $duree_texte,
+        'distance_texte' => bb_formater_distance_km($distance_km),
     ];
 }
 
