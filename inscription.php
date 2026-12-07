@@ -11,7 +11,7 @@ require 'php/entete.php';
 ?>
 
 <div class="row justify-content-center">
-    <section class="col-12 col-10 col-8">
+    <section class="col-12 col-md-10 col-lg-8">
 <h1 class="text-center">Inscription</h1>
 
 <?php if (!empty($_GET['erreur'])): ?>
@@ -42,16 +42,30 @@ require 'php/entete.php';
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe (6 caractères min)" name="mot_de_passe" required>
     </div>
 
-    <div class="co
+    <div class="col-12 col-md-6">
+        <label class="bb-label">Confirmer mot de passe :</label>
+        <input type="ConfirmerMdp" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label class="bb-label">Téléphone :</label>
+        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone" required>
+    </div>
+
+    <div class="col-12 col-md-6 mb-3">
+        <label class="bb-label">Image de profil :</label>
+        <input type="ImporterUnFichier" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier" required>
+    </div>
     
-    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto">
+    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto justify-content-between align-items-center">
+        <label class="bb-label mb-1">Informations complémentaires :</label>
+        <div class="dropdown_informations justify-content-between d-flex align-items-center">
         <label>Diplôme :
         <select name="formation" required>
             <option value="MMI">MMI</option>
             <option value="Info">Info</option>
         </select></label>
-</div>
-    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto">
+
         <label>Année :
         <select name="annee" required>
             <option value="1">1</option>
@@ -59,10 +73,12 @@ require 'php/entete.php';
             <option value="3">3</option>
         </select></label>
 </div>
+    </div>
 </div>
 </div>
-    <div class="col-10 mx-auto col-lg-3 text-center mb-3">
-        <button type="submit" class="btn btn-bb-primary w-100">inscrire</button>
+</div>
+    <div class="col-10 col-md-6 mb-2 mx-auto text-center">
+        <button type="submit" class="btn btn-bb-primary w-100">S'inscrire</button>
 </div>
 </div>
 </form>
