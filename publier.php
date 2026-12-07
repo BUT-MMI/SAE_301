@@ -24,14 +24,21 @@ $pdo = getPDO();
 $st = $pdo->prepare('SELECT * FROM utilisateurs WHERE id = :id');
 $st->execute([':id' => $u['id']]);
 $profil = $st->fetch();
-$lieux = $pdo->query('SELECT id, libelle FROM lieux ORDER BY id')->fetchAll();
+$lieux = $pdo->query('SELECT id, libelle, latitude, longitude FROM lieux ORDER BY libelle')->fetchAll();
+$lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
 
 // Étape 1 : valeurs par défaut
 $d = [
     'id_annonce' => '',
     'type_trajet' => 'ponctuel',
     'depart' => '',
+    'depart_libelle' => '',
+    'depart_lat' => '',
+    'depart_lon' => '',
     'arrivee' => '',
+    'arrivee_libelle' => '',
+    'arrivee_lat' => '',
+    'arrivee_lon' => '',
     'date' => '',
     'heure' => '',
     'heure_arrivee' => '',
@@ -89,6 +96,21 @@ if (isset($_SESSION['saisie'])) {
     $d['aller_retour'] = $saisie['aller_retour'] ?? 'non';
 }
 
+foreach (['depart', 'arrivee'] as $champ) {
+    if (!ctype_digit((string)$d[$champ])) {
+        continue;
+    }
+
+    foreach ($lieux as $lieu) {
+        if ((int)$lieu['id'] === (int)$d[$champ]) {
+            $d[$champ . '_libelle'] = $lieu['libelle'];
+            $d[$champ . '_lat'] = $lieu['latitude'];
+            $d[$champ . '_lon'] = $lieu['longitude'];
+            break;
+        }
+    }
+}
+
 $noms_jours = [
     'lun' => 'Lundi', 'mar' => 'Mardi', 'mer' => 'Mercredi', 'jeu' => 'Jeudi',
     'ven' => 'Vendredi', 'sam' => 'Samedi', 'dim' => 'Dimanche',
@@ -113,7 +135,7 @@ if (isset($_SESSION['erreurs'])) {
 }
 ?>
 
-<form method="post" action="php/validation_publier.php">
+<form method="post" action="php/validation_publier.php" data-lieux="<?= $lieux_json ?>" data-nouveau-lieu="nouveau">
     <input type="hidden" name="id_annonce" value="<?= e($d['id_annonce']) ?>">
 
     <fieldset>
@@ -124,44 +146,37 @@ if (isset($_SESSION['erreurs'])) {
 
     <fieldset>
         <legend>Lieu de départ</legend>
-        <p>
-            Lieu : <select name="depart">
-            <?php foreach ($lieux as $lieu): ?>
-                <option value="<?= $lieu['id'] ?>"<?= selected($d['depart'] == $lieu['id']) ?>><?= e($lieu['libelle']) ?></option>
-            <?php endforeach; ?>
-            <option value="nouveau"<?= selected($d['depart'] == "nouveau") ?>>+ Nouveau lieu</option>
-            </select>
-        </p>
-        <div id="nouveau-depart">
-            <p>
-                Libellé : <input type="text" name="depart_libelle"> <!-- TODO remplir? -->
-            </p>
-            <p>
-                Latitude : <input type="text" name="depart_lat"> <!-- TODO remplir? -->
-                Longitude : <input type="text" name="depart_lon"> <!-- TODO remplir? -->
-            </p>
+        <div class="bb-itinerary-group bb-location-field position-relative d-flex align-items-center px-3 py-2">
+            <input type="hidden" name="depart" id="depart_id" value="<?= e($d['depart']) ?>">
+            <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
+            <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
+            <input type="text"
+                   class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
+                   name="depart_libelle"
+                   id="depart_libelle"
+                   autocomplete="off"
+                   placeholder="Point de départ"
+                   aria-label="Point de départ"
+                   value="<?= e($d['depart_libelle']) ?>">
+            <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" aria-label="Suggestions de départ"></ul>
         </div>
     </fieldset>
 
     <fieldset>
         <legend>Lieu d'arrivée</legend>
-        <p>
-            Lieu : <select name="arrivee">
-            <?php foreach ($lieux as $lieu): ?>
-                <option value="<?= $lieu['id'] ?>"<?= selected($d['arrivee'] == $lieu['id']) ?>><?= e($lieu['libelle']) ?></option>
-            <?php endforeach; ?>
-            <option value="nouveau"<?= selected($d['arrivee'] == "nouveau") ?>>+ Nouveau lieu</option>
-            </select>
-
-        </p>
-        <div id="nouveau-arrivee">
-            <p>
-                Libellé : <input type="text" name="arrivee_libelle"> <!-- TODO remplir? -->
-            </p>
-            <p>
-                Latitude : <input type="text" name="arrivee_lat"> <!-- TODO remplir? -->
-                Longitude : <input type="text" name="arrivee_lon"> <!-- TODO remplir? -->
-            </p>
+        <div class="bb-itinerary-group bb-location-field position-relative d-flex align-items-center px-3 py-2">
+            <input type="hidden" name="arrivee" id="arrivee_id" value="<?= e($d['arrivee']) ?>">
+            <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
+            <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
+            <input type="text"
+                   class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
+                   name="arrivee_libelle"
+                   id="arrivee_libelle"
+                   autocomplete="off"
+                   placeholder="Point d'arrivée"
+                   aria-label="Point d'arrivée"
+                   value="<?= e($d['arrivee_libelle']) ?>">
+            <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" aria-label="Suggestions d'arrivée"></ul>
         </div>
     </fieldset>
 
@@ -236,4 +251,5 @@ if (isset($_SESSION['erreurs'])) {
     </p>
 </form>
 <script src="js/publier.js"></script>
+<script src="js/accueil.js"></script>
 <?php require 'php/pied.php'; ?>
