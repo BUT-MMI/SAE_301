@@ -31,7 +31,7 @@ require 'php/entete.php';
         <a href="informations.php" class="bb-text">Mot de passe oublié</a>
     </div>    
 
-    <div class="col-12 col-md-6 mb-2 mx-auto text-center">
+    <div class="col-10 col-md-6 mb-2 mx-auto text-center">
         <button type="submit" class="btn btn-bb-primary w-100">Se connecter</button>
     </div>
 
