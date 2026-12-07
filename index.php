@@ -16,13 +16,18 @@ $titre = 'BlaBlamU - Accueil';
 $u = utilisateur_connecte();
 // Liste de lieux dans la base de données
 $pdo = getPDO();
-$lieux = $pdo->query('SELECT libelle FROM lieux ORDER BY libelle')->fetchAll(PDO::FETCH_COLUMN);
+$lieux = $pdo->query('SELECT id, libelle, latitude, longitude FROM lieux ORDER BY libelle')->fetchAll();
+$lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
 
 $d = [
     'depart_id' => $_GET['depart_id'] ?? '',
     'depart_libelle' => $_GET['depart_libelle'] ?? '',
+    'depart_lat' => $_GET['depart_lat'] ?? '',
+    'depart_lon' => $_GET['depart_lon'] ?? '',
     'arrivee_id' => $_GET['arrivee_id'] ?? '',
     'arrivee_libelle' => $_GET['arrivee_libelle'] ?? '',
+    'arrivee_lat' => $_GET['arrivee_lat'] ?? '',
+    'arrivee_lon' => $_GET['arrivee_lon'] ?? '',
     'date' => $_GET['date'] ?? date('Y-m-d'),
     'heure' => $_GET['heure'] ?? '07:00',
 ];
@@ -79,7 +84,7 @@ require 'php/entete.php';
 
 <h1 class="text-center text-lg-start mb-4">Bienvenue</h1>
 
-<form method="get" action="resultats.php" id="form-recherche" class="mb-5">
+<form method="get" action="resultats.php" id="form-recherche" class="mb-5" data-lieux="<?= $lieux_json ?>">
     <div class="bb-search-panel">
         <div class="row g-3 align-items-end">
             <!-- Bloc Itinéraire (regroupé sur mobile, 2 champs séparés sur desktop) -->
@@ -89,13 +94,15 @@ require 'php/entete.php';
                         <!-- Départ -->
                         <div class="col-12 col-lg-6">
                             <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
-                            <div class="bb-location-field bb-location-depart d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
+                            <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
                                 <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
+                                <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
+                                <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
                                 <input type="text"
                                        class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                        name="depart_libelle"
                                        id="depart_libelle"
-                                       list="lieux"
+                                       autocomplete="off"
                                        placeholder="Point de départ"
                                        aria-label="Point de départ"
                                        value="<?= e($depart_val) ?>">
@@ -109,6 +116,12 @@ require 'php/entete.php';
                                         <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <button type="button" class="dropdown-item fw-semibold" id="btn-plus-proche">
+                                                Le plus proche de moi
+                                            </button>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
                                         <?php foreach ($pois as $poi): ?>
                                             <li>
                                                 <button type="button"
@@ -122,19 +135,22 @@ require 'php/entete.php';
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>
+                                <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" aria-label="Suggestions de départ"></ul>
                             </div>
                         </div>
 
                         <!-- Arrivée -->
                         <div class="col-12 col-lg-6">
                             <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
-                            <div class="bb-location-field d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
+                            <div class="bb-location-field position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
                                 <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
+                                <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
+                                <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
                                 <input type="text"
                                        class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                        name="arrivee_libelle"
                                        id="arrivee_libelle"
-                                       list="lieux"
+                                       autocomplete="off"
                                        placeholder="Point d'arrivée"
                                        aria-label="Point d'arrivée"
                                        value="<?= e($arrivee_val) ?>">
@@ -161,6 +177,7 @@ require 'php/entete.php';
                                         <?php endforeach; ?>
                                     </ul>
                                 </div>
+                                <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" aria-label="Suggestions d'arrivée"></ul>
                             </div>
                         </div>
                     </div>
@@ -205,11 +222,6 @@ require 'php/entete.php';
         </div>
     </div>
 
-    <datalist id="lieux">
-        <?php foreach ($lieux as $lieu): ?>
-            <option value="<?= e($lieu) ?>">
-        <?php endforeach; ?>
-    </datalist>
 </form>
 
 <!-- Section Exemples de trajet (4 cartes POI) -->

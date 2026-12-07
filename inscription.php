@@ -18,37 +18,37 @@ require 'php/entete.php';
     </p>
 <?php endif; ?>
 <form method="post" action="php/validation_inscription.php">
-    <div class="form-group mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto ">
         <label>Votre Email :</label>
         <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
-    <div class="form-group mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto">
         <label>Votre mot de passe (6 caractères min.) :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
     </div>
-    <div class="form-group mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto">
         <label>Prénom :</label>
         <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
 </div>
-    <div class="form-group mb-3">
+    <div class="form-group col-12 col-md-6 mb-3 mx-auto">
         <label>Nom :</label>
         <input type="text" class="bg-white text-dark form-control" id="nom" placeholder="Nom" name="nom" required>
 </div>
-    <p>
+    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto">
         <label>Diplôme :
         <select name="formation" required>
             <option value="MMI">MMI</option>
             <option value="Info">Info</option>
         </select></label>
-    </p>
-    <p>
+</div>
+    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto">
         <label>Année :
         <select name="annee" required>
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
         </select></label>
-    </p>
+</div>
     <div class="col-10 mx-auto col-lg-3 text-center mb-3">
         <button type="submit" class="btn btn-bb-primary w-100">inscrire</button>
 </div>

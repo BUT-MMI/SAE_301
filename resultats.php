@@ -5,7 +5,8 @@ require_once 'config.php';
 $titre = 'BlaBlamU - Résultats';
 $pdo = getPDO();
 $jours = JOURS;
-$lieux = $pdo->query('SELECT libelle FROM lieux ORDER BY libelle')->fetchAll(PDO::FETCH_COLUMN);
+$lieux = $pdo->query('SELECT id, libelle, latitude, longitude FROM lieux ORDER BY libelle')->fetchAll();
+$lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
 
 $pois = [
     ['id' => 1, 'libelle' => 'IUT', 'label' => 'IUT'],
@@ -14,22 +15,129 @@ $pois = [
     ['id' => 3, 'libelle' => 'Centre-ville', 'label' => 'Centre-ville'],
 ];
 
-function lieu_recherche($pdo, $texte, $id) {
-    $texte = trim((string)$texte);
-    if ($texte !== '') {
-        $st = $pdo->prepare('SELECT id FROM lieux WHERE libelle = :l LIMIT 1');
-        $st->execute([':l' => $texte]);
-        $r = $st->fetch();
-        return $r ? (int)$r['id'] : null;
+function geocoder_adresse($texte) {
+    $url = 'https://data.geopf.fr/geocodage/search?q=' . urlencode($texte) . '&limit=1&lat=43.6766&lon=4.6278';
+    $data = null;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 3,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_USERAGENT => 'BlaBlamU/1.0',
+        ]);
+        $resp = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($resp !== false && $code === 200) {
+            $data = json_decode($resp, true);
+        }
+    } elseif (ini_get('allow_url_fopen')) {
+        $ctx = stream_context_create(['http' => ['timeout' => 3]]);
+        $resp = @file_get_contents($url, false, $ctx);
+        if ($resp !== false) {
+            $data = json_decode($resp, true);
+        }
     }
-    return ctype_digit((string)$id) ? (int)$id : null;
+
+    if (!empty($data['features'][0]['geometry']['coordinates'])) {
+        $coords = $data['features'][0]['geometry']['coordinates'];
+        $label = $data['features'][0]['properties']['label'] ?? $texte;
+        return [
+            'id' => null,
+            'lat' => (float)$coords[1],
+            'lon' => (float)$coords[0],
+            'label' => $label,
+        ];
+    }
+    return false;
+}
+
+/**
+ * Résout un point saisi (coordonnées directes, lieu en BDD ou géocodage IGN).
+ * Retourne null si vide, false si introuvable, ou ['id', 'lat', 'lon', 'label'].
+ */
+function resoudre_point($pdo, $texte, $id, $lat, $lon) {
+    $texte = trim((string)$texte);
+    $id_str = trim((string)$id);
+    $lat_str = trim((string)$lat);
+    $lon_str = trim((string)$lon);
+
+    if ($texte === '' && $id_str === '' && ($lat_str === '' || $lon_str === '')) {
+        return null;
+    }
+
+    if ($lat_str !== '' && $lon_str !== '' && is_numeric($lat_str) && is_numeric($lon_str)) {
+        $id_val = ctype_digit($id_str) ? (int)$id_str : null;
+        $label = $texte !== '' ? $texte : ($id_val ? (string)(nom_lieu($pdo, $id_val) ?: '') : 'Position GPS');
+        return [
+            'id' => $id_val,
+            'lat' => (float)$lat_str,
+            'lon' => (float)$lon_str,
+            'label' => $label,
+        ];
+    }
+
+    if ($texte !== '') {
+        $st = $pdo->prepare('SELECT id, libelle, latitude, longitude FROM lieux WHERE libelle = :l LIMIT 1');
+        $st->execute([':l' => $texte]);
+        if ($r = $st->fetch()) {
+            return [
+                'id' => (int)$r['id'],
+                'lat' => (float)$r['latitude'],
+                'lon' => (float)$r['longitude'],
+                'label' => $r['libelle'],
+            ];
+        }
+
+        $st = $pdo->prepare('SELECT id, libelle, latitude, longitude FROM lieux WHERE libelle LIKE :l LIMIT 1');
+        $st->execute([':l' => '%' . $texte . '%']);
+        if ($r = $st->fetch()) {
+            return [
+                'id' => (int)$r['id'],
+                'lat' => (float)$r['latitude'],
+                'lon' => (float)$r['longitude'],
+                'label' => $r['libelle'],
+            ];
+        }
+
+        return geocoder_adresse($texte);
+    }
+
+    if (ctype_digit($id_str)) {
+        $st = $pdo->prepare('SELECT id, libelle, latitude, longitude FROM lieux WHERE id = :id LIMIT 1');
+        $st->execute([':id' => (int)$id_str]);
+        if ($r = $st->fetch()) {
+            return [
+                'id' => (int)$r['id'],
+                'lat' => (float)$r['latitude'],
+                'lon' => (float)$r['longitude'],
+                'label' => $r['libelle'],
+            ];
+        }
+    }
+
+    return false;
+}
+
+function formater_distance($km) {
+    $km = (float)$km;
+    if ($km < 1.0) {
+        return max(10, (int)round($km * 1000 / 10) * 10) . ' m';
+    }
+    return str_replace('.', ',', number_format($km, 1)) . ' km';
 }
 
 $d = [
     'depart_id' => $_GET['depart_id'] ?? '',
     'depart_libelle' => $_GET['depart_libelle'] ?? '',
+    'depart_lat' => $_GET['depart_lat'] ?? '',
+    'depart_lon' => $_GET['depart_lon'] ?? '',
     'arrivee_id' => $_GET['arrivee_id'] ?? '',
     'arrivee_libelle' => $_GET['arrivee_libelle'] ?? '',
+    'arrivee_lat' => $_GET['arrivee_lat'] ?? '',
+    'arrivee_lon' => $_GET['arrivee_lon'] ?? '',
     'date' => $_GET['date'] ?? date('Y-m-d'),
     'heure' => $_GET['heure'] ?? '',
 ];
@@ -43,17 +151,14 @@ if ($arrivee_val === '' && ctype_digit((string)$d['arrivee_id'])) {
     $arrivee_val = (string)(nom_lieu($pdo, (int)$d['arrivee_id']) ?: '');
 }
 
-$depart_saisi = trim((string)$d['depart_libelle']) !== '' || $d['depart_id'] !== '';
-$arrivee_saisi = trim((string)$d['arrivee_libelle']) !== '' || $d['arrivee_id'] !== '';
-
-$depart = $depart_saisi ? lieu_recherche($pdo, $d['depart_libelle'], $d['depart_id']) : null;
-$arrivee = $arrivee_saisi ? lieu_recherche($pdo, $d['arrivee_libelle'], $d['arrivee_id']) : null;
+$point_depart = resoudre_point($pdo, $d['depart_libelle'], $d['depart_id'], $d['depart_lat'], $d['depart_lon']);
+$point_arrivee = resoudre_point($pdo, $d['arrivee_libelle'], $d['arrivee_id'], $d['arrivee_lat'], $d['arrivee_lon']);
 
 $erreur = '';
-if ($depart_saisi && !$depart) {
-    $erreur = "Lieu de départ introuvable.";
-} elseif ($arrivee_saisi && !$arrivee) {
-    $erreur = "Lieu d'arrivée introuvable.";
+if ($point_depart === false) {
+    $erreur = "Adresse de départ introuvable.";
+} elseif ($point_arrivee === false) {
+    $erreur = "Adresse d'arrivée introuvable.";
 }
 
 $par_page = 4;
@@ -68,57 +173,77 @@ if (!$erreur) {
     $jour_sql = $jours[(int)date('N', $ts) - 1];
 
     $conditions = ["a.places > 0"];
-    $params = [];
-
-    if ($depart) {
-        $conditions[] = "a.depart = :depart";
-        $params[':depart'] = $depart;
-    }
-    if ($arrivee) {
-        $conditions[] = "a.arrivee = :arrivee";
-        $params[':arrivee'] = $arrivee;
-    }
+    $params_where = [];
 
     if ($d['heure'] !== '') {
         $conditions[] = "((a.regulier = 0 AND (a.date > :date1 OR (a.date = :date2 AND a.heure >= :heure1)))
                           OR (a.regulier = 1 AND (a.date_fin > :date3 OR (a.date_fin = :date4 AND FIND_IN_SET(:jour, a.jours_semaine) > 0 AND a.heure >= :heure2))))";
-        $params[':date1'] = $date_sql;
-        $params[':date2'] = $date_sql;
-        $params[':date3'] = $date_sql;
-        $params[':date4'] = $date_sql;
-        $params[':jour'] = $jour_sql;
-        $params[':heure1'] = $d['heure'];
-        $params[':heure2'] = $d['heure'];
+        $params_where[':date1'] = $date_sql;
+        $params_where[':date2'] = $date_sql;
+        $params_where[':date3'] = $date_sql;
+        $params_where[':date4'] = $date_sql;
+        $params_where[':jour'] = $jour_sql;
+        $params_where[':heure1'] = $d['heure'];
+        $params_where[':heure2'] = $d['heure'];
     } else {
         $conditions[] = "((a.regulier = 0 AND a.date >= :date1)
                           OR (a.regulier = 1 AND (a.date_fin > :date2 OR (a.date_fin = :date3 AND FIND_IN_SET(:jour, a.jours_semaine) > 0))))";
-        $params[':date1'] = $date_sql;
-        $params[':date2'] = $date_sql;
-        $params[':date3'] = $date_sql;
-        $params[':jour'] = $jour_sql;
+        $params_where[':date1'] = $date_sql;
+        $params_where[':date2'] = $date_sql;
+        $params_where[':date3'] = $date_sql;
+        $params_where[':jour'] = $jour_sql;
     }
 
     $where = implode(' AND ', $conditions);
 
     $st_count = $pdo->prepare("SELECT COUNT(*) FROM annonces a WHERE $where");
-    $st_count->execute($params);
+    $st_count->execute($params_where);
     $total_resultats = (int)$st_count->fetchColumn();
 
     $total_pages = max(1, (int)ceil($total_resultats / $par_page));
     $page_courante = min($total_pages, max(1, (int)($_GET['page'] ?? 1)));
     $offset = ($page_courante - 1) * $par_page;
 
+    $params_select = $params_where;
+    $params_select[':date_order'] = $date_sql;
+
+    if ($point_depart) {
+        $dist_depart_sql = "(6371 * 2 * ASIN(SQRT(LEAST(1,
+            POW(SIN(RADIANS(l1.latitude - :dlat1) / 2), 2) +
+            COS(RADIANS(:dlat2)) * COS(RADIANS(l1.latitude)) *
+            POW(SIN(RADIANS(l1.longitude - :dlon1) / 2), 2)
+        ))))";
+        $params_select[':dlat1'] = $point_depart['lat'];
+        $params_select[':dlat2'] = $point_depart['lat'];
+        $params_select[':dlon1'] = $point_depart['lon'];
+    } else {
+        $dist_depart_sql = "0";
+    }
+
+    if ($point_arrivee) {
+        $dist_arrivee_sql = "(6371 * 2 * ASIN(SQRT(LEAST(1,
+            POW(SIN(RADIANS(l2.latitude - :alat1) / 2), 2) +
+            COS(RADIANS(:alat2)) * COS(RADIANS(l2.latitude)) *
+            POW(SIN(RADIANS(l2.longitude - :alon1) / 2), 2)
+        ))))";
+        $params_select[':alat1'] = $point_arrivee['lat'];
+        $params_select[':alat2'] = $point_arrivee['lat'];
+        $params_select[':alon1'] = $point_arrivee['lon'];
+    } else {
+        $dist_arrivee_sql = "0";
+    }
+
     $sql = "SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
-                   u.prenom, u.formation, u.annee, u.avatar
+                   u.prenom, u.formation, u.annee, u.avatar,
+                   $dist_depart_sql AS dist_depart,
+                   $dist_arrivee_sql AS dist_arrivee
             FROM annonces a
             JOIN lieux l1 ON l1.id = a.depart
             JOIN lieux l2 ON l2.id = a.arrivee
             JOIN utilisateurs u ON u.id = a.id_conducteur
             WHERE $where
-            ORDER BY GREATEST(a.date, :date_order) ASC, a.heure ASC
+            ORDER BY ROUND(dist_depart + dist_arrivee, 2) ASC, GREATEST(a.date, :date_order) ASC, a.heure ASC
             LIMIT " . (int)$par_page . " OFFSET " . (int)$offset;
-    $params_select = $params;
-    $params_select[':date_order'] = $date_sql;
     $st = $pdo->prepare($sql);
     $st->execute($params_select);
     $resultats = $st->fetchAll();
@@ -140,7 +265,7 @@ require 'php/entete.php';
 <div class="row g-4 align-items-start">
     <!-- Panneau de recherche (mobile : groupé en haut ; desktop : colonne gauche) -->
     <div class="col-12 col-lg-4 col-xl-3">
-        <form method="get" action="resultats.php" id="form-recherche">
+        <form method="get" action="resultats.php" id="form-recherche" data-lieux="<?= $lieux_json ?>">
             <div class="bb-search-panel">
                 <div class="row g-3">
                     <div class="col-12">
@@ -149,13 +274,15 @@ require 'php/entete.php';
                                 <!-- Départ -->
                                 <div class="col-12">
                                     <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
-                                    <div class="bb-location-field bb-location-depart d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
+                                    <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1 pb-1 pb-lg-0 mb-1 mb-lg-0">
                                         <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
+                                        <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
+                                        <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
                                         <input type="text"
                                                class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                                name="depart_libelle"
                                                id="depart_libelle"
-                                               list="lieux"
+                                               autocomplete="off"
                                                placeholder="Point de départ"
                                                aria-label="Point de départ"
                                                value="<?= e($depart_val) ?>">
@@ -169,6 +296,12 @@ require 'php/entete.php';
                                                 <img src="assets/icons/geo-alt-fill.svg" alt="" width="16" height="16" aria-hidden="true">
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <button type="button" class="dropdown-item fw-semibold" id="btn-plus-proche">
+                                                        Le plus proche de moi
+                                                    </button>
+                                                </li>
+                                                <li><hr class="dropdown-divider"></li>
                                                 <?php foreach ($pois as $poi): ?>
                                                     <li>
                                                         <button type="button"
@@ -182,19 +315,22 @@ require 'php/entete.php';
                                                 <?php endforeach; ?>
                                             </ul>
                                         </div>
+                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" aria-label="Suggestions de départ"></ul>
                                     </div>
                                 </div>
 
                                 <!-- Arrivée -->
                                 <div class="col-12">
                                     <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
-                                    <div class="bb-location-field d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
+                                    <div class="bb-location-field position-relative d-flex align-items-center gap-2 ps-lg-3 pe-lg-1">
                                         <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
+                                        <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
+                                        <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
                                         <input type="text"
                                                class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                                name="arrivee_libelle"
                                                id="arrivee_libelle"
-                                               list="lieux"
+                                               autocomplete="off"
                                                placeholder="Point d'arrivée"
                                                aria-label="Point d'arrivée"
                                                value="<?= e($arrivee_val) ?>">
@@ -221,6 +357,7 @@ require 'php/entete.php';
                                                 <?php endforeach; ?>
                                             </ul>
                                         </div>
+                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" aria-label="Suggestions d'arrivée"></ul>
                                     </div>
                                 </div>
                             </div>
@@ -264,12 +401,6 @@ require 'php/entete.php';
                     </div>
                 </div>
             </div>
-
-            <datalist id="lieux">
-                <?php foreach ($lieux as $lieu): ?>
-                    <option value="<?= e($lieu) ?>">
-                <?php endforeach; ?>
-            </datalist>
         </form>
     </div>
 
@@ -278,7 +409,9 @@ require 'php/entete.php';
         <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
             <h2 class="mb-0">Trajets proposés</h2>
             <?php if (!$erreur): ?>
-                <span class="small text-secondary"><?= $total_resultats ?> résultat<?= $total_resultats > 1 ? 's' : '' ?></span>
+                <span class="small text-secondary">
+                    <?= ($point_depart || $point_arrivee) ? 'Triés par proximité · ' : '' ?><?= $total_resultats ?> résultat<?= $total_resultats > 1 ? 's' : '' ?>
+                </span>
             <?php endif; ?>
         </div>
 
@@ -295,6 +428,13 @@ require 'php/entete.php';
         <?php else: ?>
             <div class="vstack gap-2">
                 <?php foreach ($resultats as $r): ?>
+                    <?php
+                    $dist_dep = (float)$r['dist_depart'];
+                    $dist_arr = (float)$r['dist_arrivee'];
+                    $est_exact = ($point_depart || $point_arrivee)
+                        && (!$point_depart || $dist_dep < 0.2)
+                        && (!$point_arrivee || $dist_arr < 0.2);
+                    ?>
                     <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive p-2 px-lg-3 py-lg-2 text-decoration-none">
                         <div class="d-flex align-items-center gap-2 gap-lg-3">
                             <img src="assets/img/<?= e($r['avatar']) ?>"
@@ -335,6 +475,21 @@ require 'php/entete.php';
                                 </div>
 
                                 <div class="col-12 col-lg-3 d-flex flex-wrap justify-content-lg-end gap-1">
+                                    <?php if ($est_exact): ?>
+                                        <span class="badge rounded-pill text-bg-success">Trajet exact</span>
+                                    <?php else: ?>
+                                        <?php if ($point_depart): ?>
+                                            <span class="badge rounded-pill bg-warning-subtle text-dark border">
+                                                Départ à <?= e(formater_distance($dist_dep)) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php if ($point_arrivee): ?>
+                                            <span class="badge rounded-pill bg-warning-subtle text-dark border">
+                                                Arrivée à <?= e(formater_distance($dist_arr)) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+
                                     <?php if ($r['regulier']): ?>
                                         <span class="badge rounded-pill text-bg-primary">Régulier</span>
                                         <span class="badge rounded-pill bg-light text-dark border text-truncate">

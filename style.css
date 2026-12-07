@@ -328,6 +328,20 @@ h3, .h3 {
   color: var(--primary-color);
 }
 
+.bb-autocomplete-menu {
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.bb-autocomplete-menu .dropdown-item {
+  white-space: normal;
+}
+
 .bb-field-flash {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;

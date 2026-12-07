@@ -75,7 +75,16 @@
 <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
 <?php if (!empty($scripts) && is_array($scripts)): ?>
     <?php foreach ($scripts as $script): ?>
-        <script src="<?= e($script) ?>"></script>
+        <?php
+        $src = $script;
+        if (!preg_match('#^https?://#i', $script)) {
+            $chemin = __DIR__ . '/../' . ltrim($script, '/');
+            if (is_file($chemin)) {
+                $src .= '?v=' . filemtime($chemin);
+            }
+        }
+        ?>
+        <script src="<?= e($src) ?>"></script>
     <?php endforeach; ?>
 <?php endif; ?>
 </body>
