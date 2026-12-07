@@ -35,8 +35,8 @@ require 'php/entete.php';
                 </div>
 
                 <div class="list-group">
-                    <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Informations</a>
-                    <a href="preferences.php" class="bg-white list-group-item list-group-item-action">👤 Préférences</a>
+                    <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Modifiez vos informations</a>
+                    <a href="preferences.php" class="bg-white list-group-item list-group-item-action">👤 Modifiez vos préférences</a>
                 </div>
             </div>
         </div>

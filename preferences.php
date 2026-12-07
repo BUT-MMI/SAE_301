@@ -19,7 +19,7 @@ require 'php/entete.php';
         <a href="profil.php" class="d-inline-block text-white text-decoration-none">&lt; Retour</a>
     </div>
     <div class="col-12 col-md-8 order-1 order-md-2 text-center">
-        <h1 class="mb-0">Préférences</h1>
+        <h1 class="mb-0">Mes préférences</h1>
     </div>
     <div class="col-md-2 order-md-3 d-none d-md-block" aria-hidden="true"></div>
 </div>
