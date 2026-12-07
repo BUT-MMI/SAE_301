@@ -110,16 +110,16 @@ Sur les écrans de l'application, les boutons d'action principaux reprennent le 
 
 ---
 
-## 4. Correspondance avec les actions du squelette PHP
+## 4. Implémentation actuelle dans le code PHP / CSS / JS
 
-| Écran PHP | Bouton / Action | Rôle dans le squelette & classe Bootstrap conseillée |
+| Écran PHP | Bouton / Élément | Classes CSS / Bootstrap & comportement réel |
 | :--- | :--- | :--- |
-| `index.php`, `resultats.php` | `Rechercher` | Soumet le formulaire `GET resultats.php` (`.btn.btn-bb-primary`) |
-| `index.php`, `resultats.php` | `Inversion` (JS) | Permute les valeurs Départ / Arrivée en JavaScript côté client |
-| `resultats.php` | `Modifier les critères` | Lien `<a href="index.php?<?= http_build_query($_GET) ?>">` ou bouton dans panneau latéral |
-| `annonce.php` | `Contacter` | Ouvre une **Modal Bootstrap** (coordonnées email/téléphone) ou mène à `contact.php?id=` |
-| `connexion.php`, `inscription.php` | `Se connecter` / `S'inscrire` | Soumet `POST` vers `php/validation_connection.php` / `php/validation_inscription.php` |
-| `publier.php` | `Publier` / `Modifier` | Soumet `POST` vers `php/validation_publier.php` (selon `$d['id_annonce']`) |
-| `mes-annonces.php` | `-` / `+` (`actions_annonce.php`) | `btn-group` (`name="action" value="moins"` / `"plus"`, borné entre `0` et `8` places) |
-| `mes-annonces.php` | `Marquer complet`, `Pas cette semaine`, `Supprimer` | Actions `POST php/actions_annonce.php` (`complet`, `pas_cette_semaine` si `regulier = 1`, `supprimer` via **Modal Bootstrap** de confirmation) |
-| `profil.php` | `Enregistrer` | Soumet `POST` vers `php/validation_profil.php` |
+| `index.php`, `resultats.php` | `Rechercher` | `.btn.btn-bb-primary.w-100.bb-search-submit` (soumet `GET resultats.php`) |
+| `index.php`, `resultats.php` | Bouton Inversion (`#btn-inverser`) | `.btn.rounded-circle.d-inline-flex.d-lg-none.bb-invert-btn` avec `assets/icons/arrow-down-up.svg` ; `js/accueil.js` permute départ/arrivée et bascule `.is-rotated` |
+| `index.php`, `resultats.php`, `annonce.php` | Bouton rond chevron | `.bb-circle-btn.rounded-circle` avec `assets/icons/chevron-right.svg` |
+| `resultats.php` | `Modifier les critères` | Affiché en cas d'erreur ou résultat vide (`.btn.btn-bb-primary`) vers `index.php?<?= e(http_build_query($_GET)) ?>` |
+| `annonce.php` | Carte conducteur | `<button class="card bb-card bb-card-interactive" data-bs-toggle="modal" data-bs-target="#modalContactConducteur">` + `< Retour` vers `$retour_url` |
+| `connexion.php`, `inscription.php` | `Se connecter` / `inscrire` | `.btn.btn-bb-primary.w-100` |
+| `mes-annonces.php` | `-` / `+` (`actions_annonce.php`) | `.btn-group.btn-group-sm` (`btn-outline-secondary`, `action=moins` / `plus`) |
+| `mes-annonces.php` | `Modifier`, `Marquer complet`, `Masquer`/`Réafficher`, `Supprimer` | Boutons Bootstrap `.btn.btn-sm.btn-outline-*` (`primary`, `secondary`, `warning`, `danger`) dans le formulaire `POST php/actions_annonce.php` (`z-index: 2` au-dessus de `.stretched-link`) |
+| `profil.php`, `informations.php`, `preferences.php` | `Appliquer` / `Modifier` | `.btn.btn-bb-primary` |

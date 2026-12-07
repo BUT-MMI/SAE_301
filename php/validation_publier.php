@@ -20,8 +20,8 @@ $places = (int)($_POST['places'] ?? 0);
 $vehicule = trim($_POST['vehicule'] ?? '');
 $message = trim($_POST['message'] ?? '');
 
-if (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureArrivee)) {
-    $erreurs[] = "L'heure d'arrivée est obligatoire et doit être valide.";
+if ($heureArrivee !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureArrivee)) {
+    $erreurs[] = "L'heure d'arrivée doit être valide.";
 }
 
 if ($regulier) {
@@ -54,7 +54,7 @@ $donnees = [
     'date_fin' => $regulier ? $dateFin : null,
     'jours_semaine' => $regulier ? implode(',', $jours) : null,
     'heure' => $heure,
-    'heure_arrivee' => $heureArrivee,
+    'heure_arrivee' => $heureArrivee !== '' ? $heureArrivee : null,
     'aller_retour' => $aller ? 1 : 0,
     'heure_retour' => $aller ? $heureRetour : null,
     'places' => $places,

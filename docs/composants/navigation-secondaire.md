@@ -61,55 +61,24 @@ Menu déroulant rapide associé au bouton circulaire `Point d'intérêt` (`L`) d
 
 ---
 
-## 4. Implémentation Bootstrap 5 & raccordement PHP
+## 4. État actuel dans le code PHP / CSS / JS
 
-### A. `Simple Pagination` → `<ul class="pagination">`
-- Le squelette (`resultats.php` et `mes-annonces.php`) charge actuellement toutes les lignes sans pagination SQL.
-- Pour activer le composant Bootstrap `.pagination` : ajouter un paramètre `?page=1` côté PHP avec `LIMIT` / `OFFSET` (ex. `4` résultats par page sur `resultats.php`, `8` cartes par page sur `mes-annonces.php`) tout en conservant les critères `$_GET` dans les liens de pagination.
+### A. `Simple Pagination` → `.pagination.bb-pagination` (`resultats.php`)
 
-### B. `Menu 3 points` → Bootstrap `dropdown` + `modal` (`mes-annonces.php`)
+`resultats.php` implémente une pagination SQL réelle par tranches de **`8` trajets** (`$par_page = 8`, `LIMIT` / `OFFSET`) avec `url_page()` qui préserve tous les paramètres `$_GET` :
+- Conteneur `<ul class="pagination bb-pagination mb-0 gap-1">`.
+- Boutons Précédent (`&lsaquo;`), numéros `1..$total_pages` (`.active` en `#8039E9` / `#7749F8`) et Suivant (`&rsaquo;`).
 
-Remplace le bloc de boutons bruts par un menu déroulant accessible sur **Mobile et Desktop** :
+### B. Actions sur annonces (`mes-annonces.php`)
 
-```html
-<div class="dropdown">
-  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions sur l'annonce">
-    <i class="bi bi-three-dots-vertical"></i>
-  </button>
-  <ul class="dropdown-menu dropdown-menu-end bb-dropdown">
-    <li><a class="dropdown-item" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a></li>
-    <li>
-      <form method="post" action="php/actions_annonce.php">
-        <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-        <button class="dropdown-item" type="submit" name="action" value="complet">Complet</button>
-      </form>
-    </li>
-    <?php if ($a['regulier']): ?>
-      <li>
-        <form method="post" action="php/actions_annonce.php">
-          <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-          <button class="dropdown-item" type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
-        </form>
-      </li>
-    <?php endif; ?>
-    <li><hr class="dropdown-divider"></li>
-    <li>
-      <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#modalSupprimer" data-annonce-id="<?= (int)$a['id'] ?>">
-        Supprimer
-      </button>
-    </li>
-  </ul>
-</div>
-```
+Au lieu d'un `Menu 3 points` overlay, `mes-annonces.php` affiche directement les boutons d'action Bootstrap dans chaque carte (`position-relative z-2` au-dessus du `.stretched-link`) :
+- `Modifier` (`publier.php?modifier=ID`)
+- `Marquer complet` (`action=complet`, passe `places = 0`)
+- `Masquer` / `Réafficher` (`action=masquer` / `afficher`, bascule la colonne `masquee` et le voile `.bb-annonce-masquee`)
+- `Supprimer` (`action=supprimer`, soumission directe)
 
-> **Note :** L'action `Masquer` de la maquette Figma correspond à `pas_cette_semaine` (trajet régulier repoussé de 7 jours) ou `complet` (`places = 0`) dans `php/actions_annonce.php`.
+### C. Sélection rapide des POI → `.bb-autocomplete-menu` (`js/accueil.js`)
 
-### C. `Menu point d'intérêt` → Bootstrap `dropdown` (`index.php`, `resultats.php`)
-
-Les 4 options du menu POI correspondent aux **4 premiers IDs de la table `lieux`** (`sql/schema.sql`) :
-- `1` → `IUT`
-- `2` → `Gare`
-- `3` → `Centre-ville`
-- `4` → `Resto U` *(libellé « Crous » dans la maquette Figma)*
-
-Un clic sur un élément du `dropdown` Bootstrap renseigne en JavaScript le champ `depart_libelle` (ou `arrivee_libelle`) et coche le radio `depart_id` (ou `arrivee_id`) correspondant.
+Au lieu d'un bouton circulaire `L` séparé, le menu POI est intégré directement dans le `<ul class="dropdown-menu w-100 bb-autocomplete-menu">` sous chaque champ lieu de `index.php` et `resultats.php`. Au focus (champ vide), il propose :
+1. `Ma position` (avec `assets/icons/geo-alt-fill.svg`)
+2. `1` `IUT` · `2` `Gare` · `4` `Resto U` *(sous-titré `Crous · Point principal`)* · `3` `Centre-ville` (avec badge `POI`).

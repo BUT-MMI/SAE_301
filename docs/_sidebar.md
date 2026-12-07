@@ -26,6 +26,7 @@
 
 - **Implémentation**
   - [Consignes & Barème R312](implementation/consignes-et-bareme-r312.md)
-  - [Architecture squelette PHP/SQL](implementation/architecture-squelette.md)
-  - [Tokens CSS & Bootstrap](implementation/tokens-css-et-bootstrap.md)
+  - [Architecture PHP & SQL](implementation/architecture-squelette.md)
+  - [JavaScript & APIs](implementation/javascript-et-apis.md)
+  - [CSS, Tokens & Bootstrap](implementation/tokens-css-et-bootstrap.md)
   - [Déploiement GitHub Pages](implementation/deploiement-github-pages.md)

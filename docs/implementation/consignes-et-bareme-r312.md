@@ -47,31 +47,30 @@ Le squelette fourni dispose déjà des fonctionnalités de base (authentificatio
 | **Mes annonces** (`mes-annonces.php`) | Grille `row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-lg-4`. |
 | **Profil** (`profil.php`) | Colonne centrée `row justify-content-center` → `col-12 col-md-9 col-lg-7` avec grille interne `row g-3`. |
 
-### B. Composants Bootstrap 5 (`8 pts`)
+### B. Composants Bootstrap 5 (`8 pts`) — État actuel d'implémentation
 
-| Composant Bootstrap | Emplacements dans l'application | Rôle concret |
+| Composant Bootstrap | Emplacements actuels | Rôle & statut |
 | :--- | :--- | :--- |
-| **`navbar`** (`navbar-expand-lg`) | `php/entete.php` | Navigation principale desktop avec logo `assets/logo/favicon_normal.svg` et état `.active` |
-| **`offcanvas`** | `php/entete.php` | Menu tiroir mobile (`#mobileMenu`) ouvert par le bouton burger (`data-bs-toggle="offcanvas"`) |
-| **`modal`** | `mes-annonces.php`, `annonce.php`, `php/pied.php`, `publier.php` | Confirmation avant suppression d'annonce · Fiche Contact rapide · Modales *À propos* / *Mentions légales* du footer · Aide saisie GPS nouveau lieu |
-| **`dropdown`** | `index.php`, `resultats.php`, `publier.php`, `mes-annonces.php` | Menu rapide *Points d'intérêt* (`IUT`, `Gare`, `Centre-ville`, `Resto U`) · Menu *3 points* sur les cartes d'annonces |
-| **`alert`** | `connexion.php`, `inscription.php`, `resultats.php`, `publier.php`, `profil.php` | Messages d'erreur PHP (`alert-danger`) et confirmations (`alert-success` sur `?ok=1`) |
-| **`badge`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` | `Régulier` / `Ponctuel`, `Aller-retour`, `X place(s)`, `MMI 1` / `Info 2` |
-| **`card`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `profil.php` | Cartes trajets, carte conducteur, panneaux de formulaires |
-| **`btn-group`** | `mes-annonces.php` | Contrôle `-` / compteur / `+` pour ajuster le nombre de places |
-| **`nav-tabs` / `nav-pills`** | `profil.php` | Séparation visuelle *Informations personnelles* et *Préférences & Avatar* dans le formulaire unique |
-| **`pagination`** | `resultats.php`, `mes-annonces.php` | Navigation entre pages de résultats (`Simple Pagination`) |
+| **`navbar`** (`navbar-expand-lg`) | `php/entete.php` | Implémenté : logo `assets/logo/logo_blanc.svg` et état `.active` dynamique |
+| **`offcanvas`** | `php/entete.php` | Implémenté : `#mobileMenu` ouvert par le bouton burger mobile |
+| **`modal`** | `php/pied.php`, `annonce.php` | Implémenté : `#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalContactConducteur` |
+| **`dropdown-menu`** | `index.php`, `resultats.php` | Implémenté : `.bb-autocomplete-menu` pilotée par `js/accueil.js` (POI, BDD, IGN, Ma position) |
+| **`alert`** | `index.php`, `resultats.php`, `annonce.php`, `profil.php`, `informations.php`, `preferences.php` | Implémenté sur ces pages *(à ajouter sur `connexion.php`, `inscription.php`, `publier.php`)* |
+| **`badge`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` | Implémenté : `Régulier`/`Ponctuel`, `Exact`/`à X km`, `Complet`, places, véhicule |
+| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `profil.php` | Implémenté |
+| **`btn-group`** | `mes-annonces.php` | Implémenté (`-` / `+` places) |
+| **`list-group`** | `profil.php` | Implémenté (liens vers `informations.php` et `preferences.php`) |
+| **`pagination`** | `resultats.php` | Implémenté (`.bb-pagination`, `8` résultats/page) |
 
 ### C. Esthétique CSS & JavaScript (`4 pts`)
 
-- **CSS personnalisé (`css/style.css`)** :
-  - Surcharge des variables Bootstrap (`--bs-body-bg: #090B10`, `--bs-primary: #B08AE8`, `--bs-secondary: #3478F6`, rayons et bordures `2px solid #3478F6`).
-  - Import Google Fonts (`SUSE Mono`, `Golos Text`, `Inter`) et transitions soignées (`:hover`, `:focus-visible`, états actifs `#8039E9` / `#DAC4FB`).
-- **JavaScript manuel (`js/publier.js` et scripts d'interface)** :
-  - Affichage conditionnel des blocs régulier, retour et nouveau lieu dans `publier.php`.
-  - Remplissage rapide des champs Départ / Arrivée depuis le menu *Point d'intérêt* et bouton circulaire **Inversion** (`↑↓`) pour permuter départ et arrivée.
-  - Prévisualisation en direct de l'avatar sélectionné dans `profil.php` et transmission dynamique de l'ID de l'annonce à la modale de suppression dans `mes-annonces.php`.
-  - Carte interactive (ex. Leaflet) sur `annonce.php` exploitant les coordonnées `latitude` et `longitude` de la table `lieux`.
+- **CSS personnalisé (`style.css`)** :
+  - Variables `:root` et surcharges Bootstrap (`--bs-body-bg: #090B10`, `--bs-primary: #B08AE8`, `--bs-secondary: #3478F6`), rubans `.bb-card-ribbon`, voile hachuré `.bb-annonce-masquee`, carte `.bb-map-box`, modales `.bb-modal`, animations survol/inversion.
+- **JavaScript manuel** :
+  - `js/accueil.js` : autocomplétion locale + API IGN, géolocalisation navigateur + IP, inversion départ/arrivée, clic sur cartes POI, estimation OSRM.
+  - `js/carte.js` & script inline `mes-annonces.php` : cartes Leaflet + itinéraire routier OSRM.
+  - `js/publier.js` : affichage conditionnel des sections `publier.php`.
+- **Reste à finaliser** : refonte Bootstrap de `publier.php`, création de `php/validation_preferences.php`, correction de `informations.php` / `inscription.php` / `profil.php` (voir [Architecture PHP & SQL](implementation/architecture-squelette.md)).
 
 ---
 
@@ -93,5 +92,5 @@ Le squelette fourni dispose déjà des fonctionnalités de base (authentificatio
 
 1. Connectez-vous sur [phpMyAdmin pédagogique](https://a-pedagoarles-mmi.aix.univ-amu.fr/phpmyadmin/) et importez `sql/schema.sql` dans votre base de données attribuée.
 2. Créez/adaptez `secret.php` avec vos identifiants pédagogiques (`DB_NAME`, `DB_USER`, `DB_PASS` = votre identifiant amU et votre mot de passe BDD).
-3. Transférez les fichiers de l'application (`*.php`, `php/`, `js/`, `css/`, `img/`, `assets/`) via **FileZilla** dans votre répertoire web pédagogique (le dossier `docs/` sert uniquement à la documentation GitHub Pages et n'a pas besoin d'être déployé sur le serveur PHP).
+3. Transférez les fichiers de l'application (`*.php`, `php/`, `js/`, `style.css`, `bootstrap/`, `assets/`) via **FileZilla** dans votre répertoire web pédagogique (le dossier `docs/` sert uniquement à la documentation GitHub Pages et n'a pas besoin d'être déployé sur le serveur PHP).
 4. Vérifiez en ligne tous les parcours : inscription, connexion, recherche, fiche trajet, publication, modification/actions et profil.

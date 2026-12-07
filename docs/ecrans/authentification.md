@@ -93,23 +93,18 @@ Conteneur principal à `left: 39px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 
 ---
 
-## 3. Intégration Squelette PHP (`inscription.php` & `connexion.php`) & Bootstrap 5
-
-### `inscription.php` → `POST php/validation_inscription.php`
-
-- **Champs obligatoires du squelette (en plus de la maquette Figma)** :
-  - `email` : **doit se terminer par `@etu.univ-amu.fr`** (et non `@etu.univ-amu.com` comme sur le placeholder Figma).
-  - `mot_de_passe` : **6 caractères minimum**.
-  - `prenom`, `nom`.
-  - **`formation`** (`<select name="formation" required>` : `MMI` | `Info`) et **`annee`** (`<select name="annee" required>` : `1` | `2` | `3`), absents du Figma mais **obligatoires** (`NOT NULL`) en base de données.
-- **Image de profil** : il n'y a pas d'upload de fichier dans le squelette (`avatar1.png` par défaut à l'inscription ; le choix parmi les 4 avatars se fait ensuite dans `profil.php`).
-- **Grille & retours Bootstrap** : afficher `$_GET['erreur']` dans une `.alert.alert-danger` ; disposer les champs en `.row.g-3` (`col-12 col-md-6`) dans `.bb-panel` ; styler ou rediriger la page de bienvenue générée à la fin de `php/validation_inscription.php` avec `php/entete.php` et `php/pied.php`.
+## 3. Implémentation actuelle (`connexion.php` & `inscription.php`)
 
 ### `connexion.php` → `POST php/validation_connection.php`
 
-- **Champs** : `email` et `mot_de_passe` dans un panneau `.bb-panel` centré (`.col-12.col-md-7.col-lg-5`).
-- **Erreurs** : afficher `$_GET['erreur']` dans `.alert.alert-danger`.
-- **Comptes de test vérifiés** (hash vérifié dans `sql/schema.sql`) :
-  - `user1@etu.univ-amu.fr` / `user111`
-  - `user2@etu.univ-amu.fr` / `user222`
-- **Mot de passe oublié** : non implémenté côté PHP ; soit retirer le lien, soit ouvrir une **Modal Bootstrap** informative indiquant de contacter un enseignant/administrateur.
+- Champs centrés (`.col-12.col-md-6.mx-auto`) avec labels `.bb-label` et inputs `.bg-white.text-dark.form-control`.
+- Lien `Mot de passe oublié` (`.bb-text`, actuellement pointé vers `informations.php` qui exige d'être connecté) et lien `S'inscrire` (`.bb-text` → `inscription.php`).
+- Bouton `.btn.btn-bb-primary.w-100`.
+- Comptes de test vérifiés : `user1@etu.univ-amu.fr` / `user111`, `user2@etu.univ-amu.fr` / `user222` (et comptes `3..12` avec `user111`).
+- *(À améliorer : entourer `$_GET['erreur']` d'une `.alert.alert-danger` Bootstrap).*
+
+### `inscription.php` → `POST php/validation_inscription.php`
+
+- Grille `.row.justify-content-center.g-3` (`.col-12.col-md-6`) pour `prenom`, `nom`, `email` (`@etu.univ-amu.fr` exigé par `validation_inscription.php`), `mot_de_passe` (`>= 6` car.), `formation` (`MMI` / `Info`) et `annee` (`1` / `2` / `3`).
+- Bouton `.btn.btn-bb-primary.w-100` (`inscrire`).
+- *(À corriger : balise tronquée `<div class="co` ligne 43 de `inscription.php`, ajout de `.form-select` sur les deux `<select>`, `.alert.alert-danger` sur `$_GET['erreur']`, et mise en page Bootstrap de la page de bienvenue dans `php/validation_inscription.php`).*
