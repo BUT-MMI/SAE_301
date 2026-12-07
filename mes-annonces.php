@@ -25,6 +25,8 @@ $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arr
                      ORDER BY a.date, a.heure');
 $st->execute([':c' => $u['id']]);
 $annonces = $st->fetchAll();
+$joursFr = [1 => 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+$moisFr = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 if ($annonces) {
     $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
     $scripts = ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
@@ -45,6 +47,11 @@ require 'php/entete.php';
                 ['libelle' => $a['arrivee_libelle'], 'lat' => $a['arrivee_lat'], 'lon' => $a['arrivee_lon']],
             ];
             $lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
+            $dateTrajet = new DateTimeImmutable($a['date']);
+            $dateTrajetFormatee = $joursFr[(int)$dateTrajet->format('N')] . ' '
+                . $dateTrajet->format('j') . ' '
+                . $moisFr[(int)$dateTrajet->format('n')] . ' '
+                . $dateTrajet->format('Y');
             ?>
             <div class="col">
                 <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column<?= (int)$a['masquee'] === 1 ? ' bb-annonce-masquee' : '' ?>">
@@ -59,7 +66,7 @@ require 'php/entete.php';
                         </div>
                     </div>
 
-                    <div class="bb-example-label bb-annonce-itinerary w-100 bg-white px-3 py-2 text-secondary-emphasis">
+                    <div class="bb-example-label bb-annonce-itinerary w-100 bg-white px-3 pt-3 pb-0 text-secondary-emphasis">
                         <span class="bb-annonce-depart"><?= e($a['depart_libelle']) ?></span>
                         <span class="bb-annonce-arrow" aria-hidden="true">→</span>
                         <span class="bb-annonce-arrivee"><?= e($a['arrivee_libelle']) ?></span>
@@ -68,17 +75,19 @@ require 'php/entete.php';
                     </div>
 
                     <div class="card-body d-flex flex-column gap-2 p-3">
-                        <div class="d-flex flex-wrap justify-content-center gap-1">
+                        <?php if (!$a['regulier']): ?>
+                            <div class="fs-5 text-primary text-center"><?= e($dateTrajetFormatee) ?></div>
+                        <?php endif; ?>
+                        <div class="d-flex flex-wrap justify-content-center gap-5">
                             <?php if ($a['regulier']): ?>
                                 <span class="badge rounded-pill text-bg-primary">Régulier</span>
                                 <span class="badge rounded-pill bg-light text-dark border"><?= e(str_replace(',', ', ', $a['jours_semaine'])) ?></span>
                             <?php else: ?>
                                 <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                                <span class="badge rounded-pill bg-light text-dark border"><?= e($a['date']) ?></span>
                             <?php endif; ?>
                         </div>
 
-                        <div class="small text-secondary lh-sm">
+                        <div class="small text-secondary lh-sm text-center">
                             <?php if ($a['regulier']): ?>
                                 <div>Jusqu'au <?= e($a['date_fin']) ?></div>
                             <?php endif; ?>
@@ -89,7 +98,7 @@ require 'php/entete.php';
 
                         <form method="post" action="php/actions_annonce.php" class="mt-auto position-relative z-2">
                             <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center justify-content-center gap-5 mb-2">
                                 <?php if ((int)$a['places'] === 0): ?>
                                     <span class="badge rounded-pill text-bg-danger">Complet</span>
                                 <?php else: ?>
@@ -102,7 +111,7 @@ require 'php/entete.php';
                             </div>
                             <div class="bb-annonce-actions gap-2">
                                 <a class="btn btn-bb-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
-                                <button class="btn btn-bb-secondary" type="submit" name="action" value="complet">Marquer complet</button>
+                                <button class="btn btn-bb-secondary" type="submit" name="action" value="complet">Complet</button>
                                 <?php if ((int)$a['masquee'] === 1): ?>
                                     <button class="btn btn-bb-yellow" type="submit" name="action" value="afficher">Réafficher</button>
                                 <?php else: ?>
