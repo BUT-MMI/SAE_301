@@ -30,6 +30,12 @@ if ($annonce) {
         case 'supprimer':
             $sql = 'DELETE FROM annonces WHERE id = :id';
             break;
+        case 'masquer':
+            $sql = 'UPDATE annonces SET masquee = 1 WHERE id = :id';
+            break;
+        case 'afficher':
+            $sql = 'UPDATE annonces SET masquee = 0 WHERE id = :id';
+            break;
         default:
             $sql = null;
     }

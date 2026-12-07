@@ -13,7 +13,9 @@ $titre = 'Mes annonces';
 $u = exiger_connexion();
 $pdo = getPDO();
 
-$st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle
+$st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
+                            l1.latitude AS depart_lat, l1.longitude AS depart_lon,
+                            l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon
                      FROM annonces a
                      JOIN lieux l1 ON l1.id = a.depart
                      JOIN lieux l2 ON l2.id = a.arrivee
@@ -23,6 +25,10 @@ $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arr
                      ORDER BY a.date, a.heure');
 $st->execute([':c' => $u['id']]);
 $annonces = $st->fetchAll();
+if ($annonces) {
+    $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
+    $scripts = ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
+}
 require 'php/entete.php';
 ?>
 <h1 class="monument-grotesk">Mes annonces</h1>
@@ -31,65 +37,116 @@ require 'php/entete.php';
 <?php endif; ?>
 
 <div class="container">
-    <div class="row g-3">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($annonces as $a): ?>
-            <div class="col-6 col-lg-4">
-                <div type="button" class="card bb-card">
-
-                    <div class="dropdown position-absolute top-0 end-0">
-                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="assets/img/icon-settings.svg" alt="Icône">
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Modifier</a></li>
-                            <li><a class="dropdown-item" href="#">Marquer complet</a></li>
-                            <li><a class="dropdown-item" href="#">Masquer</a></li>
-                            <li><a class="dropdown-item" href="#">Supprimer</a></li>
-                        </ul>
+            <?php
+            $lieux = [
+                ['libelle' => $a['depart_libelle'], 'lat' => $a['depart_lat'], 'lon' => $a['depart_lon']],
+                ['libelle' => $a['arrivee_libelle'], 'lat' => $a['arrivee_lat'], 'lon' => $a['arrivee_lon']],
+            ];
+            $lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
+            ?>
+            <div class="col">
+                <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column<?= (int)$a['masquee'] === 1 ? ' bb-annonce-masquee' : '' ?>">
+                    <div class="bb-card-media w-100 flex-shrink-0 position-relative z-2">
+                        <div id="annonce-carte-<?= (int)$a['id'] ?>"
+                             class="bb-annonce-map w-100 h-100"
+                             data-lieux="<?= $lieux_json ?>"
+                             role="img"
+                             aria-label="Carte du trajet de <?= e($a['depart_libelle']) ?> à <?= e($a['arrivee_libelle']) ?>">
+                        </div>
                     </div>
 
-                    <img src="assets/img/avatar1.png" class="card-img-top" max-width="50" alt="Image du trajet">
-                    
-                    <p>
-                        <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
-                    </p>
-                    <p>
-                        Départ : <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?>
-                    </p>
-                    <?php if ($a['aller_retour']): ?>
-                        <p>
-                            Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?>
-                        </p>
-                    <?php endif; ?>
-                    <?php if ($a['regulier']): ?>
-                        <p>
-                            Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?>
-                        </p>
-                    <?php endif; ?>
+                    <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis d-flex align-items-center gap-2">
+                        <strong class="text-truncate"><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
+                    </div>
 
-                    <form method="post" action="php/actions_annonce.php">
-                        <input type="hidden" name="id" value="<?= $a['id'] ?>">
-                        <p>
-                            Places restantes : <?= $a['places'] ?>
-                            <button type="submit" name="action" value="moins">-</button>
-                            <button type="submit" name="action" value="plus">+</button>
-                        </p>
-                        <p>
-                            <button type="submit" name="action" value="complet">Marquer complet</button>
-                            <?php if ($a['regulier']): ?>
-                                <button type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
+                    <div class="card-body d-flex flex-column gap-2 p-3">
+                        <div class="small text-secondary lh-sm">
+                            <div>Départ le <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?></div>
+                            <?php if ($a['aller_retour']): ?>
+                                <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
                             <?php endif; ?>
-                            <button type="submit" name="action" value="supprimer">Supprimer</button>
-                        </p>
-                    </form>
-                    <p>
-                        <a href="publier.php?modifier=<?= $a['id'] ?>">Modifier cette annonce</a>
-                    </p>
+                            <?php if ($a['regulier']): ?>
+                                <div>Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <form method="post" action="php/actions_annonce.php" class="mt-auto position-relative z-2">
+                            <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="small fw-semibold">Places restantes : <?= (int)$a['places'] ?></span>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Modifier le nombre de places">
+                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="moins" aria-label="Retirer une place">−</button>
+                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="plus" aria-label="Ajouter une place">+</button>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-outline-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="complet">Marquer complet</button>
+                                <?php if ((int)$a['masquee'] === 1): ?>
+                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="afficher">Réafficher</button>
+                                <?php else: ?>
+                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="masquer">Masquer</button>
+                                <?php endif; ?>
+                                <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="supprimer">Supprimer</button>
+                            </div>
+                        </form>
+                    </div>
+                    <a class="stretched-link" href="publier.php?modifier=<?= (int)$a['id'] ?>" aria-label="Modifier l'annonce : <?= e($a['depart_libelle']) ?> vers <?= e($a['arrivee_libelle']) ?>"></a>
                 </div>
             </div>
         <?php endforeach; ?>
-        </div>
+    </div>
     <hr>
 </div>
+
+<?php if ($annonces): ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.bb-annonce-map[data-lieux]').forEach((element) => {
+                const lieux = JSON.parse(element.dataset.lieux || '[]');
+                const carte = L.map(element, { scrollWheelZoom: false, zoomControl: false });
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(carte);
+
+                const points = lieux
+                    .map((lieu) => ({ lieu, point: [parseFloat(lieu.lat), parseFloat(lieu.lon)] }))
+                    .filter(({ point }) => point.every(Number.isFinite));
+
+                points.forEach(({ lieu, point }) => {
+                    L.marker(point).addTo(carte).bindTooltip(lieu.libelle);
+                });
+
+                if (points.length < 2) {
+                    carte.setView(points.length ? points[0].point : [43.6766, 4.6278], 13);
+                    return;
+                }
+
+                const [depart, arrivee] = points.map(({ point }) => point);
+                if (depart[0] === arrivee[0] && depart[1] === arrivee[1]) {
+                    carte.setView(depart, 14);
+                    return;
+                }
+                carte.fitBounds([depart, arrivee], { padding: [12, 12] });
+                const url = `https://router.project-osrm.org/route/v1/driving/${depart[1]},${depart[0]};${arrivee[1]},${arrivee[0]}?overview=full&geometries=geojson`;
+
+                fetch(url)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.code !== 'Ok') {
+                            throw new Error(data.code);
+                        }
+                        const chemin = data.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+                        L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte);
+                    })
+                    .catch(() => {
+                        L.polyline([depart, arrivee], { color: '#4E495B', dashArray: '5, 10' }).addTo(carte);
+                    });
+            });
+        });
+    </script>
+<?php endif; ?>
 
 <?php require 'php/pied.php'; ?>

@@ -14,12 +14,15 @@ $p = $st->fetch() ?: [];
 require 'php/entete.php';
 ?>
 
+<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+
 <div class="row align-items-center mb-4">
     <div class="col-12 col-md-2 order-2 order-md-1 mt-3 mt-md-0">
         <a href="profil.php" class="d-inline-block text-white text-decoration-none">&lt; Retour</a>
     </div>
     <div class="col-12 col-md-8 order-1 order-md-2 text-center">
-        <h1 class="mb-0">Préférences</h1>
+        <h1 class="mb-0">Mes préférences</h1>
     </div>
     <div class="col-md-2 order-md-3 d-none d-md-block" aria-hidden="true"></div>
 </div>
