@@ -26,6 +26,10 @@ $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arr
 $st->execute([':c' => $u['id']]);
 $annonces = $st->fetchAll();
 $joursFr = [1 => 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+$nomsJours = [
+    'lun' => 'Lundi', 'mar' => 'Mardi', 'mer' => 'Mercredi', 'jeu' => 'Jeudi',
+    'ven' => 'Vendredi', 'sam' => 'Samedi', 'dim' => 'Dimanche',
+];
 $moisFr = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 if ($annonces) {
     $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
@@ -52,6 +56,10 @@ require 'php/entete.php';
                 . $dateTrajet->format('j') . ' '
                 . $moisFr[(int)$dateTrajet->format('n')] . ' '
                 . $dateTrajet->format('Y');
+            $joursAnnonce = array_map(
+                static fn($jour) => $nomsJours[$jour] ?? $jour,
+                explode(',', (string)($a['jours_semaine'] ?? ''))
+            );
             ?>
             <div class="col">
                 <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column<?= (int)$a['masquee'] === 1 ? ' bb-annonce-masquee' : '' ?>">
@@ -76,27 +84,32 @@ require 'php/entete.php';
 
                     <div class="card-body d-flex flex-column gap-2 p-3">
                         <?php if (!$a['regulier']): ?>
-                            <div class="fs-5 text-primary text-center"><?= e($dateTrajetFormatee) ?></div>
-                        <?php endif; ?>
-                        <div class="d-flex flex-wrap justify-content-center gap-5">
-                            <?php if ($a['regulier']): ?>
-                                <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                                <span class="badge rounded-pill bg-light text-dark border"><?= e(str_replace(',', ', ', $a['jours_semaine'])) ?></span>
-                            <?php else: ?>
+                            <div class="fs-5 text-primary text-center mb-2"><?= e($dateTrajetFormatee) ?></div>
+                            <div class="d-flex justify-content-center">
                                 <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                            <?php endif; ?>
-                        </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="text-primary text-center"><?= e(implode(', ', $joursAnnonce)) ?></div>
+                        <?php endif; ?>
 
-                        <div class="small text-secondary lh-sm text-center">
-                            <?php if ($a['regulier']): ?>
-                                <div>Jusqu'au <?= e($a['date_fin']) ?></div>
-                            <?php endif; ?>
-                            <?php if ($a['aller_retour']): ?>
-                                <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
-                            <?php endif; ?>
-                        </div>
+                        <?php if ($a['regulier'] || $a['aller_retour']): ?>
+                            <div class="d-flex flex-column gap-2 small text-secondary lh-sm text-center">
+                                <?php if ($a['regulier']): ?>
+                                    <div>Jusqu'au <?= e($a['date_fin']) ?></div>
+                                <?php endif; ?>
+                                <?php if ($a['aller_retour']): ?>
+                                    <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
 
-                        <form method="post" action="php/actions_annonce.php" class="mt-auto position-relative z-2">
+                        <?php if ($a['regulier']): ?>
+                            <div class="d-flex justify-content-center">
+                                <span class="badge rounded-pill text-bg-primary">Régulier</span>
+                            </div>
+                        <?php endif; ?>
+
+                        <form method="post" action="php/actions_annonce.php" class="position-relative z-2">
                             <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
                             <div class="d-flex align-items-center justify-content-center gap-5 mb-2">
                                 <?php if ((int)$a['places'] === 0): ?>
