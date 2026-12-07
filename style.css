@@ -265,6 +265,21 @@ h3, .h3 {
   padding: 12px;
 }
 
+.bb-pref-sign {
+  width: 72px;
+}
+
+.bb-pref-sign span {
+  font-size: 12px;
+}
+
+.bb-route-line {
+  height: 2px;
+  min-width: 24px;
+  background-color: var(--secondary-color);
+  opacity: 0.7;
+}
+
 .bb-time-accent {
   color: var(--accent-light);
 }
