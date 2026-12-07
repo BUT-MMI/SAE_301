@@ -192,7 +192,7 @@ if (!$erreur) {
     $date_sql = date('Y-m-d', $ts);
     $jour_sql = $jours[(int)date('N', $ts) - 1];
 
-    $conditions = ["a.places > 0"];
+    $conditions = ["a.places > 0", "a.masquee = 0"];
     $params_where = [];
 
     if ($d['heure'] !== '') {

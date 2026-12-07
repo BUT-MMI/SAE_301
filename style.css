@@ -134,6 +134,36 @@ h3, .h3 {
 
 /* MES ANNONCES ---------------------------------*/
 
+.bb-annonce-itinerary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.bb-annonce-depart,
+.bb-annonce-arrivee {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.bb-annonce-lieu {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bb-annonce-heure {
+  color: var(--bs-secondary-color);
+  font-size: 0.875em;
+}
+
+.bb-annonce-arrow {
+  justify-self: center;
+  font-weight: 700;
+}
+
 .bb-annonce-masquee::after {
   content: "";
   position: absolute;
