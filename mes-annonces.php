@@ -31,64 +31,53 @@ require 'php/entete.php';
 <?php endif; ?>
 
 <div class="container">
-    <div class="row g-3">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($annonces as $a): ?>
-            <div class="col-6 col-lg-4">
-                <div type="button" class="card bb-card">
-
-                    <div class="dropdown position-absolute top-0 end-0">
-                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="assets/img/icon-settings.svg" alt="Icône">
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#">Modifier</a></li>
-                            <li><a class="dropdown-item" href="#">Marquer complet</a></li>
-                            <li><a class="dropdown-item" href="#">Masquer</a></li>
-                            <li><a class="dropdown-item" href="#">Supprimer</a></li>
-                        </ul>
+            <div class="col">
+                <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column">
+                    <div class="bb-card-media w-100 flex-shrink-0">
+                        <img src="assets/img/avatar1.png" alt="" class="w-100 h-100 object-fit-cover d-block">
                     </div>
 
-                    <img src="assets/img/avatar1.png" class="card-img-top" max-width="50" alt="Image du trajet">
-                    
-                    <p>
-                        <strong><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
-                    </p>
-                    <p>
-                        Départ : <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?>
-                    </p>
-                    <?php if ($a['aller_retour']): ?>
-                        <p>
-                            Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?>
-                        </p>
-                    <?php endif; ?>
-                    <?php if ($a['regulier']): ?>
-                        <p>
-                            Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?>
-                        </p>
-                    <?php endif; ?>
+                    <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis d-flex align-items-center gap-2">
+                        <strong class="text-truncate"><?= e($a['depart_libelle']) ?> → <?= e($a['arrivee_libelle']) ?></strong>
+                    </div>
 
-                    <form method="post" action="php/actions_annonce.php">
-                        <input type="hidden" name="id" value="<?= $a['id'] ?>">
-                        <p>
-                            Places restantes : <?= $a['places'] ?>
-                            <button type="submit" name="action" value="moins">-</button>
-                            <button type="submit" name="action" value="plus">+</button>
-                        </p>
-                        <p>
-                            <button type="submit" name="action" value="complet">Marquer complet</button>
-                            <?php if ($a['regulier']): ?>
-                                <button type="submit" name="action" value="pas_cette_semaine">Pas cette semaine</button>
+                    <div class="card-body d-flex flex-column gap-2 p-3">
+                        <div class="small text-secondary lh-sm">
+                            <div>Départ le <?= e($a['date']) ?> à <?= e(substr($a['heure'], 0, 5)) ?></div>
+                            <?php if ($a['aller_retour']): ?>
+                                <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
                             <?php endif; ?>
-                            <button type="submit" name="action" value="supprimer">Supprimer</button>
-                        </p>
-                    </form>
-                    <p>
-                        <a href="publier.php?modifier=<?= $a['id'] ?>">Modifier cette annonce</a>
-                    </p>
+                            <?php if ($a['regulier']): ?>
+                                <div>Trajet régulier (<?= e(str_replace(',', ', ', $a['jours_semaine'])) ?>) jusqu'au <?= e($a['date_fin']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <form method="post" action="php/actions_annonce.php" class="mt-auto position-relative z-2">
+                            <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                <span class="small fw-semibold">Places restantes : <?= (int)$a['places'] ?></span>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Modifier le nombre de places">
+                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="moins" aria-label="Retirer une place">−</button>
+                                    <button class="btn btn-outline-secondary" type="submit" name="action" value="plus" aria-label="Ajouter une place">+</button>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-outline-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="complet">Marquer complet</button>
+                                <?php if ($a['regulier']): ?>
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="pas_cette_semaine">Masquer</button>
+                                <?php endif; ?>
+                                <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="supprimer">Supprimer</button>
+                            </div>
+                        </form>
+                    </div>
+                    <a class="stretched-link" href="publier.php?modifier=<?= (int)$a['id'] ?>" aria-label="Modifier l'annonce : <?= e($a['depart_libelle']) ?> vers <?= e($a['arrivee_libelle']) ?>"></a>
                 </div>
             </div>
         <?php endforeach; ?>
-        </div>
+    </div>
     <hr>
 </div>
 
