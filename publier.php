@@ -168,7 +168,7 @@ if (isset($_SESSION['erreurs'])) {
     <p>
         Date de départ : <input type="date" name="date" value="<?= e($d['date']) ?>" required>
         Heure de départ : <input type="time" name="heure" value="<?= e($d['heure']) ?>" required>
-        Heure d'arrivée : <input type="time" name="heure_arrivee" value="<?= e($d['heure_arrivee']) ?>" required>
+        Heure d'arrivée (facultative) : <input type="time" name="heure_arrivee" value="<?= e($d['heure_arrivee']) ?>">
     </p>
 
     <div id="section-regulier">

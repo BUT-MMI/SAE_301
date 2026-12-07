@@ -59,16 +59,12 @@ require 'php/entete.php';
                         </div>
                     </div>
 
-                    <div class="bb-example-label bb-annonce-itinerary w-100 bg-white px-3 py-2 text-secondary-emphasis align-items-center">
-                        <span class="bb-annonce-depart">
-                            <span class="bb-annonce-lieu"><?= e($a['depart_libelle']) ?></span>
-                            <span class="bb-annonce-heure"><?= e(substr($a['heure'], 0, 5)) ?></span>
-                        </span>
+                    <div class="bb-example-label bb-annonce-itinerary w-100 bg-white px-3 py-2 text-secondary-emphasis">
+                        <span class="bb-annonce-depart"><?= e($a['depart_libelle']) ?></span>
                         <span class="bb-annonce-arrow" aria-hidden="true">→</span>
-                        <span class="bb-annonce-arrivee">
-                            <span class="bb-annonce-lieu"><?= e($a['arrivee_libelle']) ?></span>
-                            <span class="bb-annonce-heure bb-annonce-heure-arrivee"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
-                        </span>
+                        <span class="bb-annonce-arrivee"><?= e($a['arrivee_libelle']) ?></span>
+                        <span class="bb-annonce-heure bb-annonce-heure-depart"><?= e(substr($a['heure'], 0, 5)) ?></span>
+                        <span class="bb-annonce-heure bb-annonce-heure-arrivee"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
                     </div>
 
                     <div class="card-body d-flex flex-column gap-2 p-3">

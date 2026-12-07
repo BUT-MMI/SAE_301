@@ -52,16 +52,14 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 
 ---
 
-## 3. Intégration Squelette PHP & Bootstrap 5 (R312)
+## 3. Implémentation actuelle (`annonce.php` → `#modalContactConducteur`)
 
 <div class="note-squelette">
-  <strong>Écart Squelette :</strong> Aucun fichier <code>contact.php</code> n'est présent dans le squelette initial : <code>annonce.php</code> affiche déjà toutes les données du conducteur (<code>avatar</code>, <code>prenom</code>, <code>nom</code>, <code>formation</code>, <code>annee</code>, <code>email</code>, <code>telephone</code>, <code>bio</code> et les 5 préférences).
+  <strong>Choix retenu dans l'application :</strong> Il n'y a pas de page <code>contact.php</code> séparée. L'écran Contact est implémenté sous forme de <strong>Modal Bootstrap</strong> (<code>#modalContactConducteur</code>) dans <code>annonce.php</code>, complétée par une modale globale <code>#modalContact</code> dans <code>php/pied.php</code> (accessible depuis le footer et le menu mobile).
 </div>
 
-Deux implémentations conformes au barème R312 sont possibles :
-
-1. **Option A — Modal Bootstrap dans `annonce.php` (recommandée pour le barème Composants 8 pts)** :
-   - Le clic sur la `Carte contact` dans `annonce.php` ouvre une `#modalContact` (`.modal.fade` → `.modal-content.bb-modal`).
-   - Affiche l'avatar `img/<?= e($a['avatar']) ?>`, le nom, la formation/année, la `bio`, les préférences et les moyens de contact autorisés (`mailto:` si `$a['afficher_email']`, `tel:` si `$a['afficher_telephone']`, sinon mention *« non communiqué »*).
-2. **Option B — Page dédiée `contact.php?id=ID` (fidèle au parcours 12 écrans Figma)** :
-   - Créer `contact.php` (PHP autorisé) reprenant la requête de `annonce.php` avec lien `<a href="annonce.php?id=<?= (int)$a['id'] ?>">` pour le bouton `< Retour`, mise en page 2 colonnes `.row.g-4` (`col-12 col-lg-4` profil gauche + `col-12 col-lg-8` infos & description droite) et boutons `mailto:` / `tel:`.
+- **Déclenchement** : clic sur la carte conducteur (`.bb-card` avec `data-bs-toggle="modal" data-bs-target="#modalContactConducteur"`).
+- **Contenu de `.modal-content.bb-modal`** :
+  - En-tête : avatar `assets/img/<?= e($a['avatar']) ?>`, nom complet (`prenom` `nom`), `Étudiant <formation> · Année <annee>`.
+  - Corps : `bio` (si renseignée), `vehicule`, `email` (`mailto:` si `$a['afficher_email']`, sinon `Non communiqué`), `telephone` (`tel:` si `$a['afficher_telephone'] && !empty($a['telephone'])`, sinon `Non communiqué`).
+  - Pied : bouton `Fermer` (`btn-outline-light`) et bouton `Envoyer un email` (`.btn.btn-bb-primary`, affiché si `$a['afficher_email']`).

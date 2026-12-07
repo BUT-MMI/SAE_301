@@ -56,13 +56,15 @@ Page d'entrée de BlaBlamU permettant de lancer une recherche d'itinéraire ou d
 
 ---
 
-## 3. Intégration Squelette PHP (`index.php`) & Bootstrap 5 (R312)
+## 3. Implémentation actuelle (`index.php`, `style.css`, `js/accueil.js`)
 
-- **Actions d'en-tête (`$u = utilisateur_connecte()`)** : conserver l'accès à `publier.php` (ou `connexion.php` si déconnecté) et `connexion.php`, intégrés dans la `navbar` (`php/entete.php`) et/ou dans un bandeau d'accueil clair.
-- **Formulaire de recherche (`<form method="get" action="resultats.php">`)** :
-  - Conserver les champs `depart_id` / `depart_libelle`, `arrivee_id` / `arrivee_libelle`, `<datalist id="lieux">`, `date` et `heure` (en deux inputs `date` + `time` plutôt qu'un seul bloc visuel pour rester 100 % compatible avec `resultats.php`).
-  - **Grille Bootstrap** : `.bb-panel` contenant `.row.g-3.align-items-end` (`col-12 col-lg-4` Départ + dropdown POI, `col-12 col-lg-4` Arrivée + dropdown POI, `col-6 col-lg-2` Date & Heure, `col-12 col-lg-2` bouton `Rechercher`).
-  - **JS manuel** : bouton circulaire `Inversion` (`↑↓`) pour échanger les valeurs Départ / Arrivée, et boutons `dropdown` *Point d'intérêt* (`1: IUT`, `2: Gare`, `3: Centre-ville`, `4: Resto U`).
-- **Section basse — Exemples / Derniers trajets** :
-  - `index.php` exécute déjà une requête `SELECT ... ORDER BY a.id DESC LIMIT 10` (`$resultats`).
-  - Afficher ces trajets dans une grille responsive `.row.row-cols-1.row-cols-sm-2.row-cols-lg-4.g-3.g-lg-4` avec `.card.bb-card` cliquable vers `annonce.php?id=<?= (int)$r['id'] ?>`, badges Bootstrap (`Régulier` / `Ponctuel`, `Aller-retour`, `places`), et optionnellement une rangée de 4 cartes raccourcis vers les POI (`IUT`, `Gare`, `Centre-ville`, `Resto U`).
+- **En-tête & recherche (`#form-recherche`)** :
+  - `index.php` injecte l'ensemble des `lieux` dans `data-lieux="<?= $lieux_json ?>"` et pré-remplit `$_GET` (y compris via `nom_lieu()` si seul un `depart_id`/`arrivee_id` est passé).
+  - Mise en page `.bb-search-panel` : sur mobile (`< 992px`), `.bb-itinerary-group` regroupe Départ + Arrivée dans un bloc blanc encadré `2px solid #3478F6` avec le bouton `#btn-inverser` (`.bb-invert-btn`) à droite ; dès `992px`, bascule en panneau noir `#000000` avec 2 `.bb-location-field` horizontales (`48px`), `.bb-datetime-field` et `.bb-search-submit`.
+  - Autocomplétion directe `.bb-autocomplete-menu` gérée par `js/accueil.js` (`Ma position`, 4 POI, lieux BDD, API IGN dès 3 caractères).
+- **Section `Exemples de trajet`** :
+  - 4 cartes `.bb-example-card` dans `.row.row-cols-2.row-cols-lg-4.g-3.g-lg-4` (`assets/img/bb_iut.jpg`, `bb_ru.jpg`, `bb_gare.png`, `bb_centre_ville.jpg` + icônes SVG).
+  - Au clic, `js/accueil.js` remplit la destination (`arrivee_*`), scrolle vers `#form-recherche` et donne le focus à `#depart_libelle` ou `#date`.
+- **Section `Derniers trajets`** :
+  - Requête `WHERE a.masquee = 0 ORDER BY a.id DESC LIMIT 10`.
+  - Cartes `.bb-card.bb-card-interactive` dans `.vstack.gap-2` avec ruban `.bb-card-ribbon` (`Aller-retour` / `Aller simple`), avatar `assets/img/<?= e($r['avatar']) ?>`, durée exacte (si `heure_arrivee` non nulle) ou estimation Haversine PHP affinée en JS par OSRM (`[data-gps-route="1"]`), badges `Complet` / `pl.`, `Régulier` / `Ponctuel`, et `.bb-circle-btn`.

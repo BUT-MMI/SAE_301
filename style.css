@@ -137,30 +137,48 @@ h3, .h3 {
 .bb-annonce-itinerary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 0.5rem;
+  grid-template-rows: auto auto;
+  gap: 0.25rem 0.5rem;
 }
 
 .bb-annonce-depart,
 .bb-annonce-arrivee {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  align-self: center;
   min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 
-.bb-annonce-lieu {
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.bb-annonce-depart,
+.bb-annonce-heure-depart {
+  grid-column: 1;
 }
 
-.bb-annonce-heure {
+.bb-annonce-arrivee,
+.bb-annonce-heure-arrivee {
+  grid-column: 3;
+}
+
+.bb-annonce-depart,
+.bb-annonce-arrivee,
+.bb-annonce-arrow {
+  grid-row: 1;
+}
+
+.bb-annonce-heure-depart,
+.bb-annonce-heure-arrivee {
+  grid-row: 2;
+  text-align: center;
   color: var(--bs-secondary-color);
   font-size: 0.875em;
 }
 
 .bb-annonce-arrow {
+  grid-column: 2;
+  grid-row: 1;
   justify-self: center;
+  align-self: center;
   font-weight: 700;
 }
 
