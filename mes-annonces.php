@@ -47,7 +47,7 @@ require 'php/entete.php';
             $lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
             ?>
             <div class="col">
-                <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column">
+                <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column<?= (int)$a['masquee'] === 1 ? ' bb-annonce-masquee' : '' ?>">
                     <div class="bb-card-media w-100 flex-shrink-0 position-relative z-2">
                         <div id="annonce-carte-<?= (int)$a['id'] ?>"
                              class="bb-annonce-map w-100 h-100"
@@ -84,8 +84,10 @@ require 'php/entete.php';
                             <div class="d-flex flex-wrap gap-2">
                                 <a class="btn btn-sm btn-outline-primary" href="publier.php?modifier=<?= (int)$a['id'] ?>">Modifier</a>
                                 <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="complet">Marquer complet</button>
-                                <?php if ($a['regulier']): ?>
-                                    <button class="btn btn-sm btn-outline-secondary" type="submit" name="action" value="pas_cette_semaine">Masquer</button>
+                                <?php if ((int)$a['masquee'] === 1): ?>
+                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="afficher">Réafficher</button>
+                                <?php else: ?>
+                                    <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="masquer">Masquer</button>
                                 <?php endif; ?>
                                 <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="supprimer">Supprimer</button>
                             </div>
