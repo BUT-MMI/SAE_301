@@ -282,9 +282,13 @@ require 'php/entete.php';
                                         <div class="small text-muted text-nowrap lh-1">
                                             &rarr; <span class="js-duree-trajet"><?= e($duree_texte) ?></span> &rarr;
                                         </div>
-                                        <span class="badge rounded-pill bg-light text-dark border mt-1">
-                                            <?= (int)$r['places'] ?> pl.
-                                        </span>
+                                        <?php if ((int)$r['places'] === 0): ?>
+                                            <span class="badge rounded-pill text-bg-danger mt-1">Complet</span>
+                                        <?php else: ?>
+                                            <span class="badge rounded-pill bg-light text-dark border mt-1">
+                                                <?= (int)$r['places'] ?> pl.
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
 
                                     <div class="col text-end overflow-hidden">
