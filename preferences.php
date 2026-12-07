@@ -14,6 +14,9 @@ $p = $st->fetch() ?: [];
 require 'php/entete.php';
 ?>
 
+<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+
 <div class="row align-items-center mb-4">
     <div class="col-12 col-md-2 order-2 order-md-1 mt-3 mt-md-0">
         <a href="profil.php" class="d-inline-block text-white text-decoration-none">&lt; Retour</a>
