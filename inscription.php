@@ -21,23 +21,23 @@ require 'php/entete.php';
     <div class="container">
     <div class="row justify-content-center g-3">
     <div class="col-12 col-md-6">
-        <label>Prénom :</label>
+        <label class="bb-label">Prénom :</label>
         <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label>Nom :</label>
+        <label class="bb-label">Nom :</label>
         <input type="text" class="bg-white text-dark form-control" id="nom" placeholder="Nom" name="nom" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label>Votre Email :</label>
+        <label class="bb-label">Votre Email :</label>
         <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label>Votre mot de passe (6 caractères min.) :</label>
-        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe" name="mot_de_passe" required>
+        <label class="bb-label">Votre mot de passe :</label>
+        <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe (6 caractères min)" name="mot_de_passe" required>
     </div>
 
     <div class="co

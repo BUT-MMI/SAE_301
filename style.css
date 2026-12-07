@@ -396,6 +396,10 @@ h3, .h3 {
   color: var(--secondary-color);
 }
 
+.bb-text {
+  color: var(--accent-color);
+}
+
 .bb-panel {
   background-color: var(--primary-dark);
   border-radius: 8px;
