@@ -13,7 +13,9 @@ $titre = 'Mes annonces';
 $u = exiger_connexion();
 $pdo = getPDO();
 
-$st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle
+$st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
+                            l1.latitude AS depart_lat, l1.longitude AS depart_lon,
+                            l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon
                      FROM annonces a
                      JOIN lieux l1 ON l1.id = a.depart
                      JOIN lieux l2 ON l2.id = a.arrivee
@@ -23,6 +25,10 @@ $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arr
                      ORDER BY a.date, a.heure');
 $st->execute([':c' => $u['id']]);
 $annonces = $st->fetchAll();
+if ($annonces) {
+    $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
+    $scripts = ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'];
+}
 require 'php/entete.php';
 ?>
 <h1 class="monument-grotesk">Mes annonces</h1>
@@ -33,10 +39,22 @@ require 'php/entete.php';
 <div class="container">
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($annonces as $a): ?>
+            <?php
+            $lieux = [
+                ['libelle' => $a['depart_libelle'], 'lat' => $a['depart_lat'], 'lon' => $a['depart_lon']],
+                ['libelle' => $a['arrivee_libelle'], 'lat' => $a['arrivee_lat'], 'lon' => $a['arrivee_lon']],
+            ];
+            $lieux_json = e(json_encode($lieux, JSON_UNESCAPED_UNICODE));
+            ?>
             <div class="col">
                 <div class="card bb-card bb-example-card h-100 overflow-hidden position-relative d-flex flex-column">
-                    <div class="bb-card-media w-100 flex-shrink-0">
-                        <img src="assets/img/avatar1.png" alt="" class="w-100 h-100 object-fit-cover d-block">
+                    <div class="bb-card-media w-100 flex-shrink-0 position-relative z-2">
+                        <div id="annonce-carte-<?= (int)$a['id'] ?>"
+                             class="bb-annonce-map w-100 h-100"
+                             data-lieux="<?= $lieux_json ?>"
+                             role="img"
+                             aria-label="Carte du trajet de <?= e($a['depart_libelle']) ?> à <?= e($a['arrivee_libelle']) ?>">
+                        </div>
                     </div>
 
                     <div class="bb-example-label w-100 bg-white px-3 py-2 text-secondary-emphasis d-flex align-items-center gap-2">
@@ -80,5 +98,53 @@ require 'php/entete.php';
     </div>
     <hr>
 </div>
+
+<?php if ($annonces): ?>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.bb-annonce-map[data-lieux]').forEach((element) => {
+                const lieux = JSON.parse(element.dataset.lieux || '[]');
+                const carte = L.map(element, { scrollWheelZoom: false, zoomControl: false });
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(carte);
+
+                const points = lieux
+                    .map((lieu) => ({ lieu, point: [parseFloat(lieu.lat), parseFloat(lieu.lon)] }))
+                    .filter(({ point }) => point.every(Number.isFinite));
+
+                points.forEach(({ lieu, point }) => {
+                    L.marker(point).addTo(carte).bindTooltip(lieu.libelle);
+                });
+
+                if (points.length < 2) {
+                    carte.setView(points.length ? points[0].point : [43.6766, 4.6278], 13);
+                    return;
+                }
+
+                const [depart, arrivee] = points.map(({ point }) => point);
+                if (depart[0] === arrivee[0] && depart[1] === arrivee[1]) {
+                    carte.setView(depart, 14);
+                    return;
+                }
+                carte.fitBounds([depart, arrivee], { padding: [12, 12] });
+                const url = `https://router.project-osrm.org/route/v1/driving/${depart[1]},${depart[0]};${arrivee[1]},${arrivee[0]}?overview=full&geometries=geojson`;
+
+                fetch(url)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.code !== 'Ok') {
+                            throw new Error(data.code);
+                        }
+                        const chemin = data.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+                        L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte);
+                    })
+                    .catch(() => {
+                        L.polyline([depart, arrivee], { color: '#4E495B', dashArray: '5, 10' }).addTo(carte);
+                    });
+            });
+        });
+    </script>
+<?php endif; ?>
 
 <?php require 'php/pied.php'; ?>
