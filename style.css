@@ -529,16 +529,20 @@ h3, .h3 {
   opacity: 0.85;
 }
 
-.bb-search-panel .dropdown-menu {
+.bb-search-panel .dropdown-menu,
+.bb-location-field .dropdown-menu {
   background-color: var(--blanc);
 }
 
-.bb-search-panel .dropdown-item {
+.bb-search-panel .dropdown-item,
+.bb-location-field .dropdown-item {
   color: var(--primary-color);
 }
 
 .bb-search-panel .dropdown-item:hover,
-.bb-search-panel .dropdown-item:focus {
+.bb-search-panel .dropdown-item:focus,
+.bb-location-field .dropdown-item:hover,
+.bb-location-field .dropdown-item:focus {
   background-color: var(--accent-light);
   color: var(--primary-color);
 }

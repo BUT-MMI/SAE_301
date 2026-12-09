@@ -14,13 +14,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const suggestionsArrivee = document.getElementById('suggestions-arrivee');
 
     let lieuxBdd = [];
-    if (formRecherche && formRecherche.dataset.lieux) {
+    const formAvecLieux = document.querySelector('form[data-lieux]');
+    if (formAvecLieux && formAvecLieux.dataset.lieux) {
         try {
-            lieuxBdd = JSON.parse(formRecherche.dataset.lieux);
+            lieuxBdd = JSON.parse(formAvecLieux.dataset.lieux);
         } catch (e) {
             lieuxBdd = [];
         }
     }
+    const valeurNouveauLieu = formAvecLieux ? (formAvecLieux.dataset.nouveauLieu || '') : '';
 
     function flashField(el) {
         if (!el) return;
@@ -75,13 +77,13 @@ document.addEventListener('DOMContentLoaded', function () {
     function appliquerChamp(cible, libelle, id, lat, lon) {
         if (cible === 'depart' && departLibelle && departId) {
             departLibelle.value = libelle;
-            departId.value = id;
+            departId.value = id || valeurNouveauLieu;
             if (departLat) departLat.value = lat;
             if (departLon) departLon.value = lon;
             flashField(departLibelle);
         } else if (cible === 'arrivee' && arriveeLibelle && arriveeId) {
             arriveeLibelle.value = libelle;
-            arriveeId.value = id;
+            arriveeId.value = id || valeurNouveauLieu;
             if (arriveeLat) arriveeLat.value = lat;
             if (arriveeLon) arriveeLon.value = lon;
             flashField(arriveeLibelle);
