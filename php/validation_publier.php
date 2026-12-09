@@ -13,7 +13,7 @@ $date = trim($_POST['date'] ?? '');
 $heure = trim($_POST['heure'] ?? '');
 $heureArrivee = trim($_POST['heure_arrivee'] ?? '');
 $dateFin = $regulier ? trim($_POST['date_fin'] ?? '') : '';
-$joursAutorises = ['lun', 'mar', 'mer', 'jeu', 'ven'];
+$joursAutorises = JOURS;
 $jours = $regulier ? array_values(array_intersect($_POST['jours'] ?? [], $joursAutorises)) : [];
 $aller = ($_POST['aller_retour'] ?? '') == 'oui';
 $heureRetour = $aller ? trim($_POST['heure_retour'] ?? '') : '';

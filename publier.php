@@ -43,7 +43,7 @@ $d = [
     'heure' => '',
     'heure_arrivee' => '',
     'date_fin' => '',
-    'jours' => ['lun', 'mar', 'mer', 'jeu', 'ven'],
+    'jours' => ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'],
     'aller_retour' => 'non',
     'heure_retour' => '',
     'heure_retour_arrivee' => '',
@@ -117,7 +117,7 @@ $noms_jours = [
     'lun' => 'Lundi', 'mar' => 'Mardi', 'mer' => 'Mercredi', 'jeu' => 'Jeudi',
     'ven' => 'Vendredi', 'sam' => 'Samedi', 'dim' => 'Dimanche',
 ];
-$jours_reguliers = array_intersect_key($noms_jours, array_flip(['lun', 'mar', 'mer', 'jeu', 'ven']));
+$jours_reguliers = array_intersect_key($noms_jours, array_flip(JOURS));
 
 require 'php/entete.php';
 ?>
