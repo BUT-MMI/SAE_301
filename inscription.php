@@ -38,6 +38,11 @@ require 'php/entete.php';
     </div>
 
     <div class="col-12 col-md-6">
+        <label class="bb-label">Téléphone :</label>
+        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone" required>
+    </div>
+
+    <div class="col-12 col-md-6">
         <label class="bb-label">Votre mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe (6 caractères min)" name="mot_de_passe" required>
     </div>
@@ -47,11 +52,6 @@ require 'php/entete.php';
         <input type="ConfirmerMdp" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
 
-    <div class="col-12 col-md-6">
-        <label class="bb-label">Téléphone :</label>
-        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone" required>
-    </div>
-
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Image de profil :</label>
         <input type="ImporterUnFichier" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier" required>
@@ -59,27 +59,39 @@ require 'php/entete.php';
     
     <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto justify-content-between align-items-center">
         <label class="bb-label mb-1">Informations complémentaires :</label>
-        <div class="dropdown_informations justify-content-between d-flex align-items-center">
-        <label>Diplôme :
-        <select name="formation" required>
-            <option value="MMI">MMI</option>
-            <option value="Info">Info</option>
-        </select></label>
+        <div class="dropdown justify-content-between d-flex align-items-center">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Diplôme : </button>
+        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+        
+            <li><a class="dropdown-item" href="#">MMI</a></li>
+            <li><a class="dropdown-item" href="#">Info</a></li>
+        </div>
 
-        <label>Année :
-        <select name="annee" required>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-        </select></label>
+<div class="dropdown justify-content-between d-flex align-items-center">
+            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+       Année : </button>
+        <ul class="dropdown-menu">
+        
+            <li><a class="dropdown-item" href="#">1</a></li>
+            <li><a class="dropdown-item" href="#">2</a></li>
+            <li><a class="dropdown-item" href="#">3</a></li>
+        </ul>
 </div>
     </div>
 </div>
 </div>
 </div>
-    <div class="col-10 col-md-6 mb-2 mx-auto text-center">
+    <div class="col-10 col-md-8 mb-2 mx-auto text-center">
         <button type="submit" class="btn btn-bb-primary w-100">S'inscrire</button>
 </div>
+
+<div class="inscription col-12 col-md-6 mb-3 mx-auto d-flex justify-content-between align-items-center">
+    <span>Vous avez déjà un compte ?</span>
+    <a href="connexion.php" class="bb-text">Se connecter</a>
+</div>
+<p>
+
 </div>
 </form>
 <?php require 'php/pied.php'; ?>

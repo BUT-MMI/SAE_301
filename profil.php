@@ -18,37 +18,28 @@ require 'php/entete.php';
 <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
 <link href="style.css" rel="stylesheet">
  
-<div class="d-flex flex-column min-vh-100">
-    <main class="container">
-        <div class="row justify-content-center">
-            <div class="col-12 col-md-8 col-lg-6">
-                <h1 class="text-center text-white mb-4 d-none d-md-block">Profil</h1>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-9">
+        <h1 class="text-white mb-4 d-none d-md-block">Profil</h1>
 
-                <div class=" bg-white card text-dark mb-3">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <span class="badge rounded-circle bg-primary fs-5 p-3">L</span>
-                        <div>
-                            <h2 class="h6 mb-1"><?= e($p['prenom'] . ' ' . $p['nom']) ?></h2>
-                            <a href="mes-annonces.php" class="text-decoration-none text-secondary small">Voir mes annonces</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="list-group">
-                    <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Modifiez vos informations</a>
-                    <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">👤 Modifiez vos préférences</a>
+        <div class="bg-white card text-dark mb-3">
+            <div class="card-body d-flex align-items-center gap-3">
+                <span class="badge rounded-circle bg-primary fs-5 p-3">L</span>
+                <div>
+                    <h2 class="h6 mb-1"><?= e($p['prenom'] . ' ' . $p['nom']) ?></h2>
+                    <a href="mes-annonces.php" class="text-decoration-none text-secondary small">Voir mes annonces</a>
                 </div>
             </div>
         </div>
-    </main>
+
+        <div class="list-group">
+            <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Modifiez vos informations</a>
+            <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">👤 Modifiez vos préférences</a>
+        </div>
+    </div>
 </div>
 
-<div class="d-none d-md-block">
-    <div class="row align-items-center mb-4">
-        <div class="col-md-2 order-md-3 d-none d-md-block" aria-hidden="true"></div>
-    </div>
-
-
+<div class="d-none d-md-block mt-4">
 <div class="row justify-content-center d-none d-md-flex">
     <div class="col-12 col-md-10 col-lg-9">
         <?php if (isset($_GET['ok'])): ?>
@@ -95,6 +86,7 @@ require 'php/entete.php';
             </div>
         </form>
     </div>
+</div>
 </div>
 
 <script src="bootstrap/js/bootstrap.bundle.min.js"></script>

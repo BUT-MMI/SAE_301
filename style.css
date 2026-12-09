@@ -66,7 +66,8 @@ body {
 
 /* TITLES --------------------------------------*/
 
-h1, .h1 {
+h1,
+.h1 {
   font-family: var(--font-heading);
   font-weight: 800;
   color: var(--blanc);
@@ -74,7 +75,10 @@ h1, .h1 {
   font-size: 32px;
 }
 
-h2, .h2, h3, .h3 {
+h2,
+.h2,
+h3,
+.h3 {
   font-family: var(--font-heading);
   font-weight: 700;
   color: var(--secondary-color);
@@ -82,11 +86,24 @@ h2, .h2, h3, .h3 {
   font-size: 24px;
 }
 
-h3, .h3 {
+h3,
+.h3 {
   font-size: 20px;
 }
 
 /* NAVBAR --------------------------------------*/
+
+.bb-navbar-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+}
+
+.bb-footer-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+}
 
 .bb-navbar .nav-link {
   color: var(--blanc);
@@ -184,7 +201,7 @@ h3, .h3 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.bb-annonce-actions > .btn {
+.bb-annonce-actions>.btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -754,9 +771,29 @@ h3, .h3 {
 /* MEDIAS-- --------------------------------------*/
 
 @media (min-width: 992px) {
-  h1, .h1 { font-size: 40px; }
-  h2, .h2 { font-size: 28px; }
-  h3, .h3 { font-size: 24px; }
+
+  h1,
+  .h1 {
+    font-size: 40px;
+  }
+
+  h2,
+  .h2 {
+    font-size: 28px;
+  }
+
+  h3,
+  .h3 {
+    font-size: 24px;
+  }
+
+  .bb-navbar-logo {
+    height: 38px;
+  }
+
+  .bb-footer-logo {
+    height: 34px;
+  }
 
   .bb-search-panel {
     background-color: var(--primary-dark);

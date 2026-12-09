@@ -3,7 +3,7 @@
 <footer class="bg-black mt-auto py-3">
     <div class="container bb-container d-flex align-items-center gap-3">
         <a href="index.php" class="flex-shrink-0">
-            <img src="assets/logo/logo_blanc.svg" alt="BlaBlamU" height="41">
+            <img src="assets/logo/logo_blanc.svg?v=<?= filemtime(__DIR__ . '/../assets/logo/logo_blanc.svg') ?>" alt="BlaBlamU" height="34" class="bb-footer-logo">
         </a>
         <div>
             <div class="text-white">
