@@ -98,7 +98,7 @@ require 'php/entete.php';
                                     <div>Jusqu'au <?= e($a['date_fin']) ?></div>
                                 <?php endif; ?>
                                 <?php if ($a['aller_retour']): ?>
-                                    <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?></div>
+                                    <div>Retour à <?= e(substr($a['heure_retour'], 0, 5)) ?><?php if (!empty($a['heure_retour_arrivee'])): ?> · arrivée <?= e(substr($a['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?></div>
                                 <?php endif; ?>
                             </div>
                         <?php endif; ?>

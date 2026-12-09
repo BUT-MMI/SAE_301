@@ -566,6 +566,147 @@ h3, .h3 {
   outline-offset: 2px;
 }
 
+/* PUBLICATION DE TRAJET -------------------------*/
+
+.publier-card {
+  height: 100%;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.publier-details-column {
+  align-self: flex-start;
+}
+
+.publier-details-card {
+  height: auto;
+}
+
+.publier-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: var(--secondary-color);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.publier-control {
+  min-height: 46px;
+  color: #17131d;
+  background: #fff;
+  border: 1px solid #d9d4df;
+  border-radius: 7px;
+}
+
+.publier-control:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 0.2rem rgba(176, 138, 232, 0.25);
+}
+
+.publier-control::placeholder {
+  color: #77717d;
+}
+
+.publier-card .bb-location-field {
+  background: #fff;
+  border: 0;
+  border-radius: 7px;
+}
+
+.publier-card .bb-location-depart {
+  border-bottom: 1px solid #c5cbd2;
+}
+
+.publier-card .bb-location-input,
+.publier-card .bb-location-input:focus {
+  color: #17131d;
+}
+
+.publier-card .bb-location-input::placeholder {
+  color: #77717d;
+}
+
+.publier-choice-input,
+.publier-day-input,
+.publier-place-input,
+.publier-pref-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.publier-choice-label,
+.publier-day-label,
+.publier-place-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.5rem 0.85rem;
+  color: #fff;
+  border: 1px solid #51495e;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.publier-day-label,
+.publier-place-label {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.publier-choice-input:checked + .publier-choice-label,
+.publier-day-input:checked + .publier-day-label,
+.publier-place-input:checked + .publier-place-label,
+.publier-pref-input:checked + .publier-pref-label {
+  color: #fff;
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.publier-choice-input:focus-visible + .publier-choice-label,
+.publier-day-input:focus-visible + .publier-day-label,
+.publier-place-input:focus-visible + .publier-place-label,
+.publier-pref-input:focus-visible + .publier-pref-label {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.publier-pref-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid #51495e;
+  border-radius: 7px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.publier-pref-label:hover,
+.publier-choice-label:hover,
+.publier-day-label:hover,
+.publier-place-label:hover {
+  border-color: var(--accent-color);
+}
+
+.publier-description {
+  height: 165px;
+  min-height: 165px;
+  resize: none;
+}
+
+.publier-return-label {
+  min-height: 3.75em;
+}
+
 .bb-label {
   color: var(--secondary-color);
 }
@@ -676,5 +817,11 @@ h3, .h3 {
 @media (min-width: 1200px) {
   .bb-container {
     max-width: 1152px;
+  }
+}
+
+@media (min-width: 992px) {
+  .publier-card .bb-location-depart {
+    border-bottom: 0;
   }
 }

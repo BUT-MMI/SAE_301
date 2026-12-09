@@ -13,15 +13,20 @@ $date = trim($_POST['date'] ?? '');
 $heure = trim($_POST['heure'] ?? '');
 $heureArrivee = trim($_POST['heure_arrivee'] ?? '');
 $dateFin = $regulier ? trim($_POST['date_fin'] ?? '') : '';
-$jours = $regulier ? array_values(array_intersect($_POST['jours'] ?? [], JOURS)) : [];
+$joursAutorises = ['lun', 'mar', 'mer', 'jeu', 'ven'];
+$jours = $regulier ? array_values(array_intersect($_POST['jours'] ?? [], $joursAutorises)) : [];
 $aller = ($_POST['aller_retour'] ?? '') == 'oui';
 $heureRetour = $aller ? trim($_POST['heure_retour'] ?? '') : '';
+$heureRetourArrivee = $aller ? trim($_POST['heure_retour_arrivee'] ?? '') : '';
 $places = (int)($_POST['places'] ?? 0);
 $vehicule = trim($_POST['vehicule'] ?? '');
 $message = trim($_POST['message'] ?? '');
 
 if ($heureArrivee !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureArrivee)) {
     $erreurs[] = "L'heure d'arrivée doit être valide.";
+}
+if ($heureRetourArrivee !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureRetourArrivee)) {
+    $erreurs[] = "L'heure d'arrivée du retour doit être valide.";
 }
 
 if ($regulier) {
@@ -57,11 +62,12 @@ $donnees = [
     'heure_arrivee' => $heureArrivee !== '' ? $heureArrivee : null,
     'aller_retour' => $aller ? 1 : 0,
     'heure_retour' => $aller ? $heureRetour : null,
+    'heure_retour_arrivee' => $heureRetourArrivee !== '' ? $heureRetourArrivee : null,
     'places' => $places,
     'vehicule' => $vehicule !== '' ? $vehicule : null,
     'message' => $message !== '' ? $message : null,
-    'afficher_telephone' => ($_POST['afficher_telephone'] ?? '0') == '1' ? 1 : 0,
-    'afficher_email' => ($_POST['afficher_email'] ?? '0') == '1' ? 1 : 0,
+    'afficher_telephone' => 1,
+    'afficher_email' => 1,
 ];
 foreach (array_keys(PREFERENCES) as $cle) {
     $donnees[$cle] = ($_POST[$cle] ?? '0') == '1' ? 1 : 0;

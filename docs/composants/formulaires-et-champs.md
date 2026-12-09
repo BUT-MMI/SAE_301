@@ -131,8 +131,8 @@ Utilisées sur **Fiche trajet** (`Infos`), **Contact**, **Publier**, **Modifier*
 | `type_trajet` | `'ponctuel'` \| `'regulier'` | `js/publier.js` affiche `#section-regulier` si `'regulier'` |
 | `depart`, `arrivee` | `select` (`lieux.id` ou `'nouveau'`) | `js/publier.js` affiche `#nouveau-depart` / `#nouveau-arrivee` (`*_libelle`, `*_lat`, `*_lon`) si `'nouveau'` |
 | `date`, `heure`, **`heure_arrivee`** | `date`, `time`, `time` (`required`) | **`heure_arrivee` est obligatoire** et validée au format `HH:MM` par `validation_publier.php` |
-| `date_fin`, `jours[]` | `date`, checkboxes `JOURS` (`lun..dim`) | Obligatoires si `type_trajet == 'regulier'` |
-| `aller_retour`, `heure_retour` | `'oui'` \| `'non'`, `time` | `js/publier.js` affiche `#section-retour` si `'oui'` |
+| `date_fin`, `jours[]` | `date`, checkboxes (`lun..ven`) | Obligatoires si `type_trajet == 'regulier'`; les week-ends ne sont pas proposés ni acceptés |
+| `aller_retour`, `heure_retour`, `heure_retour_arrivee` | `'oui'` \| `'non'`, `time`, `time` facultative | `js/publier.js` affiche `#section-retour` si `'oui'`; l'heure d'arrivée du retour est validée et stockée si renseignée |
 | `places`, `vehicule`, `message` | `number` (`1..8`), `text`, `textarea` | `vehicule` pré-rempli depuis le profil |
 | `PREFERENCES` (`5` clés) | `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` (`1`/`0`) | Pré-remplies depuis `utilisateurs` en création |
 | `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité dans `#modalContactConducteur` sur `annonce.php` |

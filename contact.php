@@ -216,7 +216,7 @@ require 'php/entete.php';
                         <div>
                             <?php if ($r['aller_retour']): ?>
                                 <span class="bb-card-ribbon bb-ribbon-ar">
-                                    Aller-retour &middot; Retour <?= e(substr($r['heure_retour'], 0, 5)) ?>
+                                    Aller-retour &middot; Retour <?= e(substr($r['heure_retour'], 0, 5)) ?><?php if (!empty($r['heure_retour_arrivee'])): ?> · Arrivée <?= e(substr($r['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
                                 </span>
                             <?php else: ?>
                                 <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>

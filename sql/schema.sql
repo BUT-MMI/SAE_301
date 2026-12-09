@@ -42,6 +42,7 @@ CREATE TABLE `annonces` (
   `heure_arrivee` time DEFAULT NULL,
   `aller_retour` tinyint(1) NOT NULL DEFAULT 0,
   `heure_retour` time DEFAULT NULL,
+  `heure_retour_arrivee` time DEFAULT NULL,
   `masquee` tinyint(1) NOT NULL DEFAULT 0,
   `places` int(11) NOT NULL DEFAULT 1,
   `pref_animaux` tinyint(1) NOT NULL DEFAULT 1,

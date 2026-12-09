@@ -82,6 +82,8 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 - **Ajouts récents dans `publier.php` & `php/validation_publier.php`** :
   - Lien `< Retour` vers `mes-annonces.php` lorsqu'on édite une annonce (`if ($d['id_annonce'])`).
   - Champ **`heure_arrivee`** (`<input type="time" name="heure_arrivee" required>`), validé au format `HH:MM` dans `php/validation_publier.php`.
+  - Pour les trajets réguliers, seuls les jours du lundi au vendredi sont proposés et acceptés.
+  - Le retour peut enregistrer une heure d'arrivée facultative (`heure_retour_arrivee`), après application de `sql/migrations/2026-12-09-heure-retour-arrivee.sql` aux bases existantes.
 - **JS (`js/publier.js`)** : affiche/masque `#section-regulier`, `#section-retour`, `#nouveau-depart` et `#nouveau-arrivee`.
 - **Reste à finaliser sur cette page** :
   - Le HTML de `publier.php` utilise encore les balises brutes du squelette (`<fieldset>`, `<p>`) et n'a pas encore été stylé avec la grille/classes Bootstrap 5 (`.bb-search-panel`, `.row g-4`, `.form-control`, `.form-select`, `.alert-danger` sur `$_SESSION['erreurs']`).

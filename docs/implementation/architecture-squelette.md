@@ -35,7 +35,7 @@ Ce document décrit le **fonctionnement exact du code PHP et de la base de donn�
 | `php/validation_connection.php` | Vérifie email + `password_verify()`, régénère la session (`$_SESSION['utilisateur'] = ['id', 'prenom']`) |
 | `php/validation_inscription.php` | Valide champs + `@etu.univ-amu.fr` + mdp `>= 6` car., insère dans `utilisateurs` |
 | `php/deconnexion.php` | Vide et détruit la session puis redirige vers `index.php` |
-| `php/validation_publier.php` | Valide `heure_arrivee` (`HH:MM`), dates/jours, lieux (`resoudre_lieu()`), `INSERT` ou `UPDATE` dans `annonces` |
+| `php/validation_publier.php` | Valide les heures (`HH:MM`), dates/jours ouvrés, lieux (`resoudre_lieu()`), `INSERT` ou `UPDATE` dans `annonces` |
 | `php/actions_annonce.php` | 7 actions POST sécurisées par `id_conducteur = :c` (`plus`, `moins`, `complet`, `pas_cette_semaine`, `supprimer`, `masquer`, `afficher`) |
 | `php/validation_profil.php` | Met à jour `utilisateurs` (identité, formation, année, téléphone, bio, véhicule, avatar, 5 préférences) |
 
@@ -73,14 +73,14 @@ La base `sae301` (`InnoDB`, `utf8mb4_general_ci`) contient **3 tables** :
 
 ### Table `annonces` (`36` trajets de démonstration)
 
-Colonnes clés (incluant les **2 ajouts récents** `heure_arrivee` et `masquee`) :
+Colonnes clés (incluant `heure_arrivee`, `heure_retour_arrivee` et `masquee`) :
 
 | Colonne | Type | Rôle actuel |
 | :--- | :--- | :--- |
 | `id_conducteur`, `depart`, `arrivee` | `int(11)` (FK) | `id_conducteur -> utilisateurs.id ON DELETE CASCADE` ; `depart`/`arrivee -> lieux.id` |
 | `date`, `regulier`, `date_fin`, `jours_semaine` | `date`, `tinyint(1)`, `varchar(50)` | Trajet ponctuel (`regulier=0`) ou périodique (`regulier=1`, ex. `'lun,mar,mer,jeu,ven'`) |
 | `heure`, **`heure_arrivee`** | `time`, `time DEFAULT NULL` | Heure de départ (`NOT NULL`) et heure d'arrivée déclarée (`NULL` sur les anciennes annonces du dump, obligatoire en création/édition) |
-| `aller_retour`, `heure_retour` | `tinyint(1)`, `time DEFAULT NULL` | Trajet retour éventuel |
+| `aller_retour`, `heure_retour`, `heure_retour_arrivee` | `tinyint(1)`, `time DEFAULT NULL` | Trajet retour éventuel, avec heure d'arrivée facultative |
 | **`masquee`** | `tinyint(1) NOT NULL DEFAULT 0` | Permet de masquer une annonce sans la supprimer (`index.php` et `resultats.php` filtrent `a.masquee = 0`) |
 | `places` | `int(11) DEFAULT 1` | `0..8` (`0` = affiché `Complet`) |
 | `pref_*`, `vehicule`, `message`, `afficher_telephone`, `afficher_email` | — | Préférences héritées du profil puis personnalisables par annonce |

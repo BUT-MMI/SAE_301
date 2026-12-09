@@ -12,12 +12,13 @@ Instructions pour un déploiement local de développement sur votre ordinateur o
 
 ### Développement
 
-Vous avez besoin de XAMPP pour un déploiement. Étapes :
+Chaque personne peut lancer sa propre copie avec XAMPP ; la base de données n'est pas partagée automatiquement. Étapes :
 
-1. Créez une base de données appelée `sae301` avec phpMyAdmin et importez le fichier `sql/schema.sql`.
-2. Copiez ce répertoire dans votre dossier `htdocs`.
-3. Modifiez vos coordonnées dans le fichier `config.php`, lignes 3 à 5.
-4. Le site web est accessible localement à l'adresse URL `http://localhost/sae301/index.php`.
+1. Installez XAMPP et démarrez Apache et MySQL.
+2. Dans phpMyAdmin, créez une base de données appelée `sae301`, puis importez `sql/schema.sql`.
+3. Copiez `secret_example.php` sous le nom `secret.php`, puis adaptez `DB_NAME`, `DB_USER` et `DB_PASS` à votre installation MySQL.
+4. Copiez le dossier du projet dans `htdocs`.
+5. Ouvrez `http://localhost/SAE_301/index.php` (ou remplacez `SAE_301` par le nom de votre dossier).
 
 Vous trouverez plus d'explications [ici](https://aldo-gonzalez-lorenzo.pedaweb.univ-amu.fr/2025/r213-tp1.html).
 
@@ -27,9 +28,13 @@ Vous trouverez plus d'explications [ici](https://aldo-gonzalez-lorenzo.pedaweb.u
 
 1. Allez sur [phpMyAdmin](https://a-pedagoarles-mmi.aix.univ-amu.fr/phpmyadmin/), connectez-vous et importez le fichier `sql/schema.sql` sur votre base de données.
 2. Copiez ce répertoire dans votre dossier avec FileZilla.
-3. Modifiez vos coordonnées dans le fichier `config.php`, lignes 3 à 9.
+3. Créez `secret.php` à partir de `secret_example.php` et renseignez les identifiants de votre base de données d'hébergement.
 
 Vous trouverez plus d'explications [ici](https://aldo-gonzalez-lorenzo.pedaweb.univ-amu.fr/2025/r213-tp2.html).
+
+Pour une base déjà installée, exécutez la migration [`sql/migrations/2026-12-09-heure-retour-arrivee.sql`](sql/migrations/2026-12-09-heure-retour-arrivee.sql) dans phpMyAdmin avant d'utiliser le nouveau champ d'arrivée du retour.
+
+Ne partagez pas votre fichier `secret.php` : il contient les identifiants de la base de données et est volontairement exclu du dépôt. Partagez le code et `secret_example.php` ; chaque personne crée sa propre base à partir de `sql/schema.sql`. Les données restent propres à chaque installation.
 
 ## Utilisation de l'IA
 
@@ -77,6 +82,7 @@ La base de données contient deux tables :
 	- heure: time
 	- aller_retour: bool (vrai si c'est un aller-retour)
 	- heure_retour: time, obligatoire si aller_retour=True
+	- heure_retour_arrivee: time, facultative
 	- places : int (nombre de places restantes, mis à jour par le conducteur)
 	- pref_animaux: bool
 	- pref_musique: bool

@@ -78,15 +78,11 @@ function bb_afficher_carte_conducteur(array $a, ?array $u): void {
             <?php if ($u !== null): ?>
                 <div>
                     <strong class="bb-label">Email :</strong>
-                    <?php if ($a['afficher_email']): ?>
-                        <a href="mailto:<?= e($a['email']) ?>" class="position-relative z-2 link-primary text-decoration-underline"><?= e($a['email']) ?></a>
-                    <?php else: ?>
-                        <span class="text-muted">Non communiqué</span>
-                    <?php endif; ?>
+                    <a href="mailto:<?= e($a['email']) ?>" class="position-relative z-2 link-primary text-decoration-underline"><?= e($a['email']) ?></a>
                 </div>
                 <div>
                     <strong class="bb-label">Téléphone :</strong>
-                    <?php if ($a['afficher_telephone'] && !empty($a['telephone'])): ?>
+                    <?php if (!empty($a['telephone'])): ?>
                         <a href="tel:<?= e($a['telephone']) ?>" class="position-relative z-2 link-primary text-decoration-underline"><?= e($a['telephone']) ?></a>
                     <?php else: ?>
                         <span class="text-muted">Non communiqué</span>
@@ -167,7 +163,7 @@ require 'php/entete.php';
                 <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
                     <?php if ($a['aller_retour']): ?>
                         <span class="badge rounded-pill bb-ribbon-ar px-3 py-2">
-                            Aller-retour &middot; Retour <?= e(substr($a['heure_retour'], 0, 5)) ?>
+                            Aller-retour &middot; Retour <?= e(substr($a['heure_retour'], 0, 5)) ?><?php if (!empty($a['heure_retour_arrivee'])): ?> · Arrivée <?= e(substr($a['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
                         </span>
                     <?php else: ?>
                         <span class="badge rounded-pill bb-ribbon-simple px-3 py-2">Aller simple</span>
