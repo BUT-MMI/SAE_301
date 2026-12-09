@@ -19,10 +19,10 @@ require 'php/entete.php';
 <link href="style.css" rel="stylesheet">
  
 <div class="row justify-content-center">
-    <div class="col-12 col-md-8 col-lg-6">
-        <h1 class="text-center text-white mb-4 d-none d-md-block">Profil</h1>
+    <div class="col-12 col-md-10 col-lg-9">
+        <h1 class="text-white mb-4 d-none d-md-block">Profil</h1>
 
-        <div class=" bg-white card text-dark mb-3">
+        <div class="bg-white card text-dark mb-3">
             <div class="card-body d-flex align-items-center gap-3">
                 <span class="badge rounded-circle bg-primary fs-5 p-3">L</span>
                 <div>
