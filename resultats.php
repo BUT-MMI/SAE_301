@@ -1,6 +1,7 @@
 <?php
 require_once 'secret.php';
 require_once 'config.php';
+require_once 'php/trajet_helpers.php';
 
 $titre = 'BlaBlamU - Résultats';
 $pdo = getPDO();
@@ -114,41 +115,6 @@ function resoudre_point($pdo, $texte, $id, $lat, $lon) {
     return false;
 }
 
-function formater_distance($km) {
-    $km = (float)$km;
-    if ($km < 1.0) {
-        return max(10, (int)round($km * 1000 / 10) * 10) . ' m';
-    }
-    return str_replace('.', ',', number_format($km, 1)) . ' km';
-}
-
-function estimer_duree_minutes($lat1, $lon1, $lat2, $lon2) {
-    $toRad = M_PI / 180;
-    $dLat = ((float)$lat2 - (float)$lat1) * $toRad;
-    $dLon = ((float)$lon2 - (float)$lon1) * $toRad;
-    $a = sin($dLat / 2) ** 2 + cos((float)$lat1 * $toRad) * cos((float)$lat2 * $toRad) * sin($dLon / 2) ** 2;
-    $km = 6371 * 2 * asin(min(1.0, sqrt($a))) * 1.25;
-    $vitesse = $km < 8 ? 28.0 : ($km < 30 ? 60.0 : 80.0);
-    return max(5, (int)round(($km / $vitesse) * 60));
-}
-
-function formater_duree($minutes) {
-    $minutes = max(1, (int)$minutes);
-    if ($minutes < 60) {
-        return $minutes . ' min';
-    }
-    $h = intdiv($minutes, 60);
-    $m = $minutes % 60;
-    return $h . 'h' . ($m > 0 ? str_pad((string)$m, 2, '0', STR_PAD_LEFT) : '');
-}
-
-function ajouter_minutes_heure($heure_sql, $minutes) {
-    $parts = explode(':', (string)$heure_sql);
-    $total = ((int)($parts[0] ?? 0)) * 60 + ((int)($parts[1] ?? 0)) + (int)$minutes;
-    $total = (($total % 1440) + 1440) % 1440;
-    return sprintf('%02d:%02d', intdiv($total, 60), $total % 60);
-}
-
 $d = [
     'depart_id' => $_GET['depart_id'] ?? '',
     'depart_libelle' => $_GET['depart_libelle'] ?? '',
@@ -162,6 +128,15 @@ $d = [
     'heure' => $_GET['heure'] ?? '',
 ];
 
+$date_raw = trim((string)$d['date']);
+$dt_valide = DateTimeImmutable::createFromFormat('Y-m-d', $date_raw);
+$d['date'] = ($dt_valide instanceof DateTimeImmutable && $dt_valide->format('Y-m-d') === $date_raw)
+    ? $date_raw
+    : date('Y-m-d');
+
+$heure_raw = trim((string)$d['heure']);
+$d['heure'] = preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $heure_raw) ? $heure_raw : '';
+
 $depart_val = $d['depart_libelle'];
 if ($depart_val === '' && ctype_digit((string)$d['depart_id'])) {
     $depart_val = (string)(nom_lieu($pdo, (int)$d['depart_id']) ?: '');
@@ -173,6 +148,19 @@ if ($arrivee_val === '' && ctype_digit((string)$d['arrivee_id'])) {
 
 $point_depart = resoudre_point($pdo, $d['depart_libelle'], $d['depart_id'], $d['depart_lat'], $d['depart_lon']);
 $point_arrivee = resoudre_point($pdo, $d['arrivee_libelle'], $d['arrivee_id'], $d['arrivee_lat'], $d['arrivee_lon']);
+
+$depart_lat_val = $point_depart ? (string)$point_depart['lat'] : (string)$d['depart_lat'];
+$depart_lon_val = $point_depart ? (string)$point_depart['lon'] : (string)$d['depart_lon'];
+$arrivee_lat_val = $point_arrivee ? (string)$point_arrivee['lat'] : (string)$d['arrivee_lat'];
+$arrivee_lon_val = $point_arrivee ? (string)$point_arrivee['lon'] : (string)$d['arrivee_lon'];
+
+$avertissement_meme_lieu = false;
+if ($point_depart && $point_arrivee) {
+    $dist_entre_points = bb_estimer_distance_km($point_depart['lat'], $point_depart['lon'], $point_arrivee['lat'], $point_arrivee['lon']) / 1.25;
+    if (($point_depart['id'] !== null && $point_depart['id'] === $point_arrivee['id']) || $dist_entre_points < 0.05) {
+        $avertissement_meme_lieu = true;
+    }
+}
 
 $erreur = '';
 if ($point_depart === false) {
@@ -197,17 +185,19 @@ if (!$erreur) {
 
     if ($d['heure'] !== '') {
         $conditions[] = "((a.regulier = 0 AND (a.date > :date1 OR (a.date = :date2 AND a.heure >= :heure1)))
-                          OR (a.regulier = 1 AND (a.date_fin > :date3 OR (a.date_fin = :date4 AND FIND_IN_SET(:jour, a.jours_semaine) > 0 AND a.heure >= :heure2))))";
+                          OR (a.regulier = 1 AND a.date <= :date3 AND (a.date_fin IS NULL OR a.date_fin >= :date4)
+                              AND FIND_IN_SET(:jour, a.jours_semaine) > 0 AND a.heure >= :heure2))";
         $params_where[':date1'] = $date_sql;
         $params_where[':date2'] = $date_sql;
         $params_where[':date3'] = $date_sql;
         $params_where[':date4'] = $date_sql;
         $params_where[':jour'] = $jour_sql;
-        $params_where[':heure1'] = $d['heure'];
-        $params_where[':heure2'] = $d['heure'];
+        $params_where[':heure1'] = $d['heure'] . ':00';
+        $params_where[':heure2'] = $d['heure'] . ':00';
     } else {
         $conditions[] = "((a.regulier = 0 AND a.date >= :date1)
-                          OR (a.regulier = 1 AND (a.date_fin > :date2 OR (a.date_fin = :date3 AND FIND_IN_SET(:jour, a.jours_semaine) > 0))))";
+                          OR (a.regulier = 1 AND a.date <= :date2 AND (a.date_fin IS NULL OR a.date_fin >= :date3)
+                              AND FIND_IN_SET(:jour, a.jours_semaine) > 0))";
         $params_where[':date1'] = $date_sql;
         $params_where[':date2'] = $date_sql;
         $params_where[':date3'] = $date_sql;
@@ -271,9 +261,21 @@ if (!$erreur) {
     $resultats = $st->fetchAll();
 }
 
-function url_page($num) {
+function url_page($num, $point_depart = null, $point_arrivee = null) {
     $q = $_GET;
     $q['page'] = (int)$num;
+    if ($point_depart) {
+        if (empty($q['depart_lat']) || empty($q['depart_lon'])) {
+            $q['depart_lat'] = $point_depart['lat'];
+            $q['depart_lon'] = $point_depart['lon'];
+        }
+    }
+    if ($point_arrivee) {
+        if (empty($q['arrivee_lat']) || empty($q['arrivee_lon'])) {
+            $q['arrivee_lat'] = $point_arrivee['lat'];
+            $q['arrivee_lon'] = $point_arrivee['lon'];
+        }
+    }
     return 'resultats.php?' . http_build_query($q);
 }
 
@@ -298,17 +300,21 @@ require 'php/entete.php';
                                     <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
                                     <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center px-lg-3 pb-1 pb-lg-0 mb-1 mb-lg-0">
                                         <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
-                                        <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
-                                        <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
+                                        <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($depart_lat_val) ?>">
+                                        <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($depart_lon_val) ?>">
                                         <input type="text"
                                                class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                                name="depart_libelle"
                                                id="depart_libelle"
                                                autocomplete="off"
+                                               role="combobox"
+                                               aria-autocomplete="list"
+                                               aria-expanded="false"
+                                               aria-controls="suggestions-depart"
                                                placeholder="Point de départ"
                                                aria-label="Point de départ"
                                                value="<?= e($depart_val) ?>">
-                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" aria-label="Suggestions de départ"></ul>
+                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" role="listbox" aria-label="Suggestions de départ"></ul>
                                     </div>
                                 </div>
 
@@ -317,17 +323,21 @@ require 'php/entete.php';
                                     <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
                                     <div class="bb-location-field position-relative d-flex align-items-center px-lg-3">
                                         <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
-                                        <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
-                                        <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
+                                        <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($arrivee_lat_val) ?>">
+                                        <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($arrivee_lon_val) ?>">
                                         <input type="text"
                                                class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
                                                name="arrivee_libelle"
                                                id="arrivee_libelle"
                                                autocomplete="off"
+                                               role="combobox"
+                                               aria-autocomplete="list"
+                                               aria-expanded="false"
+                                               aria-controls="suggestions-arrivee"
                                                placeholder="Point d'arrivée"
                                                aria-label="Point d'arrivée"
                                                value="<?= e($arrivee_val) ?>">
-                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" aria-label="Suggestions d'arrivée"></ul>
+                                        <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" role="listbox" aria-label="Suggestions d'arrivée"></ul>
                                     </div>
                                 </div>
                             </div>
@@ -379,11 +389,17 @@ require 'php/entete.php';
         <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
             <h2 class="mb-0">Trajets proposés</h2>
             <?php if (!$erreur): ?>
-                <span class="small text-secondary">
+                <span class="small text-white-50">
                     <?= ($point_depart || $point_arrivee) ? 'Triés par proximité · ' : '' ?><?= $total_resultats ?> résultat<?= $total_resultats > 1 ? 's' : '' ?>
                 </span>
             <?php endif; ?>
         </div>
+
+        <?php if (!$erreur && $avertissement_meme_lieu): ?>
+            <div class="alert alert-warning mb-3" role="status">
+                Le point de départ et le point d'arrivée sélectionnés sont identiques.
+            </div>
+        <?php endif; ?>
 
         <?php if ($erreur): ?>
             <div class="alert alert-danger" role="alert">
@@ -399,126 +415,61 @@ require 'php/entete.php';
             <div class="vstack gap-2">
                 <?php foreach ($resultats as $r): ?>
                     <?php
-                    $dist_dep = (float)$r['dist_depart'];
-                    $dist_arr = (float)$r['dist_arrivee'];
-                    $heure_dep = substr($r['heure'], 0, 5);
-                    $a_heure_arrivee = !empty($r['heure_arrivee']);
-                    if ($a_heure_arrivee) {
-                        $heure_arr = substr($r['heure_arrivee'], 0, 5);
-                        [$hd, $md] = array_map('intval', explode(':', $heure_dep));
-                        [$ha, $ma] = array_map('intval', explode(':', $heure_arr));
-                        $diff_min = ($ha * 60 + $ma) - ($hd * 60 + $md);
-                        if ($diff_min <= 0) {
-                            $diff_min += 1440;
-                        }
-                        $duree_texte = formater_duree($diff_min);
-                    } else {
-                        $duree_min = estimer_duree_minutes($r['depart_lat'], $r['depart_lon'], $r['arrivee_lat'], $r['arrivee_lon']);
-                        $duree_texte = formater_duree($duree_min);
-                        $heure_arr = ajouter_minutes_heure($r['heure'], $duree_min);
-                    }
+                    bb_afficher_carte_trajet($r, [
+                        'afficher_dist_depart' => (bool)$point_depart,
+                        'afficher_dist_arrivee' => (bool)$point_arrivee,
+                    ]);
                     ?>
-                    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
-                        <div>
-                            <?php if ($r['aller_retour']): ?>
-                                <span class="bb-card-ribbon bb-ribbon-ar">
-                                    Aller-retour &middot; Retour <?= e(substr($r['heure_retour'], 0, 5)) ?><?php if (!empty($r['heure_retour_arrivee'])): ?> · Arrivée <?= e(substr($r['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
-                                </span>
-                            <?php else: ?>
-                                <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
-                            <img src="assets/img/<?= e($r['avatar']) ?>"
-                                 alt="<?= e($r['prenom']) ?>"
-                                 width="44"
-                                 height="44"
-                                 class="rounded-circle object-fit-cover border flex-shrink-0">
-
-                            <div class="vr d-lg-none align-self-stretch"></div>
-
-                            <div class="row align-items-center g-1 g-lg-2 flex-grow-1 min-w-0">
-                                <div class="col-12 col-lg-2">
-                                    <div class="fw-semibold text-dark text-truncate"><?= e($r['prenom']) ?></div>
-                                    <div class="small text-muted text-truncate"><?= e($r['formation']) ?> · Année <?= (int)$r['annee'] ?></div>
-                                </div>
-
-                                <div class="col-12 col-lg-7"<?= $a_heure_arrivee ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($heure_dep) . '"' ?>>
-                                    <div class="row g-2 align-items-center">
-                                        <div class="col overflow-hidden">
-                                            <div class="fw-semibold text-dark"><?= e($heure_dep) ?></div>
-                                            <div class="small text-truncate"><?= e($r['depart_libelle']) ?></div>
-                                            <?php if ($point_depart): ?>
-                                                <div class="mt-1">
-                                                    <?php if ($dist_dep < 0.2): ?>
-                                                        <span class="badge rounded-pill text-bg-success">Exact</span>
-                                                    <?php else: ?>
-                                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">à <?= e(formater_distance($dist_dep)) ?></span>
-                                                    <?php endif; ?>
-                                                </div>
-                                            <?php endif; ?>
-                                        </div>
-
-                                        <div class="col-auto text-center px-1">
-                                            <div class="small text-muted text-nowrap lh-1">
-                                                &rarr; <span class="js-duree-trajet"><?= e($duree_texte) ?></span> &rarr;
-                                            </div>
-                                            <span class="badge rounded-pill bg-light text-dark border mt-1">
-                                                <?= (int)$r['places'] ?> pl.
-                                            </span>
-                                        </div>
-
-                                        <div class="col text-end overflow-hidden">
-                                            <div class="fw-semibold text-dark js-heure-arrivee"><?= e($heure_arr) ?></div>
-                                            <div class="small text-truncate"><?= e($r['arrivee_libelle']) ?></div>
-                                            <?php if ($point_arrivee): ?>
-                                                <div class="mt-1">
-                                                    <?php if ($dist_arr < 0.2): ?>
-                                                        <span class="badge rounded-pill text-bg-success">Exact</span>
-                                                    <?php else: ?>
-                                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">à <?= e(formater_distance($dist_arr)) ?></span>
-                                                    <?php endif; ?>
-                                                </div>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-lg-3 d-flex flex-column align-items-start align-items-lg-end gap-1">
-                                    <?php if ($r['regulier']): ?>
-                                        <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                                        <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
-                                            <?= e(str_replace(',', ', ', $r['jours_semaine'])) ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                                        <span class="badge rounded-pill bg-light text-dark border"><?= e($r['date']) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <span class="bb-circle-btn rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
-                                <img src="assets/icons/chevron-right.svg" alt="" width="18" height="18">
-                            </span>
-                        </div>
-                    </a>
                 <?php endforeach; ?>
             </div>
 
-            <?php if ($total_resultats > 0): ?>
+            <?php if ($total_pages > 1): ?>
+                <?php
+                $pages_a_afficher = [];
+                if ($total_pages <= 7) {
+                    $pages_a_afficher = range(1, $total_pages);
+                } else {
+                    $pages_a_afficher = [1];
+                    $debut = max(2, $page_courante - 1);
+                    $fin = min($total_pages - 1, $page_courante + 1);
+                    if ($debut > 2) {
+                        $pages_a_afficher[] = '...';
+                    }
+                    for ($p = $debut; $p <= $fin; $p++) {
+                        $pages_a_afficher[] = $p;
+                    }
+                    if ($fin < $total_pages - 1) {
+                        $pages_a_afficher[] = '...';
+                    }
+                    $pages_a_afficher[] = $total_pages;
+                }
+                ?>
                 <nav aria-label="Pagination des résultats" class="mt-4 d-flex justify-content-center">
                     <ul class="pagination bb-pagination mb-0 gap-1">
                         <li class="page-item<?= $page_courante <= 1 ? ' disabled' : '' ?>">
-                            <a class="page-link" href="<?= $page_courante <= 1 ? '#' : e(url_page($page_courante - 1)) ?>" aria-label="Précédent">&lsaquo;</a>
+                            <?php if ($page_courante <= 1): ?>
+                                <span class="page-link" aria-disabled="true" aria-label="Précédent">&lsaquo;</span>
+                            <?php else: ?>
+                                <a class="page-link" href="<?= e(url_page($page_courante - 1, $point_depart, $point_arrivee)) ?>" aria-label="Précédent">&lsaquo;</a>
+                            <?php endif; ?>
                         </li>
-                        <?php for ($p = 1; $p <= $total_pages; $p++): ?>
-                            <li class="page-item<?= $p === $page_courante ? ' active' : '' ?>">
-                                <a class="page-link" href="<?= e(url_page($p)) ?>"><?= $p ?></a>
-                            </li>
-                        <?php endfor; ?>
+                        <?php foreach ($pages_a_afficher as $p): ?>
+                            <?php if ($p === '...'): ?>
+                                <li class="page-item disabled" aria-hidden="true">
+                                    <span class="page-link">&hellip;</span>
+                                </li>
+                            <?php else: ?>
+                                <li class="page-item<?= $p === $page_courante ? ' active' : '' ?>">
+                                    <a class="page-link" href="<?= e(url_page($p, $point_depart, $point_arrivee)) ?>"<?= $p === $page_courante ? ' aria-current="page"' : '' ?>><?= $p ?></a>
+                                </li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
                         <li class="page-item<?= $page_courante >= $total_pages ? ' disabled' : '' ?>">
-                            <a class="page-link" href="<?= $page_courante >= $total_pages ? '#' : e(url_page($page_courante + 1)) ?>" aria-label="Suivant">&rsaquo;</a>
+                            <?php if ($page_courante >= $total_pages): ?>
+                                <span class="page-link" aria-disabled="true" aria-label="Suivant">&rsaquo;</span>
+                            <?php else: ?>
+                                <a class="page-link" href="<?= e(url_page($page_courante + 1, $point_depart, $point_arrivee)) ?>" aria-label="Suivant">&rsaquo;</a>
+                            <?php endif; ?>
                         </li>
                     </ul>
                 </nav>

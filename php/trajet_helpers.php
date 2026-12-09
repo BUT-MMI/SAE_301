@@ -22,6 +22,13 @@ function bb_formater_distance_km(float $km): string {
     return (int)round($km) . ' km';
 }
 
+function bb_formater_distance_proche(float $km): string {
+    if ($km < 1.0) {
+        return max(10, (int)round($km * 1000 / 10) * 10) . ' m';
+    }
+    return str_replace('.', ',', number_format($km, 1, '.', '')) . ' km';
+}
+
 function bb_formater_date_fr(?string $date_sql): string {
     $str = trim((string)$date_sql);
     if ($str === '') {
@@ -166,4 +173,107 @@ function bb_infos_preferences(array $row): array {
     }
 
     return $liste;
+}
+
+/**
+ * Affiche une carte de trajet réutilisable (accueil, résultats, page contact).
+ */
+function bb_afficher_carte_trajet(array $r, array $options = []): void {
+    $conducteur = $options['conducteur'] ?? $r;
+    $afficher_dist_depart = !empty($options['afficher_dist_depart']);
+    $afficher_dist_arrivee = !empty($options['afficher_dist_arrivee']);
+    $dist_dep = (float)($r['dist_depart'] ?? 0);
+    $dist_arr = (float)($r['dist_arrivee'] ?? 0);
+    $horaires = bb_calculer_horaires_trajet($r);
+    ?>
+    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
+        <div>
+            <?php if ($r['aller_retour']): ?>
+                <span class="bb-card-ribbon bb-ribbon-ar">
+                    Aller-retour &middot; Retour <?= e(substr((string)$r['heure_retour'], 0, 5)) ?><?php if (!empty($r['heure_retour_arrivee'])): ?> &middot; Arrivée <?= e(substr((string)$r['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
+                </span>
+            <?php else: ?>
+                <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>
+            <?php endif; ?>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
+            <img src="assets/img/<?= e($conducteur['avatar']) ?>"
+                 alt="<?= e($conducteur['prenom']) ?>"
+                 width="44"
+                 height="44"
+                 class="rounded-circle object-fit-cover border flex-shrink-0">
+
+            <div class="vr d-lg-none align-self-stretch"></div>
+
+            <div class="row align-items-center g-1 g-lg-2 flex-grow-1 overflow-hidden">
+                <div class="col-12 col-lg-2">
+                    <div class="fw-semibold text-dark text-truncate"><?= e($conducteur['prenom']) ?></div>
+                    <div class="small text-muted text-truncate"><?= e($conducteur['formation']) ?> &middot; Année <?= (int)$conducteur['annee'] ?></div>
+                </div>
+
+                <div class="col-12 col-lg-7"<?= $horaires['a_heure_arrivee'] ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($horaires['heure_dep']) . '"' ?>>
+                    <div class="row g-2 align-items-center">
+                        <div class="col overflow-hidden">
+                            <div class="fw-semibold text-dark"><?= e($horaires['heure_dep']) ?></div>
+                            <div class="small text-truncate"><?= e($r['depart_libelle']) ?></div>
+                            <?php if ($afficher_dist_depart): ?>
+                                <div class="mt-1">
+                                    <?php if ($dist_dep < 0.2): ?>
+                                        <span class="badge rounded-pill text-bg-success">Exact</span>
+                                    <?php else: ?>
+                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">&agrave; <?= e(bb_formater_distance_proche($dist_dep)) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="col-auto text-center px-1">
+                            <div class="small text-muted text-nowrap lh-1">
+                                &rarr; <span class="js-duree-trajet"><?= e($horaires['duree_texte']) ?></span> &rarr;
+                            </div>
+                            <?php if ((int)$r['places'] === 0): ?>
+                                <span class="badge rounded-pill text-bg-danger mt-1">Complet</span>
+                            <?php else: ?>
+                                <span class="badge rounded-pill bg-light text-dark border mt-1">
+                                    <?= (int)$r['places'] ?> pl.
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="col text-end overflow-hidden">
+                            <div class="fw-semibold text-dark js-heure-arrivee"><?= e($horaires['heure_arr']) ?></div>
+                            <div class="small text-truncate"><?= e($r['arrivee_libelle']) ?></div>
+                            <?php if ($afficher_dist_arrivee): ?>
+                                <div class="mt-1">
+                                    <?php if ($dist_arr < 0.2): ?>
+                                        <span class="badge rounded-pill text-bg-success">Exact</span>
+                                    <?php else: ?>
+                                        <span class="badge rounded-pill bg-warning-subtle text-dark border">&agrave; <?= e(bb_formater_distance_proche($dist_arr)) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-3 d-flex flex-column align-items-start align-items-lg-end gap-1">
+                    <?php if ($r['regulier']): ?>
+                        <span class="badge rounded-pill text-bg-primary">Régulier</span>
+                        <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
+                            <?= e(str_replace(',', ', ', (string)$r['jours_semaine'])) ?>
+                        </span>
+                    <?php else: ?>
+                        <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
+                        <span class="badge rounded-pill bg-light text-dark border"><?= e(bb_formater_date_fr($r['date'])) ?></span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <span class="bb-circle-btn rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
+                <img src="assets/icons/chevron-right.svg" alt="" width="18" height="18">
+            </span>
+        </div>
+    </a>
+    <?php
 }

@@ -37,16 +37,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     }
 
-    function distanceKm(lat1, lon1, lat2, lon2) {
-        const toRad = Math.PI / 180;
-        const dLat = (lat2 - lat1) * toRad;
-        const dLon = (lon2 - lon1) * toRad;
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
     function trouverLieuParId(id) {
         const idNum = parseInt(id, 10);
         if (!Number.isFinite(idNum)) return null;
@@ -90,40 +80,39 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function selectionnerPlusProche(cible, userLat, userLon) {
-        let plusProche = null;
-        let distMin = Infinity;
+    function appliquerPositionUtilisateur(cible, userLat, userLon, libelleFallback, onDone) {
+        const fallback = libelleFallback && libelleFallback.trim() !== ''
+            ? libelleFallback.trim()
+            : 'Ma position (' + userLat.toFixed(4) + ', ' + userLon.toFixed(4) + ')';
 
-        lieuxBdd.forEach(function (lieu) {
-            const lat = parseFloat(lieu.latitude);
-            const lon = parseFloat(lieu.longitude);
-            if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-            const d = distanceKm(userLat, userLon, lat, lon);
-            if (d < distMin) {
-                distMin = d;
-                plusProche = lieu;
-            }
-        });
+        const reverseUrl = 'https://data.geopf.fr/geocodage/reverse?lon=' +
+            encodeURIComponent(userLon) + '&lat=' + encodeURIComponent(userLat) + '&limit=1';
 
-        if (plusProche) {
-            appliquerChamp(
-                cible,
-                plusProche.libelle,
-                String(plusProche.id),
-                userLat.toFixed(6),
-                userLon.toFixed(6)
-            );
-        }
+        fetch(reverseUrl)
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
+            .then(function (data) {
+                const label = data && Array.isArray(data.features) && data.features[0] &&
+                    data.features[0].properties && data.features[0].properties.label
+                    ? data.features[0].properties.label
+                    : fallback;
+                appliquerChamp(cible, label, '', userLat.toFixed(6), userLon.toFixed(6));
+            })
+            .catch(function () {
+                appliquerChamp(cible, fallback, '', userLat.toFixed(6), userLon.toFixed(6));
+            })
+            .finally(function () {
+                if (typeof onDone === 'function') onDone();
+            });
     }
 
     function localiserPosition(cible, inputEl, menuEl) {
         if (!inputEl) return;
-        if (lieuxBdd.length === 0) {
-            window.alert('Aucun lieu disponible dans la base de données.');
-            return;
-        }
 
         if (menuEl) menuEl.classList.remove('show');
+        inputEl.setAttribute('aria-expanded', 'false');
         const placeholderInitial = inputEl.placeholder;
         inputEl.placeholder = 'Localisation en cours...';
 
@@ -140,10 +129,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(function (data) {
                     const lat = parseFloat(data.latitude);
                     const lon = parseFloat(data.longitude);
-                    terminer();
                     if (Number.isFinite(lat) && Number.isFinite(lon)) {
-                        selectionnerPlusProche(cible, lat, lon);
+                        const fallback = [data.city, data.region].filter(Boolean).join(', ');
+                        appliquerPositionUtilisateur(cible, lat, lon, fallback, terminer);
                     } else {
+                        terminer();
                         window.alert('Impossible de déterminer votre position.');
                     }
                 })
@@ -160,8 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         navigator.geolocation.getCurrentPosition(
             function (pos) {
-                terminer();
-                selectionnerPlusProche(cible, pos.coords.latitude, pos.coords.longitude);
+                appliquerPositionUtilisateur(cible, pos.coords.latitude, pos.coords.longitude, '', terminer);
             },
             function (err) {
                 if (err && err.code === 1) {
@@ -221,32 +210,67 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Autocomplétion directe (Ma position + POI principaux + lieux BDD + API Adresse IGN)
-    const menusAutocomplete = [suggestionsDepart, suggestionsArrivee].filter(Boolean);
+    const champsAutocomplete = [
+        { input: departLibelle, menu: suggestionsDepart },
+        { input: arriveeLibelle, menu: suggestionsArrivee },
+    ].filter(function (c) { return c.input && c.menu; });
 
     function fermerMenus() {
-        menusAutocomplete.forEach(function (menu) {
-            menu.classList.remove('show');
+        champsAutocomplete.forEach(function (c) {
+            c.menu.classList.remove('show');
+            c.input.setAttribute('aria-expanded', 'false');
         });
     }
 
-    function configurerAutocompletion(cible, inputEl, idEl, latEl, lonEl, menuEl, autreMenuEl) {
+    function configurerAutocompletion(cible, inputEl, idEl, latEl, lonEl, menuEl, autreMenuEl, autreInputEl) {
         if (!inputEl || !menuEl) return;
 
         let timer = null;
         let controller = null;
+        let activeIndex = -1;
+
+        function getOptionButtons() {
+            return Array.from(menuEl.querySelectorAll('.dropdown-item'));
+        }
+
+        function setActiveOption(index) {
+            const btns = getOptionButtons();
+            btns.forEach(function (b) {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
+            if (index >= 0 && index < btns.length) {
+                activeIndex = index;
+                btns[index].classList.add('active');
+                btns[index].setAttribute('aria-selected', 'true');
+                btns[index].scrollIntoView({ block: 'nearest' });
+            } else {
+                activeIndex = -1;
+            }
+        }
+
+        function fermerMenuCourant() {
+            menuEl.classList.remove('show');
+            inputEl.setAttribute('aria-expanded', 'false');
+            activeIndex = -1;
+        }
 
         function afficherSuggestions(items, inclureMaPosition) {
             menuEl.innerHTML = '';
+            activeIndex = -1;
             if (!inclureMaPosition && items.length === 0) {
-                menuEl.classList.remove('show');
+                fermerMenuCourant();
                 return;
             }
 
             if (inclureMaPosition) {
                 const liPos = document.createElement('li');
+                liPos.setAttribute('role', 'presentation');
                 const btnPos = document.createElement('button');
                 btnPos.type = 'button';
                 btnPos.className = 'dropdown-item d-flex align-items-center gap-2 fw-semibold';
+                btnPos.setAttribute('role', 'option');
+                btnPos.setAttribute('aria-selected', 'false');
 
                 const icone = document.createElement('img');
                 icone.src = 'assets/icons/geo-alt-fill.svg';
@@ -268,6 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (items.length > 0) {
                     const liSep = document.createElement('li');
+                    liSep.setAttribute('role', 'presentation');
                     const hr = document.createElement('hr');
                     hr.className = 'dropdown-divider my-1';
                     liSep.appendChild(hr);
@@ -277,9 +302,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             items.forEach(function (item) {
                 const li = document.createElement('li');
+                li.setAttribute('role', 'presentation');
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'dropdown-item d-flex justify-content-between align-items-start gap-2';
+                btn.setAttribute('role', 'option');
+                btn.setAttribute('aria-selected', 'false');
 
                 const textWrap = document.createElement('span');
                 const title = document.createElement('span');
@@ -313,15 +341,19 @@ document.addEventListener('DOMContentLoaded', function () {
                         String(item.lat),
                         String(item.lon)
                     );
-                    menuEl.classList.remove('show');
+                    fermerMenuCourant();
                 });
 
                 li.appendChild(btn);
                 menuEl.appendChild(li);
             });
 
-            if (autreMenuEl) autreMenuEl.classList.remove('show');
+            if (autreMenuEl) {
+                autreMenuEl.classList.remove('show');
+                if (autreInputEl) autreInputEl.setAttribute('aria-expanded', 'false');
+            }
             menuEl.classList.add('show');
+            inputEl.setAttribute('aria-expanded', 'true');
         }
 
         function majSuggestions() {
@@ -408,10 +440,40 @@ document.addEventListener('DOMContentLoaded', function () {
             if (lonEl) lonEl.value = '';
             majSuggestions();
         });
+
+        inputEl.addEventListener('keydown', function (e) {
+            const estOuvert = menuEl.classList.contains('show');
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!estOuvert) {
+                    majSuggestions();
+                    return;
+                }
+                const btns = getOptionButtons();
+                if (btns.length > 0) {
+                    setActiveOption((activeIndex + 1) % btns.length);
+                }
+            } else if (e.key === 'ArrowUp') {
+                if (!estOuvert) return;
+                e.preventDefault();
+                const btns = getOptionButtons();
+                if (btns.length > 0) {
+                    setActiveOption(activeIndex <= 0 ? btns.length - 1 : activeIndex - 1);
+                }
+            } else if (e.key === 'Enter') {
+                const btns = getOptionButtons();
+                if (estOuvert && activeIndex >= 0 && btns[activeIndex]) {
+                    e.preventDefault();
+                    btns[activeIndex].click();
+                }
+            } else if (e.key === 'Escape') {
+                fermerMenuCourant();
+            }
+        });
     }
 
-    configurerAutocompletion('depart', departLibelle, departId, departLat, departLon, suggestionsDepart, suggestionsArrivee);
-    configurerAutocompletion('arrivee', arriveeLibelle, arriveeId, arriveeLat, arriveeLon, suggestionsArrivee, suggestionsDepart);
+    configurerAutocompletion('depart', departLibelle, departId, departLat, departLon, suggestionsDepart, suggestionsArrivee, arriveeLibelle);
+    configurerAutocompletion('arrivee', arriveeLibelle, arriveeId, arriveeLat, arriveeLon, suggestionsArrivee, suggestionsDepart, departLibelle);
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.bb-location-field')) {

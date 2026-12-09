@@ -34,9 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
             continue
         }
         const pos = [lat, lon]
+        const popupEl = document.createElement('span')
+        popupEl.textContent = lieu.libelle || ''
+        const tooltipEl = document.createElement('span')
+        tooltipEl.textContent = lieu.libelle || ''
         L.marker(pos).addTo(carte)
-            .bindPopup(lieu.libelle)
-            .bindTooltip(lieu.libelle, { permanent: true })
+            .bindPopup(popupEl)
+            .bindTooltip(tooltipEl, { permanent: true })
         points.push(pos)
     }
 

@@ -20,7 +20,8 @@ if ($id > 0) {
     $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
                                 l1.latitude AS depart_lat, l1.longitude AS depart_lon,
                                 l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon,
-                                u.prenom, u.nom, u.formation, u.annee, u.email, u.telephone, u.avatar, u.bio
+                                u.prenom, u.nom, u.formation, u.annee, u.email, u.telephone, u.avatar, u.bio,
+                                u.vehicule AS conducteur_vehicule
                          FROM annonces a
                          JOIN lieux l1 ON l1.id = a.depart
                          JOIN lieux l2 ON l2.id = a.arrivee
@@ -28,6 +29,12 @@ if ($id > 0) {
                          WHERE a.id = :id');
     $st->execute([':id' => $id]);
     $a = $st->fetch();
+    if ($a && !empty($a['masquee']) && (!$u || (int)$u['id'] !== (int)$a['id_conducteur'])) {
+        $a = false;
+    }
+    if ($a && empty($a['vehicule']) && !empty($a['conducteur_vehicule'])) {
+        $a['vehicule'] = $a['conducteur_vehicule'];
+    }
 }
 
 // Lien de retour sûr vers la page précédente (résultats, accueil, mes annonces ou contact)
@@ -37,7 +44,14 @@ if (!empty($_SERVER['HTTP_REFERER'])) {
     $host = $_SERVER['HTTP_HOST'] ?? '';
     $path = $ref['path'] ?? '';
     if (($ref['host'] ?? '') === $host && preg_match('#/(index|resultats|mes-annonces|contact)\.php$#', $path)) {
-        $retour_url = basename($path) . (!empty($ref['query']) ? '?' . $ref['query'] : '');
+        $base = basename($path);
+        $q_ref = [];
+        if (!empty($ref['query'])) {
+            parse_str($ref['query'], $q_ref);
+        }
+        if (!($base === 'contact.php' && (int)($q_ref['annonce'] ?? 0) === $id)) {
+            $retour_url = $base . (!empty($ref['query']) ? '?' . $ref['query'] : '');
+        }
     }
 }
 
@@ -234,7 +248,7 @@ require 'php/entete.php';
             <!-- Nombre de places -->
             <div class="bb-panel p-3 px-lg-4">
                 <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-lg-between gap-2 mb-3">
-                    <div class="bb-label fw-semibold">Nombre de place</div>
+                    <div class="bb-label fw-semibold">Nombre de places</div>
                     <?php if ($places <= 0): ?>
                         <span class="badge rounded-pill text-bg-danger">Complet</span>
                     <?php endif; ?>

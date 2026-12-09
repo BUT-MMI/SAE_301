@@ -31,7 +31,7 @@ $page = basename($_SERVER['PHP_SELF']);
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav flex-grow-1 justify-content-between align-items-lg-center ms-lg-5">
                     <li class="nav-item">
-                        <a class="nav-link<?= in_array($page, ['index.php', 'resultats.php', 'annonce.php'], true) ? ' active' : '' ?>" href="index.php">Accueil et recherche</a>
+                        <a class="nav-link<?= in_array($page, ['index.php', 'resultats.php', 'annonce.php', 'contact.php'], true) ? ' active' : '' ?>" href="index.php">Accueil et recherche</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link<?= $page === 'publier.php' ? ' active' : '' ?>" href="<?= $utilisateur ? 'publier.php' : 'connexion.php' ?>">Publier un trajet</a>

@@ -35,12 +35,12 @@ if ($conducteur) {
     $vehicule_affiche = (string)($conducteur['vehicule'] ?? '');
 
     if ($annonce_id > 0) {
-        $stAnnonce = $pdo->prepare('SELECT id, vehicule, afficher_email, afficher_telephone
+        $stAnnonce = $pdo->prepare('SELECT id, vehicule, afficher_email, afficher_telephone, masquee
                                     FROM annonces
                                     WHERE id = :aid AND id_conducteur = :cid');
         $stAnnonce->execute([':aid' => $annonce_id, ':cid' => $conducteur_id]);
         $annonce_courante = $stAnnonce->fetch();
-        if ($annonce_courante) {
+        if ($annonce_courante && (empty($annonce_courante['masquee']) || ($u && (int)$u['id'] === $conducteur_id))) {
             $annonce_valide = true;
             $afficher_email = !empty($annonce_courante['afficher_email']);
             $afficher_telephone = !empty($annonce_courante['afficher_telephone']);
@@ -211,78 +211,7 @@ require 'php/entete.php';
         <?php else: ?>
             <div class="vstack gap-2">
                 <?php foreach ($autres_annonces as $r): ?>
-                    <?php $horaires = bb_calculer_horaires_trajet($r); ?>
-                    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
-                        <div>
-                            <?php if ($r['aller_retour']): ?>
-                                <span class="bb-card-ribbon bb-ribbon-ar">
-                                    Aller-retour &middot; Retour <?= e(substr($r['heure_retour'], 0, 5)) ?><?php if (!empty($r['heure_retour_arrivee'])): ?> · Arrivée <?= e(substr($r['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
-                                </span>
-                            <?php else: ?>
-                                <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
-                            <img src="assets/img/<?= e($conducteur['avatar']) ?>"
-                                 alt="<?= e($conducteur['prenom']) ?>"
-                                 width="44"
-                                 height="44"
-                                 class="rounded-circle object-fit-cover border flex-shrink-0">
-
-                            <div class="vr d-lg-none align-self-stretch"></div>
-
-                            <div class="row align-items-center g-1 g-lg-2 flex-grow-1 min-w-0">
-                                <div class="col-12 col-lg-2">
-                                    <div class="fw-semibold text-dark text-truncate"><?= e($conducteur['prenom']) ?></div>
-                                    <div class="small text-muted text-truncate"><?= e($conducteur['formation']) ?> · Année <?= (int)$conducteur['annee'] ?></div>
-                                </div>
-
-                                <div class="col-12 col-lg-7"<?= $horaires['a_heure_arrivee'] ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($horaires['heure_dep']) . '"' ?>>
-                                    <div class="row g-2 align-items-center">
-                                        <div class="col overflow-hidden">
-                                            <div class="fw-semibold text-dark"><?= e($horaires['heure_dep']) ?></div>
-                                            <div class="small text-truncate"><?= e($r['depart_libelle']) ?></div>
-                                        </div>
-
-                                        <div class="col-auto text-center px-1">
-                                            <div class="small text-muted text-nowrap lh-1">
-                                                &rarr; <span class="js-duree-trajet"><?= e($horaires['duree_texte']) ?></span> &rarr;
-                                            </div>
-                                            <?php if ((int)$r['places'] === 0): ?>
-                                                <span class="badge rounded-pill text-bg-danger mt-1">Complet</span>
-                                            <?php else: ?>
-                                                <span class="badge rounded-pill bg-light text-dark border mt-1">
-                                                    <?= (int)$r['places'] ?> pl.
-                                                </span>
-                                            <?php endif; ?>
-                                        </div>
-
-                                        <div class="col text-end overflow-hidden">
-                                            <div class="fw-semibold text-dark js-heure-arrivee"><?= e($horaires['heure_arr']) ?></div>
-                                            <div class="small text-truncate"><?= e($r['arrivee_libelle']) ?></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-12 col-lg-3 d-flex flex-column align-items-start align-items-lg-end gap-1">
-                                    <?php if ($r['regulier']): ?>
-                                        <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                                        <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
-                                            <?= e(str_replace(',', ', ', $r['jours_semaine'])) ?>
-                                        </span>
-                                    <?php else: ?>
-                                        <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                                        <span class="badge rounded-pill bg-light text-dark border"><?= e(bb_formater_date_fr($r['date'])) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-
-                            <span class="bb-circle-btn rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
-                                <img src="assets/icons/chevron-right.svg" alt="" width="18" height="18">
-                            </span>
-                        </div>
-                    </a>
+                    <?php bb_afficher_carte_trajet($r, ['conducteur' => $conducteur]); ?>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
