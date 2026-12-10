@@ -1,8 +1,9 @@
 <?php
 /**
  * Page d'informations du profil
- * 
- * On peut mettre à jour les informations du profil. Certaines de ces informations sont préremplies dans le formulaire de publier.php
+ *
+ * Permet de mettre à jour les informations personnelles (prénom, nom,
+ * téléphone, email et mot de passe).
  */
 require_once 'secret.php';
 require_once 'config.php';
@@ -10,13 +11,9 @@ $titre = 'Mes informations';
 $u = exiger_connexion();
 $st = getPDO()->prepare('SELECT * FROM utilisateurs WHERE id = :id');
 $st->execute([':id' => $u['id']]);
-$p = $st->fetch();
+$p = $st->fetch() ?: [];
 require 'php/entete.php';
-
 ?>
-
-<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet">
 
 <div class="row justify-content-center">
     <section class="col-12 col-md-10 col-lg-8">
@@ -28,7 +25,8 @@ require 'php/entete.php';
         <?php endif; ?>
         <?php if (isset($_GET['erreur'])): ?>
             <p class="alert alert-danger py-2" role="alert">
-                <strong>Erreur :</strong> données invalides.
+                <strong>Erreur :</strong>
+                <?= $_GET['erreur'] === '1' || $_GET['erreur'] === '' ? 'données invalides.' : e((string)$_GET['erreur']) ?>
             </p>
         <?php endif; ?>
 
@@ -36,23 +34,23 @@ require 'php/entete.php';
             <div class="row g-3">
                 <div class="col-12 col-md-6">
                     <label for="prenom" class="form-label bb-label mb-1">Prénom :</label>
-                    <input class="bg-white text-dark form-control" type="text" id="prenom" name="prenom" value="<?= e($p['prenom']) ?>">
+                    <input class="bg-white text-dark form-control" type="text" id="prenom" name="prenom" value="<?= e($p['prenom'] ?? '') ?>" required>
                 </div>
                 <div class="col-12 col-md-6">
                     <label for="nom" class="form-label bb-label mb-1">Nom :</label>
-                    <input class="bg-white text-dark form-control" type="text" id="nom" name="nom" value="<?= e($p['nom']) ?>">
-                 </div>
+                    <input class="bg-white text-dark form-control" type="text" id="nom" name="nom" value="<?= e($p['nom'] ?? '') ?>" required>
+                </div>
                 <div class="col-12 col-md-6">
                     <label for="telephone" class="form-label bb-label mb-1">Téléphone :</label>
-                    <input class="bg-white text-dark form-control" type="tel" id="telephone" name="telephone" value="<?= e($p['telephone']) ?>">
+                    <input class="bg-white text-dark form-control" type="tel" id="telephone" name="telephone" value="<?= e($p['telephone'] ?? '') ?>">
                 </div>
                 <div class="col-12 col-md-6">
                     <label for="email" class="form-label bb-label mb-1">Email :</label>
-                    <input class="bg-white text-dark form-control" type="email" id="email" name="email" value="<?= e($p['email']) ?>">
+                    <input class="bg-white text-dark form-control" type="email" id="email" name="email" value="<?= e($p['email'] ?? '') ?>" required>
                 </div>
-                <div class="col-12 col-md-12 col-md-justify-center">
+                <div class="col-12">
                     <label for="motdepasse" class="form-label bb-label mb-1">Mot de passe :</label>
-                    <input class="bg-white text-dark form-control" type="password" id="motdepasse" name="motdepasse" value="<?= e($p['motdepasse']) ?>">
+                    <input class="bg-white text-dark form-control" type="password" id="motdepasse" name="motdepasse" autocomplete="new-password" placeholder="Laisser vide pour ne pas changer">
                 </div>
                 <div class="col-4 col-md-8 mx-auto mt-4">
                     <input class="btn btn-bb-primary w-100" type="submit" value="Modifier">
@@ -61,5 +59,5 @@ require 'php/entete.php';
         </form>
     </section>
 </div>
-<script src="bootstrap/js/bootstrap.bundle.min.js"></script>
+
 <?php require 'php/pied.php'; ?>

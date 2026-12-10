@@ -1,3 +1,62 @@
+# Projet SAÉ 301 Covoiturage — BlaBlamU
+
+Portail de covoiturage étudiant pour l'IUT d'Arles (Aix-Marseille Université), développé en PHP, MySQL (PDO), JavaScript et Bootstrap 5.
+
+## Site en ligne
+
+- **URL de production :** <https://a-pedagoarles-mmi.aix.univ-amu.fr/s24017426/SAE_301/index.php>
+
+---
+
+## Composants Bootstrap 5 utilisés par page
+
+> Les pages partagent toutes le gabarit commun défini dans `php/entete.php` et `php/pied.php` : **Container** (`.container`), **Navbar** (`.navbar`, `.navbar-expand-lg`, `.navbar-toggler`, `.navbar-collapse`, `.nav-link`), **Offcanvas** (`.offcanvas`, `.btn-close`), **Modals** (`#modalAPropos`, `#modalContact`, `#modalMentions`) et **Buttons** (`.btn`).
+
+| Page | Composants et utilitaires Bootstrap 5 utilisés |
+| :--- | :--- |
+| **`index.php`** *(Accueil)* | **Grid** (`row`, `row-cols-2 row-cols-lg-4`, `col-*`), **Forms** (`.form-control`, `.form-label`), **Dropdowns** (`.dropdown-menu`, `.dropdown-item`, `.dropdown-divider` pour l'autocomplétion), **Cards** (`.card`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-info`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
+| **`resultats.php`** *(Résultats)* | **Grid** multi-niveaux (`row`, `col-*`), **Forms** (`.form-control`, `.form-label`), **Dropdowns** (`.dropdown-menu`, `.dropdown-item`, `.dropdown-divider`), **Cards** (`.card` via `bb_afficher_carte_trajet()`), **Badges** (`.badge.rounded-pill`), **Pagination** (`.pagination`, `.page-item`, `.page-link`), **Alerts** (`.alert-danger`, `.alert-info`, `.alert-warning`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
+| **`annonce.php`** *(Fiche trajet)* | **Grid** (`row`, `col-12 col-lg-6`), **Cards** (`.card`) avec **Stretched link** (`.stretched-link` sur la carte conducteur + liens `mailto:` / `tel:` au-dessus via `z-2`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-warning`), **Buttons** (`.btn`) |
+| **`contact.php`** *(Contact conducteur)* | **Grid** (`row`, `col-12 col-lg-4` / `col-lg-8`), **Cards** (`.card` via `bb_afficher_carte_trajet()`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-warning`, `.alert-info`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
+| **`publier.php`** *(Publier / Modifier)* | **Grid** (`row`, `col-12 col-lg-6`, `col-12 col-sm-6`, `col-6`), **Forms** (`.form-control`), **Dropdowns** (`.dropdown-menu`, `.dropdown-item` pour l'autocomplétion des lieux), **Buttons** (`.btn`) |
+| **`mes-annonces.php`** *(Mes annonces)* | **Grid** (`row row-cols-1 row-cols-sm-2 row-cols-lg-3`), **Cards** (`.card`, `.card-body`) avec **Stretched link** (`.stretched-link`), **Badges** (`.badge.rounded-pill`), **Button group** (`.btn-group.btn-group-sm`), **Buttons** (`.btn`) |
+| **`connexion.php`** *(Connexion)* | **Grid** (`col-12 col-md-6 mx-auto`), **Forms** (`.form-control`), **Buttons** (`.btn`) |
+| **`inscription.php`** *(Inscription)* | **Grid** (`.container`, `.row`, `col-12 col-md-6`), **Forms** (`.form-control`), **Dropdowns** (`.dropdown`, `.dropdown-toggle`, `.dropdown-menu`, `.dropdown-item`), **Buttons** (`.btn`) |
+| **`profil.php`** *(Profil)* | **Grid** (`.row`, `col-12 col-md-10 col-lg-9`), **Cards** (`.card`, `.card-body`), **Badges** (`.badge.rounded-circle`), **List group** (`.list-group`, `.list-group-item-action`), **Forms & Checks** (`.form-check`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
+| **`informations.php`** *(Mes informations)* | **Grid** (`.row`, `col-12 col-md-10 col-lg-8`, `col-md-6`), **Forms** (`.form-label`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
+| **`preferences.php`** *(Mes préférences)* | **Grid** avec réordonnancement responsive (`order-1`, `order-2`, `col-md-2` / `col-md-8`), **Forms & Checks** (`.form-check`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
+
+---
+
+## Meilleure grille Bootstrap : `resultats.php`
+
+La grille Bootstrap la plus complexe et la plus aboutie du projet se trouve dans **`resultats.php`** (complétée par le composant partagé `bb_afficher_carte_trajet()` dans `php/trajet_helpers.php`). Elle combine **4 niveaux de grilles imbriquées** pour passer d'une mise en page verticale compacte sur mobile à un affichage en panneau latéral + cartes horizontales alignées sur desktop :
+
+1. **Niveau 1 — Structure principale asymétrique (`resultats.php`)** :
+   `<div class="row g-4 align-items-start">` sépare la colonne de recherche (`col-12 col-lg-4 col-xl-3`) de la liste des résultats (`col-12 col-lg-8 col-xl-9`), empilées sur mobile et côte à côte dès `lg`.
+2. **Niveau 2 — Formulaire de recherche adaptatif (`resultats.php`)** :
+   À l'intérieur du panneau latéral, une grille `.row.g-3` encapsule une sous-grille `.row.g-0.g-lg-3` regroupant départ et arrivée avec le bouton d'inversion mobile (`d-lg-none`), tandis que date/heure (`col-11 col-sm-7 col-lg-12`) et bouton de validation (`col-10 mx-auto col-lg-12`) s'adaptent aux contraintes de la colonne.
+3. **Niveau 3 — Grille interne de chaque carte de trajet (`php/trajet_helpers.php`)** :
+   `<div class="row align-items-center g-1 g-lg-2 flex-grow-1 overflow-hidden">` répartit chaque carte en 3 zones responsives : conducteur (`col-12 col-lg-2`), bloc itinéraire (`col-12 col-lg-7`) et fréquence/badges (`col-12 col-lg-3`), empilées sur mobile puis alignées sur une seule ligne horizontale sur desktop.
+4. **Niveau 4 — Sous-grille d'itinéraire symétrique (`php/trajet_helpers.php`)** :
+   `<div class="row g-2 align-items-center">` divise le bloc itinéraire en deux colonnes souples de largeur égale (`col overflow-hidden` pour le départ à gauche et `col text-end overflow-hidden` pour l'arrivée à droite) autour d'un pivot central fixe (`col-auto text-center`) contenant la durée et le nombre de places, garantissant un centrage parfait même avec des noms de lieux longs tronqués par `.text-truncate`.
+
+---
+
+## Recherches conseillées pour tester des résultats intéressants
+
+> Emplacement dédié : modifie ou complète ce tableau avec tes recherches favorites pour les démonstrations.
+
+| Départ | Arrivée | Date & Heure | Ce qu'il faut observer |
+| :--- | :--- | :--- | :--- |
+| `Gare` | `IUT` | Prochain **lundi** ou **jeudi** à `07:00` | Plusieurs résultats avec **pagination multi-pages**, mélange de trajets ponctuels et réguliers, et badge **`Exact`** |
+| `Miramas - Gare SNCF` | `IUT` | Prochain **mercredi** à `07:00` | Trajets interurbains avec **durée GPS OSRM**, badges Aller-retour, puis clique sur une fiche pour voir la carte Leaflet et l'itinéraire routier |
+| `Avignon - Centre` | `Centre-ville` | Prochain **lundi** à `07:00` | Démonstration du **tri par proximité** avec badges de distance (`à ... km`) sous les lieux de départ et d'arrivée |
+| *Utiliser « Ma position »* | `IUT` | Date du jour, heure vide | Pré-remplissage par géolocalisation + **géocodage inverse IGN** et classement de tous les trajets du plus proche au plus éloigné |
+| *(À compléter)* | *(À compléter)* | *(À compléter)* | *(Notes de démonstration)* |
+
+---
+
 # Projet SAÉ 301 Covoiturage
 
 Squelette du site web pour la SAÉ 301/303.

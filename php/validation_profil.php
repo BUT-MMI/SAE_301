@@ -3,34 +3,50 @@ require_once '../secret.php';
 require_once '../config.php';
 $u = exiger_connexion('../connexion.php');
 
-$prenom = trim($_POST['prenom'] ?? '');
-$nom = trim($_POST['nom'] ?? '');
-$formation = $_POST['formation'] ?? '';
-$annee = (int)($_POST['annee'] ?? 0);
-
-if ($prenom == '' || $nom == '' || !in_array($formation, ['MMI', 'Info']) || $annee < 1 || $annee > 3) {
-    header('Location: ../profil.php?erreur=1');
+function retour_erreur_infos(string $message): void {
+    header('Location: ../informations.php?erreur=' . urlencode($message));
     exit;
 }
 
-$avatar = in_array($_POST['avatar'] ?? '', AVATARS) ? $_POST['avatar'] : 'avatar1.png';
+$prenom = trim($_POST['prenom'] ?? '');
+$nom = trim($_POST['nom'] ?? '');
 $telephone = trim($_POST['telephone'] ?? '') ?: null;
-$bio = trim($_POST['bio'] ?? '') ?: null;
-$vehicule = trim($_POST['vehicule'] ?? '') ?: null;
+$email = strtolower(trim($_POST['email'] ?? ''));
+$mdp = $_POST['motdepasse'] ?? '';
 
-$params = [
-    ':prenom' => $prenom, ':nom' => $nom, ':formation' => $formation, ':annee' => $annee,
-    ':tel' => $telephone, ':bio' => $bio, ':vehicule' => $vehicule, ':avatar' => $avatar, ':id' => $u['id'],
-];
-$sets = 'prenom = :prenom, nom = :nom, formation = :formation, annee = :annee,
-         telephone = :tel, bio = :bio, vehicule = :vehicule, avatar = :avatar';
-foreach (array_keys(PREFERENCES) as $cle) {
-    $params[':' . $cle] = ($_POST[$cle] ?? '0') == '1' ? 1 : 0;
-    $sets .= ", $cle = :$cle";
+if ($prenom === '' || $nom === '' || $email === '') {
+    retour_erreur_infos('Prénom, nom et email sont obligatoires.');
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || substr($email, -strlen('@etu.univ-amu.fr')) !== '@etu.univ-amu.fr') {
+    retour_erreur_infos("L'adresse email doit se terminer par @etu.univ-amu.fr.");
+}
+if ($mdp !== '' && mb_strlen($mdp) < 6) {
+    retour_erreur_infos('Le mot de passe doit contenir au moins 6 caractères.');
 }
 
-getPDO()->prepare("UPDATE utilisateurs SET $sets WHERE id = :id")->execute($params);
+$pdo = getPDO();
+$st = $pdo->prepare('SELECT id FROM utilisateurs WHERE email = :email AND id <> :id');
+$st->execute([':email' => $email, ':id' => $u['id']]);
+if ($st->fetch()) {
+    retour_erreur_infos('Un autre compte utilise déjà cette adresse email.');
+}
+
+$params = [
+    ':prenom' => $prenom,
+    ':nom' => $nom,
+    ':tel' => $telephone,
+    ':email' => $email,
+    ':id' => $u['id'],
+];
+$sets = 'prenom = :prenom, nom = :nom, telephone = :tel, email = :email';
+
+if ($mdp !== '') {
+    $params[':mdp'] = password_hash($mdp, PASSWORD_DEFAULT);
+    $sets .= ', mot_de_passe = :mdp';
+}
+
+$pdo->prepare("UPDATE utilisateurs SET $sets WHERE id = :id")->execute($params);
 $_SESSION['utilisateur']['prenom'] = $prenom;
 
-header('Location: ../profil.php?ok=1');
+header('Location: ../informations.php?ok=1');
 exit;
