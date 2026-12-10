@@ -10,7 +10,7 @@ Portail de covoiturage étudiant pour l'IUT d'Arles (Aix-Marseille Université),
 
 ## Composants Bootstrap 5 utilisés par page
 
-> Les pages partagent toutes le gabarit commun défini dans `php/entete.php` et `php/pied.php` : **Container** (`.container`), **Navbar** (`.navbar`, `.navbar-expand-lg`, `.navbar-toggler`, `.navbar-collapse`, `.nav-link`), **Offcanvas** (`.offcanvas`, `.btn-close`), **Modals** (`#modalAPropos`, `#modalContact`, `#modalMentions`) et **Buttons** (`.btn`).
+> Les pages partagent toutes le gabarit commun défini dans `php/entete.php` et `php/pied.php` : **Container** (`.container`), **Navbar** (`.navbar`, `.navbar-expand-lg`, `.navbar-toggler`, `.navbar-collapse`, `.nav-link`), **Offcanvas** (`.offcanvas`, `.btn-close`), **Modals** (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion` pour confirmer la déconnexion) et **Buttons** (`.btn`).
 
 | Page | Composants et utilitaires Bootstrap 5 utilisés |
 | :--- | :--- |
