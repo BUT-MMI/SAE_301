@@ -14,17 +14,19 @@ require 'php/entete.php';
     <section class="col-12 col-md-10 col-lg-8">
 <h1 class="text-center">Inscription</h1>
 
+<div class="bb-light-red">
 <?php if (!empty($_GET['erreur'])): ?>
     <p>
-        <strong>Erreur :</strong> <?= e($_GET['erreur']) ?>
+        <?= e($_GET['erreur']) ?>
     </p>
 <?php endif; ?>
+</div>
 <form method="post" action="php/validation_inscription.php">
     <div class="container">
     <div class="row justify-content-center g-3">
     <div class="col-12 col-md-6">
         <label for="prenom" class="bb-label">Prénom :</label>
-        <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
+        <input type="text" class="bg-white text-dark form-control" id="prenom" placeholder="Prénom" name="prenom" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -48,9 +50,10 @@ require 'php/entete.php';
     </div>
 
     <div class="col-12 col-md-6">
-        <label for="motdepasse" class="bb-label">Confirmer mot de passe :</label>
-        <input type="password" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
+        <label for="confirm_password" class="bb-label">Confirmer mot de passe :</label>
+        <input type="password" class="bg-white text-dark form-control" id="ConfirmerMdp" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
+
     
     <div class="col-12 col-md-6">
         <label for="formation" class="bb-label">Diplôme :</label>
@@ -71,10 +74,23 @@ require 'php/entete.php';
     </select>
 </div>
 
-    <div class="col-12 col-md-6 mb-3">
+    <!--<div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Sélectionner un avatar :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
-    </div>
+        <div class="dropdown-menu p-2">
+                        <?php foreach (AVATARS as $index => $avatar): ?>
+                            <form method="post" action="php/validation_avatar.php">
+                                <input type="hidden" name="avatar" value="<?= e($avatar) ?>">
+                                <button class="dropdown-item d-flex align-items-center gap-2<?= ($p['avatar'] ?? '') === $avatar ? ' active' : '' ?>" type="submit">
+                                    <img src="docs/assets/avatars/<?= e($avatar) ?>" alt="" class="rounded-circle" width="40" height="40">
+                                    <span>Avatar <?= $index + 1 ?></span>
+                                    <?php if (($p['avatar'] ?? '') === $avatar): ?>
+                                        <span class="visually-hidden">(actuel)</span>
+                                    <?php endif; ?>
+                                </button>
+                            </form>
+                        <?php endforeach; ?>
+        </div>
+    </div>-->
     
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Importer une image :</label>

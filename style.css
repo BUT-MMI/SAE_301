@@ -17,6 +17,7 @@
 
   --bb-yellow: #FFC107;
   --bb-red: #DC3545;
+  --bb-light-red:#f05b6a;
   --bb-white: #FFFFFF;
 
   --primary-color: #090B10;
@@ -542,6 +543,10 @@ h3,
 
 .bb-text {
   color: var(--accent-color);
+}
+
+.bb-light-red {
+  color: var(--bb-light-red);
 }
 
 .bb-panel {
