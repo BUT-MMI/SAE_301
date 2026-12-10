@@ -74,8 +74,15 @@ require 'php/entete.php';
     </select>
 </div>
 
-    <!--<div class="col-12 col-md-6 mb-3">
+    <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Sélectionner un avatar :</label>
+        <button class="btn btn-light btn-sm rounded-circle dropdown-toggle p-0 position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Changer d'avatar"
+                            style="width: 26px; height: 26px;">
+                    </button>
         <div class="dropdown-menu p-2">
                         <?php foreach (AVATARS as $index => $avatar): ?>
                             <form method="post" action="php/validation_avatar.php">
@@ -90,11 +97,11 @@ require 'php/entete.php';
                             </form>
                         <?php endforeach; ?>
         </div>
-    </div>-->
+    </div>
     
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Importer une image :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
+        <input type="file" accept="image/*" class="import-file primary-dark text-light form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
 
 </div>
