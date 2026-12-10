@@ -39,7 +39,7 @@ require 'php/entete.php';
 
     <div class="col-12 col-md-6">
         <label for="telephone" class="bb-label">Téléphone :</label>
-        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone" required>
+        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone">
     </div>
 
     <div class="col-12 col-md-6">
