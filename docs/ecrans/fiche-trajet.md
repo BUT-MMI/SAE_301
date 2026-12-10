@@ -66,6 +66,6 @@ Conteneur principal positionné à `left: 84px`, `top: 108px`, `w: 1152px`, `h: 
   - **Colonne droite (`.col-12.col-lg-6`)** :
     - Panneau `.bb-panel` `Départ` / `Arrivée` (`.bb-city-title`).
     - Panneau `.bb-panel` horaires (`.bb-time-accent`) + badges (`Régulier`/`Ponctuel`, `Aller-retour`, `vehicule`).
-    - Pastilles `.bb-place-pill` (`1..max(5, $places)`, `.active` sur `$places`, badge `Complet` si `0`).
-    - `Infos` : `.bb-infos-box` (encadré pointillé sur mobile uniquement) listant les **5 préférences** `PREFERENCES` avec `.bb-check-box` (`.is-checked` + `assets/icons/check.svg`).
+    - Pastilles `.bb-day-pill` pour les jours et les places (`1..max(5, $places)`, `.active` sur les jours inclus et le nombre choisi ; badge `Complet` si `0`).
+    - `Infos` : `.bb-infos-box` (encadré pointillé sur mobile uniquement) listant les **5 préférences** `PREFERENCES` avec leurs icônes.
     - Description blanche `.bg-white.text-dark.rounded-2.p-3.border` (`message` + `vehicule`).

@@ -123,7 +123,7 @@ Colonnes clés (incluant `heure_arrivee`, `heure_retour_arrivee` et `masquee`) :
 1. Valide `$_GET['id']` avec `ctype_digit` et charge l'annonce + coordonnées GPS départ/arrivée + infos conducteur.
 2. Construit un lien `$retour_url` sûr à partir de `$_SERVER['HTTP_REFERER']` (uniquement si même hôte et `index.php`, `resultats.php` ou `mes-annonces.php`, sinon `index.php`).
 3. Injecte Leaflet `1.9.4` et `js/carte.js` via `$head_extra` / `$scripts` et sérialise `data-lieux` sur `#carte`.
-4. Affiche le bloc `Départ`/`Arrivée`, les horaires/badges, les pastilles de places `.bb-place-pill`, les 5 préférences `.bb-check-box`, la description et la **Modal `#modalContactConducteur`** (qui respecte `afficher_email` et `afficher_telephone`).
+4. Affiche le bloc `Départ`/`Arrivée`, les horaires/badges, les pastilles de jours et de places `.bb-day-pill`, les 5 préférences avec leurs icônes, la description et la **Modal `#modalContactConducteur`** (qui respecte `afficher_email` et `afficher_telephone`).
 
 ### `mes-annonces.php` & `php/actions_annonce.php`
 

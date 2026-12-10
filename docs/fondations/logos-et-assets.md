@@ -186,7 +186,7 @@ Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" al
 | `assets/icons/arrow-down-up.svg` | Bouton `#btn-inverser` dans `index.php` et `resultats.php` |
 | `assets/icons/calendar4.svg` | Icône champ date/heure sur mobile (`index.php`, `resultats.php`) |
 | `assets/icons/chevron-right.svg` | Bouton rond `.bb-circle-btn` sur les cartes (`index.php`, `resultats.php`, `annonce.php`) |
-| `assets/icons/check.svg` | Case cochée `.bb-check-box.is-checked` sur `annonce.php` |
+| `assets/icons/check.svg` | Indique les jours et places sélectionnés dans les pastilles `.bb-day-pill` de `annonce.php` |
 | `assets/icons/geo-alt-fill.svg` | Option `Ma position` injectée par `js/accueil.js` |
 
 ---

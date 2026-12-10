@@ -28,16 +28,9 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 
 ```css
 :root {
-  --theme-color: #8039E9;
-  --bb-primary: #090B10;
-  --bb-primary-dark: #000000;
-  --bb-primary-light: #4E495B;
   --bb-secondary: #3478F6;
   --bb-secondary-dark: #0758A9;
   --bb-secondary-light: #4BD8FF;
-  --bb-accent: #B08AE8;
-  --bb-accent-dark: #8039E9;
-  --bb-accent-light: #DAC4FB;
 
   --primary-color: #090B10;
   --primary-dark: #000000;
@@ -48,7 +41,6 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
   --accent-light: #DAC4FB;
   --blanc: #FFFFFF;
   --body-base: #68717A;
-  --surface-muted: #D9D9D9;
 
   --font-heading: 'SUSE Mono', monospace;
   --font-body: 'Golos Text', sans-serif;
@@ -85,10 +77,10 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 | Classe | Rôle actuel dans `style.css` | Pages |
 | :--- | :--- | :--- |
 | `.bb-card` | Carte blanche (`--blanc`), `border: 2px solid #3478F6`, `border-radius: 10px`, texte `--body-base` | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
-| `.bb-card-interactive`, `.bb-example-card`, `.bb-trip-card` | Élévation au survol/focus (`translateY(-2px)` + `box-shadow` bleu) | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
+| `.bb-card-interactive`, `.bb-example-card` | Élévation au survol/focus (`translateY(-2px)` + `box-shadow` bleu) | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
 | `.bb-example-card` | `min-height: 167px` (`200px` dès `992px`) | `index.php`, `mes-annonces.php` |
 | `.bb-card-media` | Conteneur média haut des cartes (`height: 120px` mobile, `150px` dès `992px`, `overflow: hidden`) | `index.php`, `mes-annonces.php` |
-| `.bb-card-footer`, `.bb-example-label` | Séparateur supérieur `border-top: 2px solid #3478F6` | `index.php`, `mes-annonces.php` |
+| `.bb-example-label` | Séparateur supérieur `border-top: 2px solid #3478F6` | `index.php`, `mes-annonces.php` |
 | `.bb-card-ribbon`, `.bb-ribbon-ar`, `.bb-ribbon-simple` | Ruban coin supérieur gauche (`Aller-retour · Retour ...` en `#DAC4FB`, `Aller simple` en `#E9ECEF`) | `index.php`, `resultats.php` |
 | `.bb-annonce-itinerary`, `.bb-annonce-depart`, `.bb-annonce-arrivee`, `.bb-annonce-lieu`, `.bb-annonce-heure`, `.bb-annonce-arrow` | Grille CSS 3 colonnes (`minmax(0, 1fr) auto minmax(0, 1fr)`) affichant départ, flèche `→` et arrivée dans `mes-annonces.php` | `mes-annonces.php` |
 | `.bb-annonce-masquee` | Overlay hachuré gris semi-transparent (`::after`, `z-index: 3`, `pointer-events: none`) ; garde `form` au-dessus (`z-index: 4`) avec boutons fond blanc | `mes-annonces.php` |
@@ -98,8 +90,7 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 | Classe | Rôle actuel dans `style.css` | Pages |
 | :--- | :--- | :--- |
 | `.bb-map-box` | Conteneur Leaflet (`height: 276px`, `border: 2px solid #3478F6`, `border-radius: 22px` ; `300px` / `8px` dès `992px`) ; force les tooltips/popups Leaflet en `--primary-color` | `annonce.php` |
-| `.bb-place-pill` (`.active`) | Pastille nombre de places (`1..5+`) ; état actif en `#8039E9` / bordure `#7749F8` | `annonce.php` |
-| `.bb-check-box` (`.is-checked`) | Case à cocher visuelle `16 × 16px` (`#7749F8` quand cochée) | `annonce.php` |
+| `.bb-day-pill` (`.active`) | Pastilles de jours et de places ; état actif en violet | `annonce.php` |
 | `.bb-infos-box` | Cadre pointillé `1px dashed #8039E9` sur mobile (supprimé dès `992px`) | `annonce.php` |
 
 ### Boutons & contrôles
@@ -109,7 +100,6 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 | `.btn-bb-primary` | Surcharge Bootstrap `.btn` (`#B08AE8` → hover/active `#8039E9` → disabled `#DAC4FB` `opacity: 0.55`, `border-radius: 6px`, `font-weight: 600`) | Toutes |
 | `.bb-invert-btn` (`.is-rotated`) | Bouton rond `44 × 44px` violet d'inversion Départ/Arrivée mobile ; icône pivote à `180deg` avec `.is-rotated` | `index.php`, `resultats.php` |
 | `.bb-circle-btn` | Bouton rond `44 × 44px` (`#B08AE8` → `#8039E9`) contenant le chevron blanc | `index.php`, `resultats.php`, `annonce.php` |
-| `.bb-poi-btn` | Style bouton rond POI `40 × 40px` (`#D9D9D9`, hover `#B08AE8` + filtre icône blanc) | *(réservé CSS)* |
 | `.bb-search-submit` | Hauteur `44px` / `max-width: 272px` sur mobile (`48px` / pleine colonne dès `992px`) | `index.php`, `resultats.php` |
 
 ### Formulaire de recherche & autocomplétion (`index.php`, `resultats.php`)
