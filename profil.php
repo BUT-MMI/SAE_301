@@ -33,7 +33,7 @@ require 'php/entete.php';
                             aria-label="Changer d'avatar"
                             style="width: 26px; height: 26px;">
                     </button>
-                    <div class="dropdown-menu p-2">
+                    <div class="dropdown-menu profil-avatar-menu p-2">
                         <?php foreach (AVATARS as $index => $avatar): ?>
                             <form method="post" action="php/validation_avatar.php">
                                 <input type="hidden" name="avatar" value="<?= e($avatar) ?>">

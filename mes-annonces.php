@@ -114,7 +114,7 @@ require 'php/entete.php';
                             </div>
                         <?php endif; ?>
 
-                        <form method="post" action="php/actions_annonce.php" class="position-relative z-2">
+                        <form method="post" action="php/actions_annonce.php" class="position-relative">
                             <input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
                             <div class="d-flex align-items-center justify-content-center gap-5 mb-2">
                                 <?php if ((int)$a['places'] === 0): ?>
