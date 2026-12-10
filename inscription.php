@@ -61,25 +61,20 @@ require 'php/entete.php';
         <label class="bb-label mb-1">Informations complémentaires :</label>
         <!--<div class="dropdown justify-content-between d-flex align-items-center">-->
         <div class="col-12 col-md-6">
-            <label for="formation" class="bb-label">
-        Diplôme :
-    </label>
+
     
-    <select class="form-select" id="formation" name="formation" required>
-        <option value="" selected disabled>Choisir un diplôme</option>
+    <select class="form-select" justify-content-between d-flex align-items-center id="formation" name="formation" required>
+        <option value="" selected disabled>Diplôme</option>
         <option value="MMI">MMI</option>
         <option value="Info">Info</option>
     </select>
 </div>
 
 <!--<div class="dropdown justify-content-between d-flex align-items-center">-->
-        <div>
-            <label for="annee" class="bb-label">
-       Année : 
-    </label>
+
         
-    <select class="form-select" id="anne" name="annee" required>
-        <option value="" selected disabled> choisir une année</option>
+    <select class="form-select" justify-content-between d-flex align-items-center id="anne" name="annee" required>
+        <option value="" selected disabled> Année</option>
         <option value="1">1</option>
         <option value="2">2</option>
         <option value="3">3</option>
