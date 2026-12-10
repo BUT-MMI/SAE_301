@@ -12,6 +12,11 @@ require_once 'config.php';
 $titre = 'Mes annonces';
 $u = exiger_connexion();
 $pdo = getPDO();
+$confirmationAnnonce = $_SESSION['confirmation_annonce'] ?? null;
+unset($_SESSION['confirmation_annonce']);
+if (!in_array($confirmationAnnonce, ['publication', 'modification'], true)) {
+    $confirmationAnnonce = null;
+}
 
 $st = $pdo->prepare('SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
                             l1.latitude AS depart_lat, l1.longitude AS depart_lon,
@@ -37,7 +42,7 @@ if ($annonces) {
 }
 require 'php/entete.php';
 ?>
-<h1 class="monument-grotesk">Mes annonces</h1>
+<h1 class="monument-grotesk mb-4">Mes annonces</h1>
 <?php if (!$annonces): ?>
     <p>Aucune annonce en cours.</p>
 <?php endif; ?>
@@ -82,9 +87,9 @@ require 'php/entete.php';
                         <span class="bb-annonce-heure bb-annonce-heure-arrivee"><?= !empty($a['heure_arrivee']) ? e(substr($a['heure_arrivee'], 0, 5)) : 'À préciser' ?></span>
                     </div>
 
-                    <div class="card-body d-flex flex-column gap-2 p-3">
+                    <div class="card-body d-flex flex-column justify-content-end gap-2 p-3">
                         <?php if (!$a['regulier']): ?>
-                            <div class="fs-5 text-primary text-center mb-2"><?= e($dateTrajetFormatee) ?></div>
+                            <div class="text-primary text-center mb-2"><?= e($dateTrajetFormatee) ?></div>
                             <div class="d-flex justify-content-center">
                                 <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
                             </div>
@@ -141,6 +146,35 @@ require 'php/entete.php';
     </div>
     <hr>
 </div>
+
+<?php if ($confirmationAnnonce !== null): ?>
+    <div class="modal fade" id="modalConfirmationAnnonce" tabindex="-1" aria-labelledby="modalConfirmationAnnonceLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bb-modal">
+                <div class="modal-header border-primary border-opacity-25">
+                    <h2 class="modal-title fs-5" id="modalConfirmationAnnonceLabel">Confirmation</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <?= $confirmationAnnonce === 'modification'
+                        ? 'Votre trajet a bien été modifié.'
+                        : 'Votre trajet a bien été publié.' ?>
+                </div>
+                <div class="modal-footer border-primary border-opacity-25">
+                    <button type="button" class="btn btn-bb-primary" data-bs-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modalElement = document.getElementById('modalConfirmationAnnonce');
+            if (modalElement) {
+                bootstrap.Modal.getOrCreateInstance(modalElement).show();
+            }
+        });
+    </script>
+<?php endif; ?>
 
 <?php if ($annonces): ?>
     <script>

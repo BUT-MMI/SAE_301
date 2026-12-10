@@ -1,3 +1,5 @@
+/* POLICES ---------------------------------------*/
+
 @font-face {
   font-family: 'Monument Grotesk';
   src: url('assets/fonts/MonumentGrotesk-Regular.ttf') format('truetype');
@@ -6,24 +8,16 @@
   font-display: swap;
 }
 
-/* VARIABLES -------------------------------------*/
+/* COULEURS ET VARIABLES BOOTSTRAP ---------------*/
 
 :root {
-  --theme-color: #8039E9;
-  --bb-primary: #090B10;
-  --bb-primary-dark: #000000;
-  --bb-primary-light: #4E495B;
   --bb-secondary: #3478F6;
   --bb-secondary-dark: #0758A9;
   --bb-secondary-light: #4BD8FF;
-  --bb-accent: #B08AE8;
-  --bb-accent-dark: #8039E9;
-  --bb-accent-light: #DAC4FB;
 
   --bb-yellow: #FFC107;
   --bb-red: #DC3545;
   --bb-white: #FFFFFF;
-  --bb-black: #000000;
 
   --primary-color: #090B10;
   --primary-dark: #000000;
@@ -34,7 +28,6 @@
   --accent-light: #DAC4FB;
   --blanc: #FFFFFF;
   --body-base: #68717A;
-  --surface-muted: #D9D9D9;
 
   --font-heading: 'SUSE Mono', monospace;
   --font-body: 'Golos Text', sans-serif;
@@ -49,14 +42,14 @@
   --bs-border-radius: 6px;
 }
 
-/* RESETS --------------------------------------*/
+/* RÉINITIALISATIONS ET LIENS -------------------*/
 
 a {
   color: inherit;
   text-decoration: none;
 }
 
-/* BODY ----------------------------------------*/
+/* BASE COMMUNE DES PAGES -----------------------*/
 
 body {
   background-color: var(--primary-color);
@@ -64,7 +57,7 @@ body {
   font-family: var(--font-body);
 }
 
-/* TITLES --------------------------------------*/
+/* TITRES ---------------------------------------*/
 
 h1,
 .h1 {
@@ -91,7 +84,7 @@ h3,
   font-size: 20px;
 }
 
-/* NAVBAR --------------------------------------*/
+/* EN-TÊTE ET PIED DE PAGE ----------------------*/
 
 .bb-navbar-logo {
   height: 32px;
@@ -115,7 +108,7 @@ h3,
   color: var(--accent-light) !important;
 }
 
-/* CARDS ----------------------------------------*/
+/* CARTES COMMUNES ------------------------------*/
 
 .bb-card {
   background-color: var(--blanc);
@@ -124,28 +117,28 @@ h3,
   color: var(--body-base);
 }
 
+/* Cartes interactives et exemples */
+
 .bb-card-interactive,
-.bb-example-card,
-.bb-trip-card {
+.bb-example-card {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .bb-card-interactive:hover,
 .bb-card-interactive:focus-visible,
 .bb-example-card:hover,
-.bb-example-card:focus-visible,
-.bb-trip-card:hover,
-.bb-trip-card:focus-visible {
+.bb-example-card:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(52, 120, 246, 0.25);
 }
+
+/* Images et pied des cartes exemple */
 
 .bb-card-media {
   height: 120px;
   overflow: hidden;
 }
 
-.bb-card-footer,
 .bb-example-label {
   border-top: 2px solid var(--secondary-color);
 }
@@ -154,7 +147,7 @@ h3,
   min-height: 167px;
 }
 
-/* MES ANNONCES ---------------------------------*/
+/* PAGE « MES ANNONCES » — CARTES ET ACTIONS ----*/
 
 .bb-annonce-itinerary {
   display: grid;
@@ -232,6 +225,10 @@ h3,
   z-index: 4 !important;
 }
 
+/* PAGE « FICHE TRAJET » ------------------------*/
+
+/* Carte et noms des villes */
+
 .bb-map-box {
   position: relative;
   z-index: 0;
@@ -254,24 +251,7 @@ h3,
   line-height: 1.1;
 }
 
-.bb-place-pill {
-  min-width: 34px;
-  padding: 8px 12px;
-  border-radius: 4px;
-  border: 1px solid #E9ECEF;
-  background-color: var(--blanc);
-  color: #6C757D;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 1;
-  text-align: center;
-}
-
-.bb-place-pill.active {
-  background-color: var(--accent-dark);
-  border-color: #7749F8;
-  color: var(--blanc);
-}
+/* Jours et places */
 
 .bb-days-grid {
   display: grid;
@@ -303,22 +283,7 @@ h3,
   font-weight: 600;
 }
 
-.bb-check-box {
-  width: 16px;
-  height: 16px;
-  border-radius: 2px;
-  border: 1px solid #ABB5BE;
-  background-color: var(--blanc);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.bb-check-box.is-checked {
-  background-color: #7749F8;
-  border-color: #7749F8;
-}
+/* Préférences du conducteur */
 
 .bb-infos-box {
   border: 1px dashed var(--accent-dark);
@@ -333,6 +298,8 @@ h3,
 .bb-pref-sign span {
   font-size: 12px;
 }
+
+/* Itinéraire, horaires et badges */
 
 .bb-route-grid {
   display: grid;
@@ -376,13 +343,9 @@ h3,
   color: var(--primary-light);
 }
 
-/* ICON  ----------------------------------------*/
+/* BOUTONS COMMUNS ------------------------------*/
 
-.icon-dropdown {
-  width: 10vw;
-}
-
-/* BOUTONS --------------------------------------*/
+/* Couleurs des boutons */
 
 .btn-bb-primary {
   --bs-btn-bg: var(--accent-color);
@@ -452,25 +415,7 @@ h3,
   font-weight: 600;
 }
 
-.bb-poi-btn {
-  width: 40px;
-  height: 40px;
-  background-color: var(--surface-muted);
-  color: var(--primary-color);
-}
-
-.bb-poi-btn:hover,
-.bb-poi-btn:focus-visible,
-.bb-poi-btn.show {
-  background-color: var(--accent-color);
-  color: var(--blanc);
-}
-
-.bb-poi-btn:hover img,
-.bb-poi-btn:focus-visible img,
-.bb-poi-btn.show img {
-  filter: brightness(0) invert(1);
-}
+/* Inversion du trajet et boutons ronds */
 
 .bb-invert-btn {
   width: 44px;
@@ -514,7 +459,9 @@ h3,
   color: var(--blanc);
 }
 
-/* FORMULAIRES & RECHERCHE ----------------------*/
+/* PAGES « ACCUEIL » ET « RÉSULTATS » — RECHERCHE */
+
+/* Champs de départ, d'arrivée, date et heure */
 
 .bb-itinerary-group,
 .bb-datetime-field {
@@ -545,6 +492,8 @@ h3,
   color: var(--body-base);
   opacity: 0.85;
 }
+
+/* Menus de suggestions et autocomplétion */
 
 .bb-search-panel .dropdown-menu,
 .bb-location-field .dropdown-menu {
@@ -578,12 +527,31 @@ h3,
   white-space: normal;
 }
 
+/* Retour visuel après sélection */
+
 .bb-field-flash {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
-/* PUBLICATION DE TRAJET -------------------------*/
+/* COMPOSANTS COMMUNS — PANNEAUX ET TEXTES ------*/
+
+.bb-label {
+  color: var(--secondary-color);
+}
+
+.bb-text {
+  color: var(--accent-color);
+}
+
+.bb-panel {
+  background-color: var(--primary-dark);
+  border-radius: 8px;
+}
+
+/* PAGES « PUBLIER » ET « MODIFIER » -------------*/
+
+/* Conteneurs des formulaires */
 
 .publier-card {
   height: 100%;
@@ -600,6 +568,8 @@ h3,
 .publier-details-card {
   height: auto;
 }
+
+/* Libellés et champs */
 
 .publier-label {
   display: block;
@@ -644,6 +614,8 @@ h3,
 .publier-card .bb-location-input::placeholder {
   color: #77717d;
 }
+
+/* Choix du trajet, des jours, des places et préférences */
 
 .publier-choice-input,
 .publier-day-input,
@@ -714,6 +686,8 @@ h3,
   border-color: var(--accent-color);
 }
 
+/* Description et horaires de retour */
+
 .publier-description {
   height: 165px;
   min-height: 165px;
@@ -724,18 +698,7 @@ h3,
   min-height: 3.75em;
 }
 
-.bb-label {
-  color: var(--secondary-color);
-}
-
-.bb-text {
-  color: var(--accent-color);
-}
-
-.bb-panel {
-  background-color: var(--primary-dark);
-  border-radius: 8px;
-}
+/* PAGE « RÉSULTATS » — PAGINATION ---------------*/
 
 .bb-pagination .page-link {
   background-color: var(--blanc);
@@ -759,7 +722,7 @@ h3,
   border-color: #E9ECEF;
 }
 
-/* MODALS ---------------------------------------*/
+/* MODALES COMMUNES -----------------------------*/
 
 .modal-content.bb-modal {
   background-color: var(--primary-dark);
@@ -768,9 +731,11 @@ h3,
   border-radius: 10px;
 }
 
-/* MEDIAS-- --------------------------------------*/
+/* ADAPTATION AUX ÉCRANS LARGES -----------------*/
 
 @media (min-width: 992px) {
+
+  /* Titres */
 
   h1,
   .h1 {
@@ -787,6 +752,8 @@ h3,
     font-size: 24px;
   }
 
+  /* En-tête et pied de page */
+
   .bb-navbar-logo {
     height: 38px;
   }
@@ -794,6 +761,8 @@ h3,
   .bb-footer-logo {
     height: 34px;
   }
+
+  /* Recherche */
 
   .bb-search-panel {
     background-color: var(--primary-dark);
@@ -819,10 +788,18 @@ h3,
     border-bottom: 0;
   }
 
+  /* Publication et modification */
+
+  .publier-card .bb-location-depart {
+    border-bottom: 0;
+  }
+
   .bb-search-submit {
     height: 48px;
     max-width: none;
   }
+
+  /* Cartes, résultats et fiche trajet */
 
   .bb-example-card {
     min-height: 200px;
@@ -854,11 +831,5 @@ h3,
 @media (min-width: 1200px) {
   .bb-container {
     max-width: 1152px;
-  }
-}
-
-@media (min-width: 992px) {
-  .publier-card .bb-location-depart {
-    border-bottom: 0;
   }
 }
