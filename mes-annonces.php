@@ -42,7 +42,7 @@ if ($annonces) {
 }
 require 'php/entete.php';
 ?>
-<h1 class="monument-grotesk">Mes annonces</h1>
+<h1 class="monument-grotesk mb-4">Mes annonces</h1>
 <?php if (!$annonces): ?>
     <p>Aucune annonce en cours.</p>
 <?php endif; ?>

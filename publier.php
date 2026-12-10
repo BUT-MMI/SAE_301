@@ -121,7 +121,7 @@ $jours_reguliers = array_intersect_key($noms_jours, array_flip(JOURS));
 
 require 'php/entete.php';
 ?>
-<h1><?= $d['id_annonce'] ? "Modifier l'annonce" : 'Proposer un trajet' ?></h1>
+<h1 class="mb-4"><?= $d['id_annonce'] ? "Modifier l'annonce" : 'Proposer un trajet' ?></h1>
 <?php if ($d['id_annonce']): ?>
     <div class="mb-3">
         <a href="mes-annonces.php" class="text-white text-decoration-none d-inline-flex align-items-center gap-1">&lsaquo; Retour</a>
