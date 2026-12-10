@@ -24,7 +24,7 @@ require 'php/entete.php';
 
         <div class="bg-white card text-dark mb-3">
             <div class="card-body d-flex align-items-center gap-3">
-                <span class="badge rounded-circle bg-primary fs-5 p-3">L</span>
+                <img src="assets/img/<?= e($p['avatar']) ?>" alt="Avatar" class="rounded-circle" width="70" height="80">
                 <div>
                     <h2 class="h6 mb-1"><?= e($p['prenom'] . ' ' . $p['nom']) ?></h2>
                     <a href="mes-annonces.php" class="text-decoration-none text-secondary small">Voir mes annonces</a>
@@ -33,8 +33,14 @@ require 'php/entete.php';
         </div>
 
         <div class="list-group">
-            <a href="informations.php" class="bg-white list-group-item list-group-item-action">⚙ Modifiez vos informations</a>
-            <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">👤 Modifiez vos préférences</a>
+            <a href="informations.php" class="bg-white list-group-item list-group-item-action d-flex align-items-center">
+                <img src="docs/assets/logo/icone_parametre.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <span>Modifiez vos information -></span>
+            </a>
+            <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">
+                <img src="docs/assets/logo/user_icon.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <span>Modifiez vos préférences -></span>
+            </a>
         </div>
     </div>
 </div>
