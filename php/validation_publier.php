@@ -90,20 +90,7 @@ if ($idAnnonce) {
     $st = $pdo->prepare("INSERT INTO annonces ($cols) VALUES ($vals)");
     $st->execute($params);
 }
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Annonce enregistrée</title>
-</head>
-<body>
-    <h1>Votre annonce a bien été enregistrée !</h1>
-    <p>
-        <a href="../index.php">Retour à l'accueil</a>
-    </p>
-    <p>
-        <a href="../mes-annonces.php">Voir mes annonces</a>
-    </p>
-</body>
-</html>
+
+$_SESSION['confirmation_annonce'] = $idAnnonce ? 'modification' : 'publication';
+header('Location: ../mes-annonces.php');
+exit;

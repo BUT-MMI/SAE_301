@@ -72,6 +72,26 @@
     </div>
 </div>
 
+<?php if (!empty($utilisateur ?? null)): ?>
+<div class="modal fade" id="modalDeconnexion" tabindex="-1" aria-labelledby="modalDeconnexionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bb-modal">
+            <div class="modal-header border-primary border-opacity-25">
+                <h5 class="modal-title" id="modalDeconnexionLabel">Déconnexion</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Voulez-vous vraiment vous déconnecter ?</p>
+            </div>
+            <div class="modal-footer border-primary border-opacity-25">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Annuler</button>
+                <a href="php/deconnexion.php" class="btn btn-danger">Se déconnecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <script src="bootstrap/js/bootstrap.bundle.min.js"></script>
 <?php if (!empty($scripts) && is_array($scripts)): ?>
     <?php foreach ($scripts as $script): ?>

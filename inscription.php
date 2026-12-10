@@ -23,60 +23,67 @@ require 'php/entete.php';
     <div class="container">
     <div class="row justify-content-center g-3">
     <div class="col-12 col-md-6">
-        <label class="bb-label">Prénom :</label>
+        <label for="prenom" class="bb-label">Prénom :</label>
         <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="bb-label">Nom :</label>
+        <label for="nom" class="bb-label">Nom :</label>
         <input type="text" class="bg-white text-dark form-control" id="nom" placeholder="Nom" name="nom" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="bb-label">Votre Email :</label>
+        <label for="email" class="bb-label">Votre Email :</label>
         <input type="email" class="bg-white text-dark form-control" id="email" placeholder="exemple@etu.univ-amu.fr" name="email" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="bb-label">Téléphone :</label>
-        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone" required>
+        <label for="telephone" class="bb-label">Téléphone :</label>
+        <input type="tel" class="bg-white text-dark form-control" id="telephone" placeholder="Numéro de téléphone" name="telephone">
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="bb-label">Votre mot de passe :</label>
+        <label for="motdepasse" class="bb-label">Votre mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe (6 caractères min)" name="mot_de_passe" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label class="bb-label">Confirmer mot de passe :</label>
-        <input type="ConfirmerMdp" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
+        <label for="motdepasse" class="bb-label">Confirmer mot de passe :</label>
+        <input type="password" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
 
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Image de profil :</label>
-        <input type="ImporterUnFichier" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier" required>
+        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
     
     <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto justify-content-between align-items-center">
         <label class="bb-label mb-1">Informations complémentaires :</label>
-        <div class="dropdown justify-content-between d-flex align-items-center">
-            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        Diplôme : </button>
-        <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-        
-            <li><a class="dropdown-item" href="#">MMI</a></li>
-            <li><a class="dropdown-item" href="#">Info</a></li>
-        </div>
+        <!--<div class="dropdown justify-content-between d-flex align-items-center">-->
+        <div class="col-12 col-md-6">
+            <label for="formation" class="bb-label">
+        Diplôme :
+    </label>
+    
+    <select class="form-select" id="formation" name="formation" required>
+        <option value="" selected disabled>Choisir un diplôme</option>
+        <option value="MMI">MMI</option>
+        <option value="Info">Info</option>
+    </select>
+</div>
 
-<div class="dropdown justify-content-between d-flex align-items-center">
-            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-       Année : </button>
-        <ul class="dropdown-menu">
+<!--<div class="dropdown justify-content-between d-flex align-items-center">-->
+        <div>
+            <label for="annee" class="bb-label">
+       Année : 
+    </label>
         
-            <li><a class="dropdown-item" href="#">1</a></li>
-            <li><a class="dropdown-item" href="#">2</a></li>
-            <li><a class="dropdown-item" href="#">3</a></li>
-        </ul>
+    <select class="form-select" id="anne" name="annee" required>
+        <option value="" selected disabled> choisir une année</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+    </select>
 </div>
     </div>
 </div>

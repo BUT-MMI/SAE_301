@@ -44,7 +44,7 @@ $page = basename($_SERVER['PHP_SELF']);
                     </li>
                     <?php if ($utilisateur): ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="php/deconnexion.php">Déconnexion (<?= e($utilisateur['prenom']) ?>)</a>
+                            <a class="nav-link" href="php/deconnexion.php" data-bs-toggle="modal" data-bs-target="#modalDeconnexion">Déconnexion</a>
                         </li>
                     <?php else: ?>
                         <li class="nav-item">
@@ -79,7 +79,7 @@ $page = basename($_SERVER['PHP_SELF']);
         <a class="nav-link text-white py-1" href="#" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#modalContact">Contact</a>
         <?php if ($utilisateur): ?>
             <hr class="border-secondary border-opacity-50 my-2">
-            <a class="nav-link text-danger py-1" href="php/deconnexion.php">Déconnexion</a>
+            <a class="nav-link text-danger py-1" href="php/deconnexion.php" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#modalDeconnexion">Déconnexion</a>
         <?php else: ?>
             <a class="nav-link text-white py-1" href="inscription.php">Inscription</a>
         <?php endif; ?>
