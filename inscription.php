@@ -51,36 +51,36 @@ require 'php/entete.php';
         <label for="motdepasse" class="bb-label">Confirmer mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
-
-    <div class="col-12 col-md-6 mb-3">
-        <label class="bb-label">Image de profil :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
-    </div>
     
-    <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto justify-content-between align-items-center">
-        <label class="bb-label mb-1">Informations complémentaires :</label>
-        <!--<div class="dropdown justify-content-between d-flex align-items-center">-->
-        <div class="col-12 col-md-6">
-
-    
-    <select class="form-select" justify-content-between d-flex align-items-center id="formation" name="formation" required>
-        <option value="" selected disabled>Diplôme</option>
+    <div class="col-12 col-md-6">
+        <label for="formation" class="bb-label">Diplôme :</label>
+    <select class="form-select" id="formation" name="formation" required>
+        <option value="" selected disabled hidden>Diplôme</option>
         <option value="MMI">MMI</option>
         <option value="Info">Info</option>
     </select>
 </div>
 
-<!--<div class="dropdown justify-content-between d-flex align-items-center">-->
-
-        
-    <select class="form-select" justify-content-between d-flex align-items-center id="anne" name="annee" required>
-        <option value="" selected disabled> Année</option>
+    <div class="col-12 col-md-6">
+        <label for="annee" class="bb-label">Année :</label>
+    <select class="form-select" id="annee" name="annee" required>
+        <option value="" selected disabled hidden> Année</option>
         <option value="1">1</option>
         <option value="2">2</option>
         <option value="3">3</option>
     </select>
 </div>
+
+    <div class="col-12 col-md-6 mb-3">
+        <label class="bb-label">Sélectionner un avatar :</label>
+        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
+    
+    <div class="col-12 col-md-6 mb-3">
+        <label class="bb-label">Importer une image :</label>
+        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
+    </div>
+
 </div>
 </div>
 </div>
