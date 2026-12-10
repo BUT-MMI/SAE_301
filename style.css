@@ -527,6 +527,32 @@ h3,
   white-space: normal;
 }
 
+.profil-avatar-menu {
+  --bs-dropdown-bg: #fff;
+  --bs-dropdown-color: #212529;
+  --bs-dropdown-link-color: #212529;
+  --bs-dropdown-link-active-color: #212529;
+  --bs-dropdown-link-active-bg: #e9ecef;
+}
+
+.profil-avatar-menu .dropdown-item.active,
+.profil-avatar-menu .dropdown-item:active {
+  color: #212529;
+  background-color: #e9ecef;
+}
+
+.profil-avatar-menu .dropdown-item:hover,
+.profil-avatar-menu .dropdown-item:focus {
+  color: #212529;
+  background-color: #f1f3f5;
+}
+
+.profil-avatar-menu .dropdown-item img {
+  flex-shrink: 0;
+  opacity: 1;
+  object-fit: cover;
+}
+
 /* Retour visuel après sélection */
 
 .bb-field-flash {
