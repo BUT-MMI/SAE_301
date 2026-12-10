@@ -45,10 +45,14 @@ require 'php/entete.php';
                     <input class="bg-white text-dark form-control" type="tel" id="telephone" name="telephone" value="<?= e($p['telephone'] ?? '') ?>">
                 </div>
                 <div class="col-12 col-md-6">
+                    <label for="vehicule" class="form-label bb-label mb-1">Véhicule :</label>
+                    <input class="bg-white text-dark form-control" type="text" id="vehicule" name="vehicule" maxlength="100" value="<?= e($p['vehicule'] ?? '') ?>" placeholder="Ex. voiture électrique">
+                </div>
+                <div class="col-12 col-md-6">
                     <label for="email" class="form-label bb-label mb-1">Email :</label>
                     <input class="bg-white text-dark form-control" type="email" id="email" name="email" value="<?= e($p['email'] ?? '') ?>" required>
                 </div>
-                <div class="col-12">
+                <div class="col-12 col-md-6">
                     <label for="motdepasse" class="form-label bb-label mb-1">Mot de passe :</label>
                     <input class="bg-white text-dark form-control" type="password" id="motdepasse" name="motdepasse" autocomplete="new-password" placeholder="Laisser vide pour ne pas changer">
                 </div>
