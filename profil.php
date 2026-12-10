@@ -60,7 +60,7 @@ require 'php/entete.php';
         <form method="post" action="php/validation_preferences.php">
             <div class="bb-search-panel">
                 <fieldset class="mb-4">
-                    <legend class="h3 mb-3">Autorisés</legend>
+                    <legend class="h3 mb-3">Préférences</legend>
                     <div class="d-flex flex-wrap column-gap-4 column-gap-lg-5 row-gap-2">
                         <?php foreach (PREFERENCES as $cle => $libelle): ?>
                             <div class="form-check mb-0">
