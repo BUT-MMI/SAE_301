@@ -257,7 +257,7 @@ if (isset($_SESSION['erreurs'])) {
                 <h2 id="titre-details" class="mb-4">Détails du trajet</h2>
 
                 <fieldset class="mb-4">
-                    <legend class="publier-label">Autorisés</legend>
+                    <legend class="publier-label">Préférences</legend>
                     <div class="row g-2">
                         <?php foreach (PREFERENCES as $cle => $libelle): ?>
                             <div class="col-6">
