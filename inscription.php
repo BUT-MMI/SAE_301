@@ -54,7 +54,7 @@ require 'php/entete.php';
 
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Image de profil :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier" required>
+        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
     
     <div class="dropdown_inscription col-12 col-md-6 mb-3 mx-auto justify-content-between align-items-center">
