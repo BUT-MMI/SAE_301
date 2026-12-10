@@ -24,13 +24,42 @@ require 'php/entete.php';
 
         <div class="bg-white card text-dark mb-3">
             <div class="card-body d-flex align-items-center gap-3">
-                <img src="assets/img/<?= e($p['avatar']) ?>" alt="Avatar" class="rounded-circle" width="70" height="80">
+                <div class="dropdown position-relative flex-shrink-0">
+                    <img src="assets/img/<?= e($p['avatar']) ?>" alt="Avatar" class="rounded-circle" width="70" height="70">
+                    <button class="btn btn-light btn-sm rounded-circle dropdown-toggle p-0 position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Changer d'avatar"
+                            style="width: 26px; height: 26px;">
+                    </button>
+                    <div class="dropdown-menu p-2">
+                        <?php foreach (AVATARS as $index => $avatar): ?>
+                            <form method="post" action="php/validation_avatar.php">
+                                <input type="hidden" name="avatar" value="<?= e($avatar) ?>">
+                                <button class="dropdown-item d-flex align-items-center gap-2<?= ($p['avatar'] ?? '') === $avatar ? ' active' : '' ?>" type="submit">
+                                    <img src="docs/assets/avatars/<?= e($avatar) ?>" alt="" class="rounded-circle" width="40" height="40">
+                                    <span>Avatar <?= $index + 1 ?></span>
+                                    <?php if (($p['avatar'] ?? '') === $avatar): ?>
+                                        <span class="visually-hidden">(actuel)</span>
+                                    <?php endif; ?>
+                                </button>
+                            </form>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
                 <div>
                     <h2 class="h6 mb-1"><?= e($p['prenom'] . ' ' . $p['nom']) ?></h2>
                     <a href="mes-annonces.php" class="text-decoration-none text-secondary small">Voir mes annonces</a>
                 </div>
             </div>
         </div>
+
+        <?php if (isset($_GET['avatar_ok'])): ?>
+            <p class="alert alert-success py-2" role="status">Avatar mis à jour.</p>
+        <?php elseif (isset($_GET['avatar_erreur'])): ?>
+            <p class="alert alert-danger py-2" role="alert">Impossible de mettre à jour l'avatar. Réessayez.</p>
+        <?php endif; ?>
 
         <div class="list-group">
             <a href="informations.php" class="bg-white list-group-item list-group-item-action d-flex align-items-center">
@@ -95,5 +124,4 @@ require 'php/entete.php';
 </div>
 </div>
 
-<script src="bootstrap/js/bootstrap.bundle.min.js"></script>
 <?php require 'php/pied.php'; ?>
