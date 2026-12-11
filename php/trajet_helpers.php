@@ -270,6 +270,99 @@ function bb_afficher_toggles_preferences(array $row): void {
 }
 
 /**
+ * Génère une expression SQL Haversine (en km) avec des marqueurs PDO uniques.
+ */
+function bb_sql_haversine(string $colLat, string $colLon, string $prefix, float $lat, float $lon, array &$params): string {
+    $params[':' . $prefix . 'lat1'] = $lat;
+    $params[':' . $prefix . 'lat2'] = $lat;
+    $params[':' . $prefix . 'lon1'] = $lon;
+    return "(6371 * 2 * ASIN(SQRT(LEAST(1,
+        POW(SIN(RADIANS($colLat - :{$prefix}lat1) / 2), 2) +
+        COS(RADIANS(:{$prefix}lat2)) * COS(RADIANS($colLat)) *
+        POW(SIN(RADIANS($colLon - :{$prefix}lon1) / 2), 2)
+    ))))";
+}
+
+/**
+ * Indique si une annonce est expirée par rapport à la date du jour.
+ */
+function bb_est_annonce_passee(array $r): bool {
+    $aujourdhui = date('Y-m-d');
+    if (!empty($r['regulier'])) {
+        return !empty($r['date_fin']) && $r['date_fin'] < $aujourdhui;
+    }
+    return !empty($r['date']) && $r['date'] < $aujourdhui;
+}
+
+/**
+ * Affiche le bloc commun Départ / Arrivée + bouton d'inversion pour index.php et resultats.php.
+ */
+function bb_afficher_champs_itineraire(array $champs, bool $desktopSideBySide = true): void {
+    $colClass = $desktopSideBySide ? 'col-12 col-lg-6' : 'col-12';
+    $rowGap = $desktopSideBySide ? 'g-0 g-lg-3 align-items-center align-items-lg-end' : 'g-0 g-lg-3';
+    $groupAlign = $desktopSideBySide ? 'align-items-center align-items-lg-end' : 'align-items-center';
+    ?>
+    <div class="bb-itinerary-group d-flex <?= $groupAlign ?> gap-2 px-3 py-1 px-lg-0 py-lg-0">
+        <div class="row <?= $rowGap ?> flex-grow-1">
+            <!-- Départ -->
+            <div class="<?= $colClass ?>">
+                <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
+                <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center px-lg-3 pb-1 pb-lg-0 mb-1 mb-lg-0">
+                    <input type="hidden" name="depart_id" id="depart_id" value="<?= e($champs['depart_id'] ?? '') ?>">
+                    <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($champs['depart_lat'] ?? '') ?>">
+                    <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($champs['depart_lon'] ?? '') ?>">
+                    <input type="text"
+                           class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
+                           name="depart_libelle"
+                           id="depart_libelle"
+                           autocomplete="off"
+                           role="combobox"
+                           aria-autocomplete="list"
+                           aria-expanded="false"
+                           aria-controls="suggestions-depart"
+                           placeholder="Point de départ"
+                           aria-label="Point de départ"
+                           value="<?= e($champs['depart_val'] ?? '') ?>">
+                    <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" role="listbox" aria-label="Suggestions de départ"></ul>
+                </div>
+            </div>
+
+            <!-- Arrivée -->
+            <div class="<?= $colClass ?>">
+                <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
+                <div class="bb-location-field position-relative d-flex align-items-center px-lg-3">
+                    <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($champs['arrivee_id'] ?? '') ?>">
+                    <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($champs['arrivee_lat'] ?? '') ?>">
+                    <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($champs['arrivee_lon'] ?? '') ?>">
+                    <input type="text"
+                           class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
+                           name="arrivee_libelle"
+                           id="arrivee_libelle"
+                           autocomplete="off"
+                           role="combobox"
+                           aria-autocomplete="list"
+                           aria-expanded="false"
+                           aria-controls="suggestions-arrivee"
+                           placeholder="Point d'arrivée"
+                           aria-label="Point d'arrivée"
+                           value="<?= e($champs['arrivee_val'] ?? '') ?>">
+                    <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" role="listbox" aria-label="Suggestions d'arrivée"></ul>
+                </div>
+            </div>
+        </div>
+
+        <button type="button"
+                class="btn rounded-circle border-0 p-0 d-inline-flex align-items-center justify-content-center flex-shrink-0 bb-invert-btn bb-invert-btn-desktop"
+                id="btn-inverser"
+                aria-label="Inverser départ et arrivée"
+                title="Inverser départ et arrivée">
+            <img src="assets/icons/arrow-down-up.svg" alt="" width="20" height="20" aria-hidden="true">
+        </button>
+    </div>
+    <?php
+}
+
+/**
  * Affiche une carte de trajet cliquable (utilisée sur index.php, resultats.php et contact.php).
  *
  * @param array $r Ligne SQL de l'annonce (jointe avec lieux l1/l2 et éventuellement utilisateurs)
@@ -277,18 +370,21 @@ function bb_afficher_toggles_preferences(array $row): void {
  *   - 'conducteur' (array) : profil conducteur si absent de $r (cas de contact.php)
  *   - 'afficher_dist_depart' (bool) : affiche le badge de proximité sous le départ
  *   - 'afficher_dist_arrivee' (bool) : affiche le badge de proximité sous l'arrivée
+ *   - 'signaler_passe' (bool) : affiche un badge « Passé » si la date est dépassée
  */
 function bb_afficher_carte_trajet(array $r, array $options = []): void {
     $conducteur = $options['conducteur'] ?? $r;
     $afficher_dist_depart = !empty($options['afficher_dist_depart']);
     $afficher_dist_arrivee = !empty($options['afficher_dist_arrivee']);
+    $est_passe = !empty($options['signaler_passe']) && bb_est_annonce_passee($r);
     $dist_dep = (float)($r['dist_depart'] ?? 0);
     $dist_arr = (float)($r['dist_arrivee'] ?? 0);
     $horaires = bb_calculer_horaires_trajet($r);
+    $avatarSrc = avatar_url($conducteur['avatar'] ?? null);
     ?>
-    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
+    <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none<?= $est_passe ? ' opacity-75' : '' ?>">
         <!-- Bandeau supérieur : indique immédiatement Aller simple ou Aller-retour avec ses horaires -->
-        <div>
+        <div class="d-flex align-items-center justify-content-between gap-2">
             <?php if ($r['aller_retour']): ?>
                 <span class="bb-card-ribbon bb-ribbon-ar">
                     Aller-retour &middot; Retour <?= e(substr((string)$r['heure_retour'], 0, 5)) ?><?php if (!empty($r['heure_retour_arrivee'])): ?> &middot; Arrivée <?= e(substr((string)$r['heure_retour_arrivee'], 0, 5)) ?><?php endif; ?>
@@ -296,12 +392,15 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
             <?php else: ?>
                 <span class="bb-card-ribbon bb-ribbon-simple">Aller simple</span>
             <?php endif; ?>
+            <?php if ($est_passe): ?>
+                <span class="badge rounded-pill text-bg-secondary me-2">Passé</span>
+            <?php endif; ?>
         </div>
 
         <!-- Corps flex de la carte : avatar desktop à gauche, grille responsive au centre, chevron à droite -->
         <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
             <!-- Avatar grand format affiché uniquement sur desktop (sur mobile, une version compacte est en bas) -->
-            <img src="assets/img/<?= e($conducteur['avatar']) ?>"
+            <img src="<?= e($avatarSrc) ?>"
                  alt="<?= e($conducteur['prenom']) ?>"
                  width="44"
                  height="44"
@@ -385,7 +484,7 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                 <!-- Colonne Conducteur : ligne compacte en bas sur mobile (avatar 24px + texte en 1 ligne), colonne gauche sur desktop -->
                 <div class="col-12 col-lg-2 order-3 order-lg-1">
                     <div class="bb-card-driver-row d-flex align-items-center gap-2 pt-1 mt-1 d-lg-block pt-lg-0 mt-lg-0">
-                        <img src="assets/img/<?= e($conducteur['avatar']) ?>"
+                        <img src="<?= e($avatarSrc) ?>"
                              alt=""
                              width="24"
                              height="24"

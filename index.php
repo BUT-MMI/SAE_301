@@ -7,11 +7,9 @@
  * 2. Les 4 raccourcis « Exemples de trajet » (IUT, Resto U, Gare, Centre-ville)
  * 3. Les 10 derniers trajets publiés à venir (via bb_afficher_carte_trajet)
  */
-require_once 'secret.php';
 require_once 'config.php';
 require_once 'php/trajet_helpers.php';
 
-// Titre de la page, utilisé dans php/entete.php
 $titre = 'BlaBlamU - Accueil';
 $u = utilisateur_connecte();
 $pdo = getPDO();
@@ -48,7 +46,7 @@ if ($arrivee_val === '' && ctype_digit((string)$d['arrivee_id'])) {
 $exemples = [
     ['id' => 1, 'libelle' => 'IUT', 'titre' => 'IUT', 'image' => 'assets/img/bb_iut.jpg', 'icone' => 'assets/img/graduation-cap-solid-full.svg'],
     ['id' => 4, 'libelle' => 'Resto U', 'titre' => 'Resto Universitaire', 'image' => 'assets/img/bb_ru.jpg', 'icone' => 'assets/img/bowl-food-solid-full.svg'],
-    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'image' => 'assets/img/bb_gare.png', 'icone' => 'assets/img/train-solid-full.svg'],
+    ['id' => 2, 'libelle' => 'Gare', 'titre' => 'Gare', 'image' => 'assets/img/bb_gare.jpg', 'icone' => 'assets/img/train-solid-full.svg'],
     ['id' => 3, 'libelle' => 'Centre-ville', 'titre' => 'Centre Ville', 'image' => 'assets/img/bb_centre_ville.jpg', 'icone' => 'assets/img/map-regular-full.svg'],
 ];
 
@@ -71,7 +69,7 @@ $sql = "SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
 $resultats = $pdo->query($sql)->fetchAll();
 
 // Chargé dans php/pied.php avec cache-busting automatique (?v=filemtime)
-$scripts = ['js/accueil.js'];
+$scripts = ['js/trajet-utils.js', 'js/accueil.js'];
 
 require 'php/entete.php';
 ?>
@@ -81,79 +79,24 @@ require 'php/entete.php';
 <!-- Formulaire de recherche : `data-lieux` fournit le JSON des points enregistrés à js/accueil.js -->
 <form method="get" action="resultats.php" id="form-recherche" class="mb-5" data-lieux="<?= $lieux_json ?>">
     <div class="bb-search-panel">
-        <!--
-            Grille principale du bandeau de recherche :
-            - Mobile (< lg) : champs empilés verticalement
-            - Desktop (lg+) : 1 seule ligne alignée en bas (`align-items-end`) : Itinéraire (6/12) + Date/Heure (3/12) + Bouton (3/12)
-        -->
         <div class="row g-3 align-items-end">
-            <!-- Bloc Itinéraire : conteneur blanc unique bordé sur mobile, deux champs distincts sur desktop -->
+            <!-- Bloc Itinéraire -->
             <div class="col-12 col-lg-6">
-                <div class="bb-itinerary-group d-flex d-lg-block align-items-center gap-2 px-3 py-1 px-lg-0 py-lg-0">
-                    <!-- Sous-grille Départ / Arrivée : empilée en mobile (g-0), côte à côte sur desktop (col-lg-6, g-lg-3) -->
-                    <div class="row g-0 g-lg-3 align-items-center align-items-lg-end flex-grow-1">
-                        <!-- Départ -->
-                        <div class="col-12 col-lg-6">
-                            <!-- Libellé visible uniquement sur desktop (sur mobile, le placeholder suffit) -->
-                            <label for="depart_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point de départ</label>
-                            <div class="bb-location-field bb-location-depart position-relative d-flex align-items-center px-lg-3 pb-1 pb-lg-0 mb-1 mb-lg-0">
-                                <!-- Champs cachés renseignés par js/accueil.js (POI, BDD, API IGN ou Ma position) -->
-                                <input type="hidden" name="depart_id" id="depart_id" value="<?= e($d['depart_id']) ?>">
-                                <input type="hidden" name="depart_lat" id="depart_lat" value="<?= e($d['depart_lat']) ?>">
-                                <input type="hidden" name="depart_lon" id="depart_lon" value="<?= e($d['depart_lon']) ?>">
-                                <!-- Attributs ARIA combobox/listbox pilotés par js/accueil.js pour la navigation clavier -->
-                                <input type="text"
-                                       class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
-                                       name="depart_libelle"
-                                       id="depart_libelle"
-                                       autocomplete="off"
-                                       role="combobox"
-                                       aria-autocomplete="list"
-                                       aria-expanded="false"
-                                       aria-controls="suggestions-depart"
-                                       placeholder="Point de départ"
-                                       aria-label="Point de départ"
-                                       value="<?= e($depart_val) ?>">
-                                <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-depart" role="listbox" aria-label="Suggestions de départ"></ul>
-                            </div>
-                        </div>
-
-                        <!-- Arrivée -->
-                        <div class="col-12 col-lg-6">
-                            <label for="arrivee_libelle" class="form-label bb-label d-none d-lg-block mb-1">Point d'arrivée</label>
-                            <div class="bb-location-field position-relative d-flex align-items-center px-lg-3">
-                                <input type="hidden" name="arrivee_id" id="arrivee_id" value="<?= e($d['arrivee_id']) ?>">
-                                <input type="hidden" name="arrivee_lat" id="arrivee_lat" value="<?= e($d['arrivee_lat']) ?>">
-                                <input type="hidden" name="arrivee_lon" id="arrivee_lon" value="<?= e($d['arrivee_lon']) ?>">
-                                <input type="text"
-                                       class="form-control border-0 shadow-none bg-transparent px-0 bb-location-input"
-                                       name="arrivee_libelle"
-                                       id="arrivee_libelle"
-                                       autocomplete="off"
-                                       role="combobox"
-                                       aria-autocomplete="list"
-                                       aria-expanded="false"
-                                       aria-controls="suggestions-arrivee"
-                                       placeholder="Point d'arrivée"
-                                       aria-label="Point d'arrivée"
-                                       value="<?= e($arrivee_val) ?>">
-                                <ul class="dropdown-menu w-100 bb-autocomplete-menu" id="suggestions-arrivee" role="listbox" aria-label="Suggestions d'arrivée"></ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bouton d'inversion affiché uniquement sur mobile à droite du bloc itinéraire -->
-                    <button type="button"
-                            class="btn rounded-circle border-0 p-0 d-inline-flex d-lg-none align-items-center justify-content-center flex-shrink-0 bb-invert-btn"
-                            id="btn-inverser"
-                            aria-label="Inverser départ et arrivée"
-                            title="Inverser départ et arrivée">
-                        <img src="assets/icons/arrow-down-up.svg" alt="" width="20" height="20" aria-hidden="true">
-                    </button>
-                </div>
+                <?php
+                bb_afficher_champs_itineraire([
+                    'depart_id' => $d['depart_id'],
+                    'depart_lat' => $d['depart_lat'],
+                    'depart_lon' => $d['depart_lon'],
+                    'depart_val' => $depart_val,
+                    'arrivee_id' => $d['arrivee_id'],
+                    'arrivee_lat' => $d['arrivee_lat'],
+                    'arrivee_lon' => $d['arrivee_lon'],
+                    'arrivee_val' => $arrivee_val,
+                ], true);
+                ?>
             </div>
 
-            <!-- Date et heure (centré sur tablette/mobile via mx-auto, aligné à gauche en lg+ via mx-lg-0) -->
+            <!-- Date et heure -->
             <div class="col-12 col-sm-8 mx-auto col-lg-3 mx-lg-0">
                 <label for="date" class="form-label bb-label d-none d-lg-block mb-1">Partir :</label>
                 <div class="bb-datetime-field d-flex align-items-center gap-1 px-2">
@@ -179,16 +122,14 @@ require 'php/entete.php';
             </div>
         </div>
     </div>
-
 </form>
 
-<!-- Section Exemples de trajet : grille 2x2 sur mobile (`row-cols-2`) passant à 4 colonnes sur desktop (`row-cols-lg-4`) -->
+<!-- Section Exemples de trajet -->
 <section aria-labelledby="titre-exemples" class="mb-5">
     <h2 id="titre-exemples" class="mb-3">Exemples de trajet</h2>
     <div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">
         <?php foreach ($exemples as $ex): ?>
             <div class="col">
-                <!-- Bouton carte intercepté par js/accueil.js pour préremplir la destination -->
                 <button type="button"
                         class="card bb-card bb-card-interactive bb-example-card p-0 text-start w-100 h-100 overflow-hidden d-flex flex-column"
                         data-example-poi-id="<?= (int)$ex['id'] ?>"
@@ -214,7 +155,6 @@ require 'php/entete.php';
             Aucun trajet publié pour le moment.
         </div>
     <?php else: ?>
-        <!-- Stack vertical Bootstrap (`vstack`) rendant chaque carte via le composant partagé -->
         <div class="vstack gap-2">
             <?php foreach ($resultats as $r): ?>
                 <?php bb_afficher_carte_trajet($r); ?>

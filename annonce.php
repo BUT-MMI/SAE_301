@@ -9,7 +9,6 @@
  * - Les 5 panneaux de préférences SVG (assets/img/pref-*.svg)
  * - La carte conducteur avec coordonnées (réservées aux utilisateurs connectés) et lien vers contact.php
  */
-require_once 'secret.php';
 require_once 'config.php';
 require_once 'php/trajet_helpers.php';
 
@@ -48,22 +47,11 @@ if ($id > 0) {
 // Lien de retour sécurisé vers la page précédente :
 // - Vérifie que le Referer appartient au même hôte et correspond à une page connue (anti Open Redirect)
 // - Ignore contact.php?annonce=<id> afin d'éviter une boucle infinie Fiche trajet <-> Contact
-$retour_url = 'index.php';
-if (!empty($_SERVER['HTTP_REFERER'])) {
-    $ref = parse_url($_SERVER['HTTP_REFERER']);
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    $path = $ref['path'] ?? '';
-    if (($ref['host'] ?? '') === $host && preg_match('#/(index|resultats|mes-annonces|contact)\.php$#', $path)) {
-        $base = basename($path);
-        $q_ref = [];
-        if (!empty($ref['query'])) {
-            parse_str($ref['query'], $q_ref);
-        }
-        if (!($base === 'contact.php' && (int)($q_ref['annonce'] ?? 0) === $id)) {
-            $retour_url = $base . (!empty($ref['query']) ? '?' . $ref['query'] : '');
-        }
-    }
-}
+$retour_url = retour_interne_securise(
+    ['index.php', 'resultats.php', 'mes-annonces.php', 'contact.php'],
+    'index.php',
+    static fn(string $base, array $q_ref): bool => !($base === 'contact.php' && (int)($q_ref['annonce'] ?? 0) === $id)
+);
 
 /**
  * Affiche la carte conducteur (partagée entre l'emplacement desktop sous la carte
@@ -79,7 +67,7 @@ function bb_afficher_carte_conducteur(array $a, ?array $u): void {
     ?>
     <div class="card bb-card bb-card-interactive p-3 w-100 position-relative text-start">
         <div class="d-flex align-items-center gap-3">
-            <img src="assets/img/<?= e($a['avatar']) ?>"
+            <img src="<?= e(avatar_url($a['avatar'] ?? null)) ?>"
                  alt="<?= e($a['prenom'] . ' ' . $a['nom']) ?>"
                  width="64"
                  height="64"
@@ -142,8 +130,16 @@ function bb_afficher_carte_conducteur(array $a, ?array $u): void {
 
 // Chargement de Leaflet uniquement si une annonce valide a été trouvée
 if ($a) {
-    $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">';
-    $scripts = ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', 'js/carte.js'];
+    $head_extra = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">';
+    $scripts = [
+        [
+            'src' => 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+            'integrity' => 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',
+            'crossorigin' => 'anonymous',
+        ],
+        'js/trajet-utils.js',
+        'js/carte.js',
+    ];
 }
 
 require 'php/entete.php';

@@ -1,10 +1,9 @@
 <?php
 /**
  * Page de préférences
- * 
- * On peut mettre à jour les préférences. Certaines de ces informations sont préremplies dans le formulaire de publier.php
+ *
+ * Permet de mettre à jour ses préférences et sa bio (préremplies dans publier.php).
  */
-require_once 'secret.php';
 require_once 'config.php';
 require_once 'php/trajet_helpers.php';
 $titre = 'Préférences';
@@ -15,12 +14,9 @@ $p = $st->fetch() ?: [];
 require 'php/entete.php';
 ?>
 
-<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet">
-
 <div class="row align-items-center mb-4">
     <div class="col-12 col-md-2 order-2 order-md-1 mt-3 mt-md-0">
-        <a href="profil.php" class="d-inline-block text-white text-decoration-none">&lt; Retour</a>
+        <a href="profil.php" class="d-inline-block text-white text-decoration-none">&lsaquo; Retour</a>
     </div>
     <div class="col-12 col-md-8 order-1 order-md-2 text-center">
         <h1 class="mb-0">Mes préférences</h1>
@@ -40,6 +36,8 @@ require 'php/entete.php';
         <?php endif; ?>
 
         <form method="post" action="php/validation_preferences.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="retour" value="preferences.php">
             <div class="bb-search-panel">
                 <fieldset class="mb-4">
                     <legend class="h3 mb-3">Autorisés</legend>
@@ -52,6 +50,7 @@ require 'php/entete.php';
                               id="bio"
                               name="bio"
                               rows="5"
+                              maxlength="2000"
                               placeholder="Description"><?= e($p['bio'] ?? '') ?></textarea>
                 </div>
             </div>

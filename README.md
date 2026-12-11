@@ -68,7 +68,7 @@ Squelette du site web pour la SAÉ 301/303.
 
 ## Contenu
 
-Ce dossier contient les fichiers nécessaires pour faire marcher une version préliminaire de l'application web. Le fichier `sql/schema.sql` contient la base de données. Cette base de données a deux comptes enregistrés : `user1/user123` et `user2/user200`.
+Ce dossier contient les fichiers nécessaires pour faire marcher une version préliminaire de l'application web. Le fichier `sql/schema.sql` contient la base de données. Cette base de données a des comptes de démonstration enregistrés, notamment `user1@etu.univ-amu.fr` / `user111` et `user2@etu.univ-amu.fr` / `user222`.
 
 ## Installation
 
@@ -96,7 +96,7 @@ Vous trouverez plus d'explications [ici](https://aldo-gonzalez-lorenzo.pedaweb.u
 
 Vous trouverez plus d'explications [ici](https://aldo-gonzalez-lorenzo.pedaweb.univ-amu.fr/2025/r213-tp2.html).
 
-Pour une base déjà installée, exécutez la migration [`sql/migrations/2026-12-09-heure-retour-arrivee.sql`](sql/migrations/2026-12-09-heure-retour-arrivee.sql) dans phpMyAdmin avant d'utiliser le nouveau champ d'arrivée du retour.
+Pour une base déjà installée, exécutez la migration [`sql/migrations/2026-12-09-heure-retour-arrivee.sql`](sql/migrations/2026-12-09-heure-retour-arrivee.sql) puis [`sql/migrations/2026-12-11-indexes-et-contraintes.sql`](sql/migrations/2026-12-11-indexes-et-contraintes.sql) dans phpMyAdmin avant d'utiliser le site.
 
 Ne partagez pas votre fichier `secret.php` : il contient les identifiants de la base de données et est volontairement exclu du dépôt. Partagez le code et `secret_example.php` ; chaque personne crée sa propre base à partir de `sql/schema.sql`. Les données restent propres à chaque installation.
 

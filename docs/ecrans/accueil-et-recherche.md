@@ -63,7 +63,7 @@ Page d'entrée de BlaBlamU permettant de lancer une recherche d'itinéraire ou d
   - Mise en page `.bb-search-panel` : sur mobile (`< 992px`), `.bb-itinerary-group` regroupe Départ + Arrivée dans un bloc blanc encadré `2px solid #3478F6` avec le bouton `#btn-inverser` (`.bb-invert-btn`) à droite, et le bloc `.bb-datetime-field` est centré (`col-12 col-sm-8 mx-auto col-lg-12 mx-lg-0`) sans icône calendrier superflue à gauche (évite le doublon avec le sélecteur natif) ; dès `992px`, bascule en panneau noir `#000000` avec 2 `.bb-location-field` horizontales (`48px`), `.bb-datetime-field` et `.bb-search-submit`.
   - Autocomplétion directe `.bb-autocomplete-menu` gérée par `js/accueil.js` (`Ma position` avec géocodage inverse IGN, 4 POI, lieux BDD, API IGN dès 3 caractères), équipée des attributs ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"`, `role="option"`) et de la navigation clavier (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`).
 - **Section `Exemples de trajet`** :
-  - 4 cartes `.bb-example-card` dans `.row.row-cols-2.row-cols-lg-4.g-3.g-lg-4` (`assets/img/bb_iut.jpg`, `bb_ru.jpg`, `bb_gare.png`, `bb_centre_ville.jpg` + icônes SVG).
+  - 4 cartes `.bb-example-card` dans `.row.row-cols-2.row-cols-lg-4.g-3.g-lg-4` (`assets/img/bb_iut.jpg`, `bb_ru.jpg`, `bb_gare.jpg`, `bb_centre_ville.jpg` + icônes SVG).
   - Au clic, `js/accueil.js` remplit la destination (`arrivee_*`), scrolle vers `#form-recherche` et donne le focus à `#depart_libelle` ou `#date`.
 - **Section `Derniers trajets`** :
   - Requête `WHERE a.masquee = 0 AND a.places > 0` filtrant les trajets expirés (ponctuels passés et réguliers dont `date_fin < CURDATE()`), `ORDER BY a.id DESC LIMIT 10`.

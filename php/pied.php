@@ -85,7 +85,10 @@
             </div>
             <div class="modal-footer border-primary border-opacity-25">
                 <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Annuler</button>
-                <a href="php/deconnexion.php" class="btn btn-danger">Se déconnecter</a>
+                <form method="post" action="php/deconnexion.php" class="m-0">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger">Se déconnecter</button>
+                </form>
             </div>
         </div>
     </div>
@@ -96,15 +99,28 @@
 <?php if (!empty($scripts) && is_array($scripts)): ?>
     <?php foreach ($scripts as $script): ?>
         <?php
-        $src = $script;
-        if (!preg_match('#^https?://#i', $script)) {
-            $chemin = __DIR__ . '/../' . ltrim($script, '/');
+        $attributs = [];
+        if (is_array($script)) {
+            $src = (string)($script['src'] ?? '');
+            if (!empty($script['integrity'])) {
+                $attributs[] = 'integrity="' . e($script['integrity']) . '"';
+            }
+            if (!empty($script['crossorigin'])) {
+                $attributs[] = 'crossorigin="' . e($script['crossorigin']) . '"';
+            }
+        } else {
+            $src = (string)$script;
+        }
+        if ($src !== '' && !preg_match('#^https?://#i', $src)) {
+            $chemin = __DIR__ . '/../' . ltrim($src, '/');
             if (is_file($chemin)) {
                 $src .= '?v=' . filemtime($chemin);
             }
         }
         ?>
-        <script src="<?= e($src) ?>"></script>
+        <?php if ($src !== ''): ?>
+            <script src="<?= e($src) ?>"<?= $attributs ? ' ' . implode(' ', $attributs) : '' ?>></script>
+        <?php endif; ?>
     <?php endforeach; ?>
 <?php endif; ?>
 </body>

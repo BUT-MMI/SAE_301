@@ -173,7 +173,7 @@ Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" al
 `index.php` associe aux 4 cartes *Exemples de trajet* les ressources suivantes :
 - `assets/img/bb_iut.jpg` + `assets/img/graduation-cap-solid-full.svg` (`IUT`)
 - `assets/img/bb_ru.jpg` + `assets/img/bowl-food-solid-full.svg` (`Resto Universitaire`)
-- `assets/img/bb_gare.png` + `assets/img/train-solid-full.svg` (`Gare`)
+- `assets/img/bb_gare.jpg` + `assets/img/train-solid-full.svg` (`Gare`)
 - `assets/img/bb_centre_ville.jpg` + `assets/img/map-regular-full.svg` (`Centre Ville`)
 - `assets/img/icone_parametre.svg`, `assets/img/user_icon.svg`, `assets/img/icon-settings.svg`
 - `assets/img/pref-{animaux,calme,discussion,fumeur,musique}-{ok,non}.svg` (10 panneaux SVG de préférences sur `annonce.php`, `contact.php`, `profil.php`, `preferences.php`)

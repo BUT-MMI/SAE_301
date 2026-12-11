@@ -9,7 +9,6 @@
  *   visiteur est connecté ET que le conducteur en a autorisé l'affichage
  * - La liste de ses autres annonces visibles (non masquées), y compris déjà passées
  */
-require_once 'secret.php';
 require_once 'config.php';
 require_once 'php/trajet_helpers.php';
 
@@ -58,11 +57,14 @@ if ($conducteur) {
         }
     }
 
-    // Sans annonce d'origine valide, on déduit l'autorisation si au moins une annonce visible du conducteur l'accepte
+    // Sans annonce d'origine valide, on déduit l'autorisation si au moins une annonce en cours et non masquée du conducteur l'accepte
     if (!$annonce_valide) {
         $stFlags = $pdo->prepare('SELECT MAX(afficher_email) AS afficher_email, MAX(afficher_telephone) AS afficher_telephone
                                   FROM annonces
-                                  WHERE id_conducteur = :cid AND masquee = 0');
+                                  WHERE id_conducteur = :cid
+                                    AND masquee = 0
+                                    AND ((regulier = 0 AND date >= CURDATE())
+                                         OR (regulier = 1 AND (date_fin IS NULL OR date_fin >= CURDATE())))');
         $stFlags->execute([':cid' => $conducteur_id]);
         $flags = $stFlags->fetch();
         if ($flags) {
@@ -92,21 +94,13 @@ if ($conducteur) {
 }
 
 // Lien de retour sûr : priorité à la fiche trajet d'origine, sinon Referer interne vérifié
-$retour_url = 'index.php';
-if ($annonce_valide) {
-    $retour_url = 'annonce.php?id=' . $annonce_id;
-} elseif (!empty($_SERVER['HTTP_REFERER'])) {
-    $ref = parse_url($_SERVER['HTTP_REFERER']);
-    $host = $_SERVER['HTTP_HOST'] ?? '';
-    $path = $ref['path'] ?? '';
-    if (($ref['host'] ?? '') === $host && preg_match('#/(index|resultats|annonce|mes-annonces)\.php$#', $path)) {
-        $retour_url = basename($path) . (!empty($ref['query']) ? '?' . $ref['query'] : '');
-    }
-}
+$retour_url = $annonce_valide
+    ? 'annonce.php?id=' . $annonce_id
+    : retour_interne_securise(['index.php', 'resultats.php', 'annonce.php', 'mes-annonces.php']);
 
-// Charge js/accueil.js uniquement s'il y a des cartes à rafraîchir via OSRM
+// Charge js/trajet-utils.js et js/accueil.js uniquement s'il y a des cartes à rafraîchir via OSRM
 if (!empty($autres_annonces)) {
-    $scripts = ['js/accueil.js'];
+    $scripts = ['js/trajet-utils.js', 'js/accueil.js'];
 }
 
 require 'php/entete.php';
@@ -132,7 +126,7 @@ require 'php/entete.php';
         <!-- Colonne gauche : Profil du conducteur -->
         <div class="col-12 col-lg-4">
             <div class="bb-panel p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center gap-2">
-                <img src="assets/img/<?= e($conducteur['avatar']) ?>"
+                <img src="<?= e(avatar_url($conducteur['avatar'] ?? null)) ?>"
                      alt="<?= e($conducteur['prenom'] . ' ' . $conducteur['nom']) ?>"
                      width="100"
                      height="100"
@@ -231,7 +225,7 @@ require 'php/entete.php';
         <?php else: ?>
             <div class="vstack gap-2">
                 <?php foreach ($autres_annonces as $r): ?>
-                    <?php bb_afficher_carte_trajet($r, ['conducteur' => $conducteur]); ?>
+                    <?php bb_afficher_carte_trajet($r, ['conducteur' => $conducteur, 'signaler_passe' => true]); ?>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>

@@ -44,7 +44,7 @@ CREATE TABLE `annonces` (
   `heure_retour` time DEFAULT NULL,
   `heure_retour_arrivee` time DEFAULT NULL,
   `masquee` tinyint(1) NOT NULL DEFAULT 0,
-  `places` int(11) NOT NULL DEFAULT 1,
+  `places` int(11) NOT NULL DEFAULT 1 CHECK (`places` >= 0),
   `pref_animaux` tinyint(1) NOT NULL DEFAULT 1,
   `pref_musique` tinyint(1) NOT NULL DEFAULT 1,
   `pref_non_fumeur` tinyint(1) NOT NULL DEFAULT 1,
@@ -191,7 +191,8 @@ ALTER TABLE `annonces`
   ADD PRIMARY KEY (`id`),
   ADD KEY `id_conducteur` (`id_conducteur`),
   ADD KEY `depart` (`depart`),
-  ADD KEY `arrivee` (`arrivee`);
+  ADD KEY `arrivee` (`arrivee`),
+  ADD KEY `idx_annonces_recherche` (`masquee`, `places`, `regulier`, `date`, `date_fin`);
 
 --
 -- Indexes for table `lieux`

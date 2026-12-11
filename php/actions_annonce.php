@@ -1,11 +1,11 @@
 <?php
-require_once '../secret.php';
-require_once '../config.php';
+require_once __DIR__ . '/../config.php';
 $u = exiger_connexion('../connexion.php');
+verifier_csrf('../mes-annonces.php');
 $pdo = getPDO();
 
 $id = (int)($_POST['id'] ?? 0);
-$action = $_POST['action'] ?? '';
+$action = (string)($_POST['action'] ?? '');
 
 $st = $pdo->prepare('SELECT id, regulier FROM annonces WHERE id = :id AND id_conducteur = :c');
 $st->execute([':id' => $id, ':c' => $u['id']]);

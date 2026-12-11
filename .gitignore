@@ -1,1 +1,8 @@
 secret.php
+uploads/avatars/*
+!uploads/avatars/.htaccess
+!uploads/avatars/.gitkeep
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
