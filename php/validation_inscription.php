@@ -32,6 +32,21 @@ if ($st->fetch()) {
     retour_erreur('Un compte existe déjà avec cette adresse email.');
 }
 
+if (!empty($_FILES['ImporterUnFichier']['name'])) {
+    $fichier = $_FILES['ImporterUnFichier'];
+    $ext = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
+        retour_erreur('Format d’image invalide.');
+    }
+
+    $nouveauNom = uniqid('upload_') . '.' . $ext;
+
+    move_uploaded_file($fichier['tmp_name'], __DIR__ . '/../assets/img/' . $nouveauNom);
+
+    $avatar = $nouveauNom;
+}
+
 $st = $pdo->prepare('INSERT INTO utilisateurs (prenom, nom, email, mot_de_passe, formation, annee)
                      VALUES (:prenom, :nom, :email, :mdp, :formation, :annee)');
 $st->execute([
@@ -41,6 +56,7 @@ $st->execute([
     ':mdp' => password_hash($mdp, PASSWORD_DEFAULT),
     ':formation' => $formation,
     ':annee' => $annee,
+    ':avatar' => $avatar,
 ]);
 
 demarrer_session();
