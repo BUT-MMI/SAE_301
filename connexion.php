@@ -46,4 +46,10 @@ require 'php/entete.php';
     </style>
     <small>Comptes tests : <span class="select">user1@etu.univ-amu.fr</span>/<span class="select">user111</span>, <span class="select">user2@etu.univ-amu.fr</span>/<span class="select">user222</span></small>
 </p>
+<script>
+document.querySelectorAll('input:not([type=password])').forEach(c => {
+    c.value = sessionStorage.getItem(c.name) || c.value;
+    c.oninput = () => sessionStorage.setItem(c.name, c.value);
+});
+</script>
 <?php require 'php/pied.php'; ?>

@@ -164,5 +164,10 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 <?php endif; ?>
-
+<script>
+document.querySelectorAll('input:not([type=password]):not([type=file]):not([type=radio]), select').forEach(c => {
+    c.value = sessionStorage.getItem(c.name) || c.value;
+    c.oninput = () => sessionStorage.setItem(c.name, c.value);
+});
+</script>
 <?php require 'php/pied.php'; ?>
