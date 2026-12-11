@@ -63,11 +63,11 @@ require 'php/entete.php';
 
         <div class="list-group">
             <a href="informations.php" class="bg-white list-group-item list-group-item-action d-flex align-items-center">
-                <img src="docs/assets/logo/icone_parametre.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <img src="assets/img/icone_parametre.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
                 <span>Modifiez vos information -></span>
             </a>
             <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">
-                <img src="docs/assets/logo/user_icon.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <img src="assets/img/user_icon.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
                 <span>Modifiez vos préférences -></span>
             </a>
         </div>
