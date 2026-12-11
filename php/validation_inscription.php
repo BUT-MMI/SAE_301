@@ -9,7 +9,6 @@ function retour_erreur($message) {
 
 $email = strtolower(trim($_POST['email'] ?? ''));
 $mdp = $_POST['mot_de_passe'] ?? '';
-$confirmer = $_POST['ConfirmerMdp'] ?? '';
 $prenom = trim($_POST['prenom'] ?? '');
 $nom = trim($_POST['nom'] ?? '');
 $formation = $_POST['formation'] ?? '';
@@ -23,9 +22,6 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || substr($email, -strlen("@etu.u
 }
 if (mb_strlen($mdp) < 6) {
     retour_erreur('Le mot de passe doit contenir au moins 6 caractères.');
-}
-if ($mdp !== $confirmer) {
-    retour_erreur('Les mots de passes ne sont pas identiques');
 }
 // Valider diplôme et année ?
 

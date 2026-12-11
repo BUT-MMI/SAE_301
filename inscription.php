@@ -76,25 +76,22 @@ require 'php/entete.php';
 
     <div class="col-12 col-md-6 mb-3">
         <label class="bb-label">Sélectionner un avatar :</label>
-        <button class="btn btn-light btn-sm rounded-circle dropdown-toggle p-0 position-absolute bottom-0 end-0 d-flex align-items-center justify-content-center"
+        <button class="btn btn-light btn-sm dropdown-toggle"
                             type="button"
                             data-bs-toggle="dropdown"
                             aria-expanded="false"
-                            aria-label="Changer d'avatar"
-                            style="width: 26px; height: 26px;">
+                            aria-label="Changer d'avatar">
                     </button>
         <div class="dropdown-menu p-2">
                         <?php foreach (AVATARS as $index => $avatar): ?>
-                            <form method="post" action="php/validation_avatar.php">
+                            <label class="dropdown-item d-flex align-items-center gap-2">
                                 <input type="hidden" name="avatar" value="<?= e($avatar) ?>">
-                                <button class="dropdown-item d-flex align-items-center gap-2<?= ($p['avatar'] ?? '') === $avatar ? ' active' : '' ?>" type="submit">
                                     <img src="docs/assets/avatars/<?= e($avatar) ?>" alt="" class="rounded-circle" width="40" height="40">
                                     <span>Avatar <?= $index + 1 ?></span>
                                     <?php if (($p['avatar'] ?? '') === $avatar): ?>
                                         <span class="visually-hidden">(actuel)</span>
                                     <?php endif; ?>
-                                </button>
-                            </form>
+                                    </label>
                         <?php endforeach; ?>
         </div>
     </div>
@@ -119,4 +116,15 @@ require 'php/entete.php';
 
 </div>
 </form>
+<script>
+const confirmation = document.getElementById('ConfirmerMdp');
+
+confirmation.addEventListener('input', function () {
+    if (confirmation.value !== document.getElementById('mot_de_passe').value) {
+        confirmation.setCustomValidity('Les mots de passe ne sont pas identiques');
+    } else {
+        confirmation.setCustomValidity('');
+    }
+});
+</script>
 <?php require 'php/pied.php'; ?>
