@@ -1,13 +1,17 @@
-// Fonction JavaScript pour afficher les lieux de départ et d'arrivée
-// sur une carte interactive avec Leaflet et OpenStreetMap.
-// On dessine un itinéraire entre les deux lieux si OSRM en propose un,
-// ou un segment sinon.
+/**
+ * Affichage de la carte interactive (Leaflet + OpenStreetMap) sur annonce.php.
+ *
+ * Lit les points de départ/arrivée depuis l'attribut `data-lieux` de `#carte`,
+ * trace l'itinéraire routier via l'API publique OSRM (ou un segment pointillé
+ * en repli) et met à jour dynamiquement distance, durée et heure d'arrivée.
+ */
 document.addEventListener('DOMContentLoaded', () => {
     const div = document.getElementById('carte')
     if (!div || typeof L === 'undefined') {
         return
     }
 
+    // Garde-fou : Leaflet ne peut pas s'initialiser correctement dans un conteneur de hauteur nulle
     if (div.clientHeight < 100) {
         div.style.height = '300px'
     }
@@ -19,13 +23,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return
     }
 
-    // Carte, fond OpenStreetMap
+    // Initialisation de la carte avec fond OpenStreetMap
     const carte = L.map(div)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
     }).addTo(carte)
 
-    // Marqueurs avec libellé
+    // Création des marqueurs en passant des nœuds DOM (.textContent) à bindPopup/bindTooltip
+    // plutôt qu'une chaîne brute afin d'éviter toute injection HTML/XSS dans les libellés de lieux.
     const points = []
     for (const lieu of lieux) {
         const lat = parseFloat(lieu.lat)
@@ -44,15 +49,18 @@ document.addEventListener('DOMContentLoaded', () => {
         points.push(pos)
     }
 
+    // Centrage de la carte selon le nombre de points valides
     if (points.length === 0) {
+        // Position par défaut sur Arles si aucune coordonnée valide n'est disponible
         carte.setView([43.6766, 4.6278], 13)
     } else if (points.length === 1 || (points[0][0] === points[1][0] && points[0][1] === points[1][1])) {
+        // Départ et arrivée confondus : zoom direct sur le point
         carte.setView(points[0], 14)
     } else {
-        // Zoom adapté aux deux points
+        // Cadrage automatique englobant les deux points avec marge intérieure
         carte.fitBounds(points, { padding: [40, 40] })
 
-        // Itinéraire en voiture (OSRM), sinon segment droit
+        // Requête OSRM (attention : OSRM attend longitude,latitude et non latitude,longitude)
         const [depart, arrivee] = points
         const url = `https://router.project-osrm.org/route/v1/driving/` +
                     `${depart[1]},${depart[0]};${arrivee[1]},${arrivee[0]}` +
@@ -82,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const parts = (heureStr || '00:00').split(':')
             const h = parseInt(parts[0], 10) || 0
             const m = parseInt(parts[1], 10) || 0
+            // Modulo 1440 pour gérer un éventuel dépassement après minuit
             const total = (((h * 60 + m + Math.round(minutes)) % 1440) + 1440) % 1440
             return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
         }
@@ -93,9 +102,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(data.code || 'OSRM')
                 }
                 const route = data.routes[0]
+                // GeoJSON fournit [longitude, latitude] alors que Leaflet attend [latitude, longitude]
                 const chemin = route.geometry.coordinates.map(c => [c[1], c[0]])
                 L.polyline(chemin, { color: '#3478F6', weight: 4 }).addTo(carte)
 
+                // La distance routière réelle est toujours mise à jour (même si l'heure d'arrivée est fixe)
                 if (Number.isFinite(route.distance)) {
                     const distanceTexte = formaterDistance(route.distance)
                     document.querySelectorAll('.js-distance-trajet').forEach(el => {
@@ -103,6 +114,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                 }
 
+                // Durée et heure d'arrivée ne sont recalculées que si data-gps-route="1"
+                // (c.-à-d. lorsque le conducteur n'a pas saisi d'heure d'arrivée manuelle)
                 if (div.dataset.gpsRoute === '1' && div.dataset.heureDepart && Number.isFinite(route.duration)) {
                     const minutes = Math.max(1, Math.round(route.duration / 60))
                     const dureeTexte = formaterDuree(minutes)
@@ -116,10 +129,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             })
             .catch(() => {
+                // Repli visuel si OSRM est indisponible : simple segment droit en pointillés
                 L.polyline(points, { color: '#4E495B', dashArray: '5, 10' }).addTo(carte)
             })
     }
 
+    // Recalcul de la taille après le rendu initial et au redimensionnement de la fenêtre
     requestAnimationFrame(() => carte.invalidateSize())
     window.addEventListener('resize', () => carte.invalidateSize())
 })

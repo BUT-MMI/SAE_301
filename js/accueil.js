@@ -1,4 +1,14 @@
+/**
+ * Comportements interactifs des pages de recherche (index.php, resultats.php)
+ * et des champs de lieux réutilisés sur publier.php et contact.php :
+ * - Autocomplétion hybride (« Ma position », 4 POI principaux, lieux BDD, API Adresse IGN)
+ * - Navigation clavier (Flèches, Entrée, Échap) et attributs ARIA combobox/listbox
+ * - Géolocalisation navigateur avec repli par IP (geojs.io) + géocodage inverse IGN
+ * - Inversion départ/arrivée sur mobile et raccourcis « Exemples de trajet »
+ * - Actualisation groupée des durées et heures d'arrivée via OSRM
+ */
 document.addEventListener('DOMContentLoaded', function () {
+    // --- 1. Références DOM du formulaire de recherche ---
     const formRecherche = document.getElementById('form-recherche');
     const departLibelle = document.getElementById('depart_libelle');
     const departId = document.getElementById('depart_id');
@@ -13,6 +23,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const suggestionsDepart = document.getElementById('suggestions-depart');
     const suggestionsArrivee = document.getElementById('suggestions-arrivee');
 
+    // Chargement des lieux enregistrés en BDD passés via l'attribut data-lieux du <form>.
+    // On cible `form[data-lieux]` (et non uniquement `#form-recherche`) pour partager ce script avec publier.php.
     let lieuxBdd = [];
     const formAvecLieux = document.querySelector('form[data-lieux]');
     if (formAvecLieux && formAvecLieux.dataset.lieux) {
@@ -22,8 +34,12 @@ document.addEventListener('DOMContentLoaded', function () {
             lieuxBdd = [];
         }
     }
+    // Sur publier.php, `data-nouveau-lieu="nouveau"` indique au serveur de créer un lieu inconnu en BDD
     const valeurNouveauLieu = formAvecLieux ? (formAvecLieux.dataset.nouveauLieu || '') : '';
 
+    // --- 2. Fonctions utilitaires ---
+
+    /** Met brièvement en surbrillance un champ mis à jour automatiquement (clic POI, géoloc...). */
     function flashField(el) {
         if (!el) return;
         const container = el.closest('.bb-location-field') || el;
@@ -33,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 700);
     }
 
+    /** Supprime les accents (décomposition Unicode NFD) et la casse pour comparer sans sensibilité. */
     function normaliser(str) {
         return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
     }
@@ -45,8 +62,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }) || null;
     }
 
+    /** Retourne les 4 points d'intérêt principaux d'Arles affichés dès le focus sur un champ vide. */
     function principauxPois() {
-        const ids = [1, 2, 4, 3];
+        const ids = [1, 2, 4, 3]; // IUT, Gare, Resto U, Centre-ville
         const resultat = [];
         ids.forEach(function (id) {
             const lieu = trouverLieuParId(id);
@@ -64,6 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return resultat;
     }
 
+    /** Remplit le champ texte visible et les 3 champs cachés (id, lat, lon) d'une extrémité. */
     function appliquerChamp(cible, libelle, id, lat, lon) {
         if (cible === 'depart' && departLibelle && departId) {
             departLibelle.value = libelle;
@@ -80,6 +99,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // --- 3. Géolocalisation « Ma position » et géocodage inverse ---
+
+    /**
+     * Convertit des coordonnées GPS réelles en adresse lisible via le géocodage inverse IGN
+     * pour que le libellé affiché corresponde exactement aux coordonnées envoyées au serveur.
+     */
     function appliquerPositionUtilisateur(cible, userLat, userLon, libelleFallback, onDone) {
         const fallback = libelleFallback && libelleFallback.trim() !== ''
             ? libelleFallback.trim()
@@ -98,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     data.features[0].properties && data.features[0].properties.label
                     ? data.features[0].properties.label
                     : fallback;
+                // On laisse `id` vide pour que le tri par proximité utilise directement (userLat, userLon)
                 appliquerChamp(cible, label, '', userLat.toFixed(6), userLon.toFixed(6));
             })
             .catch(function () {
@@ -108,6 +134,10 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
+    /**
+     * Tente d'abord navigator.geolocation ; si le navigateur ne fournit pas de capteur GPS
+     * ou timeout (courant sur PC fixe sans HTTPS/Wi-Fi), bascule automatiquement sur une estimation IP.
+     */
     function localiserPosition(cible, inputEl, menuEl) {
         if (!inputEl) return;
 
@@ -153,6 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 appliquerPositionUtilisateur(cible, pos.coords.latitude, pos.coords.longitude, '', terminer);
             },
             function (err) {
+                // Code 1 = refus explicite de l'utilisateur : on ne contourne pas son choix par IP
                 if (err && err.code === 1) {
                     terminer();
                     window.alert('Géolocalisation refusée dans le navigateur.');
@@ -164,7 +195,9 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-    // Inversion Départ <-> Arrivée sur mobile
+    // --- 4. Bouton d'inversion mobile et cartes « Exemples de trajet » ---
+
+    // Échange toutes les valeurs (texte, id, lat, lon) entre Départ et Arrivée sur mobile
     if (btnInverser && departLibelle && arriveeLibelle && departId && arriveeId) {
         btnInverser.addEventListener('click', function () {
             const tmpLibelle = departLibelle.value;
@@ -186,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Cartes "Exemples de trajet" : pré-remplit la destination et place le focus
+    // Clic sur une carte « Exemples de trajet » : préremplit l'arrivée et focalise le départ si vide
     document.querySelectorAll('.bb-example-card').forEach(function (card) {
         card.addEventListener('click', function () {
             const idVal = card.dataset.examplePoiId || '';
@@ -209,7 +242,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Autocomplétion directe (Ma position + POI principaux + lieux BDD + API Adresse IGN)
+    // --- 5. Autocomplétion des champs Départ / Arrivée ---
+
     const champsAutocomplete = [
         { input: departLibelle, menu: suggestionsDepart },
         { input: arriveeLibelle, menu: suggestionsArrivee },
@@ -222,11 +256,17 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    /**
+     * Configure un champ avec menu déroulant Bootstrap (.dropdown-menu) :
+     * - Au focus sur champ vide : « Ma position » + 4 POI principaux
+     * - À la frappe : filtrage instantané des lieux BDD + requête IGN après 250 ms de pause
+     * - Navigation clavier complète via activeIndex (Flèches, Entrée, Échap)
+     */
     function configurerAutocompletion(cible, inputEl, idEl, latEl, lonEl, menuEl, autreMenuEl, autreInputEl) {
         if (!inputEl || !menuEl) return;
 
         let timer = null;
-        let controller = null;
+        let controller = null; // Permet d'annuler la requête IGN précédente si l'utilisateur continue de taper
         let activeIndex = -1;
 
         function getOptionButtons() {
@@ -255,6 +295,7 @@ document.addEventListener('DOMContentLoaded', function () {
             activeIndex = -1;
         }
 
+        /** Construit les éléments DOM de la liste déroulante (avec textContent pour éviter tout XSS). */
         function afficherSuggestions(items, inclureMaPosition) {
             menuEl.innerHTML = '';
             activeIndex = -1;
@@ -348,6 +389,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 menuEl.appendChild(li);
             });
 
+            // Ferme l'éventuel menu ouvert sur l'autre champ avant d'afficher celui-ci
             if (autreMenuEl) {
                 autreMenuEl.classList.remove('show');
                 if (autreInputEl) autreInputEl.setAttribute('aria-expanded', 'false');
@@ -387,10 +429,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     };
                 });
 
+            // Affiche immédiatement les correspondances locales sans attendre l'API réseau
             afficherSuggestions(matchesBdd, true);
 
             if (q.length < 3) return;
 
+            // Debounce 250 ms puis interrogation de l'API Adresse IGN centrée sur Arles (43.6766, 4.6278)
             timer = window.setTimeout(function () {
                 controller = new AbortController();
                 const url = 'https://data.geopf.fr/geocodage/search?q=' +
@@ -403,6 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     })
                     .then(function (data) {
                         const features = Array.isArray(data.features) ? data.features : [];
+                        // Dédoublonnage avec les lieux déjà affichés depuis la BDD
                         const vus = new Set(matchesBdd.map(function (m) { return normaliser(m.label); }));
                         const apiItems = [];
 
@@ -416,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                 label: props.label,
                                 context: props.context || '',
                                 id: '',
-                                lat: coords[1],
+                                lat: coords[1], // GeoJSON = [lon, lat]
                                 lon: coords[0],
                                 source: 'api',
                             });
@@ -425,7 +470,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         afficherSuggestions(matchesBdd.concat(apiItems), true);
                     })
                     .catch(function () {
-                        // Ignore les annulations et erreurs réseau transitoires
+                        // Ignore les annulations AbortController et erreurs réseau transitoires
                     });
             }, 250);
         }
@@ -435,6 +480,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         inputEl.addEventListener('input', function () {
+            // Toute saisie manuelle invalide d'anciennes coordonnées sélectionnées précédemment
             if (idEl) idEl.value = '';
             if (latEl) latEl.value = '';
             if (lonEl) lonEl.value = '';
@@ -463,6 +509,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else if (e.key === 'Enter') {
                 const btns = getOptionButtons();
                 if (estOuvert && activeIndex >= 0 && btns[activeIndex]) {
+                    // Empêche la soumission du formulaire si l'utilisateur valide une suggestion au clavier
                     e.preventDefault();
                     btns[activeIndex].click();
                 }
@@ -475,6 +522,7 @@ document.addEventListener('DOMContentLoaded', function () {
     configurerAutocompletion('depart', departLibelle, departId, departLat, departLon, suggestionsDepart, suggestionsArrivee, arriveeLibelle);
     configurerAutocompletion('arrivee', arriveeLibelle, arriveeId, arriveeLat, arriveeLon, suggestionsArrivee, suggestionsDepart, departLibelle);
 
+    // Fermeture au clic en dehors d'un champ d'adresse ou sur Échap
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.bb-location-field')) {
             fermerMenus();
@@ -487,7 +535,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Calcul du temps de trajet et de l'heure d'arrivée par GPS (OSRM)
+    // --- 6. Calcul asynchrone des durées et heures d'arrivée par GPS (OSRM) ---
+    // Ne cible que les cartes marquées data-gps-route="1" (heure d'arrivée non saisie par le conducteur)
     const trajetsGps = document.querySelectorAll('[data-gps-route="1"]');
     if (trajetsGps.length > 0) {
         function formaterDureeJs(minutes) {
@@ -506,6 +555,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
         }
 
+        // Regroupe les cartes partageant le même couple (départ;arrivée) pour ne faire qu'un appel OSRM par paire unique
         const groupes = new Map();
         trajetsGps.forEach(function (el) {
             const dLat = parseFloat(el.dataset.depLat);
@@ -538,7 +588,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 })
                 .catch(function () {
-                    // Conserve l'estimation GPS initiale calculée en PHP
+                    // Conserve silencieusement l'estimation Haversine initiale calculée en PHP
                 });
         });
     }

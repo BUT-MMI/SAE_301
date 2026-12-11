@@ -7,6 +7,7 @@
  */
 require_once 'secret.php';
 require_once 'config.php';
+require_once 'php/trajet_helpers.php';
 $titre = 'Mon profil';
 $u = exiger_connexion();
 $st = getPDO()->prepare('SELECT * FROM utilisateurs WHERE id = :id');
@@ -63,11 +64,11 @@ require 'php/entete.php';
 
         <div class="list-group">
             <a href="informations.php" class="bg-white list-group-item list-group-item-action d-flex align-items-center">
-                <img src="docs/assets/logo/icone_parametre.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <img src="assets/img/icone_parametre.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
                 <span>Modifiez vos information -></span>
             </a>
             <a href="preferences.php" class="bg-white list-group-item list-group-item-action d-md-none">
-                <img src="docs/assets/logo/user_icon.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
+                <img src="assets/img/user_icon.svg" alt="" width="30" height="30" class="me-2 flex-shrink-0">
                 <span>Modifiez vos préférences -></span>
             </a>
         </div>
@@ -90,18 +91,7 @@ require 'php/entete.php';
             <div class="bb-search-panel">
                 <fieldset class="mb-4">
                     <legend class="h3 mb-3">Préférences</legend>
-                    <div class="d-flex flex-wrap column-gap-4 column-gap-lg-5 row-gap-2">
-                        <?php foreach (PREFERENCES as $cle => $libelle): ?>
-                            <div class="form-check mb-0">
-                                <input class="form-check-input"
-                                       type="checkbox"
-                                       id="<?= e($cle) ?>"
-                                       name="<?= e($cle) ?>"
-                                       value="1"<?= checked(($p[$cle] ?? 0) == 1) ?>>
-                                <label class="form-check-label text-white" for="<?= e($cle) ?>"><?= e($libelle) ?></label>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php bb_afficher_toggles_preferences($p); ?>
                 </fieldset>
 
                 <div>
