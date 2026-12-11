@@ -122,7 +122,7 @@ require 'php/entete.php';
                                 <?php else: ?>
                                     <span class="small fw-semibold">Places restantes : <?= (int)$a['places'] ?></span>
                                 <?php endif; ?>
-                                <div class="btn-group btn-group-sm" role="group" aria-label="Modifier le nombre de places">
+                                <div class="btn-group btn-group-sm position-relative z-2" role="group" aria-label="Modifier le nombre de places">
                                     <button class="btn btn-outline-secondary" type="submit" name="action" value="moins" aria-label="Retirer une place">−</button>
                                     <button class="btn btn-outline-secondary" type="submit" name="action" value="plus" aria-label="Ajouter une place">+</button>
                                 </div>
