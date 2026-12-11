@@ -6,6 +6,9 @@
  */
 require_once 'secret.php';
 require_once 'config.php';
+demarrer_session();
+$prenom_inscrit = $_SESSION['inscription_ok'] ?? null;
+unset($_SESSION['inscription_ok']);
 $titre = 'Inscription';
 require 'php/entete.php';
 ?>
@@ -121,4 +124,32 @@ confirmation.addEventListener('input', function () {
     }
 });
 </script>
+<?php if ($prenom_inscrit !== null): ?>
+<div class="modal fade" id="modalInscriptionOk" tabindex="-1" aria-labelledby="modalInscriptionOkLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bb-modal">
+            <div class="modal-header border-primary border-opacity-25">
+                <h5 class="modal-title" id="modalInscriptionOkLabel">Bienvenue <?= e($prenom_inscrit) ?> !</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Votre compte a bien été créé. Vous pouvez maintenant vous connecter.</p>
+            </div>
+            <div class="modal-footer border-primary border-opacity-25">
+                <a href="index.php" class="btn btn-outline-light">Retour à l'accueil</a>
+                <a href="connexion.php" class="btn btn-bb-primary">Se connecter</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modalEl = document.getElementById('modalInscriptionOk');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        new bootstrap.Modal(modalEl).show();
+    }
+});
+</script>
+<?php endif; ?>
+
 <?php require 'php/pied.php'; ?>

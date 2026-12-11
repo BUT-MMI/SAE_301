@@ -42,20 +42,8 @@ $st->execute([
     ':formation' => $formation,
     ':annee' => $annee,
 ]);
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Bienvenue</title>
-</head>
-<body>
-    <h1>Bienvenue <?= e($prenom) ?> !</h1>
-    <p>
-        Votre compte a bien été créé.
-    </p>
-    <p>
-        <a href="../index.php">Retour à l'accueil</a>
-    </p>
-</body>
-</html>
+
+demarrer_session();
+$_SESSION['inscription_ok'] = $prenom;
+header('Location: ../inscription.php');
+exit;
