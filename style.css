@@ -17,6 +17,7 @@
 
   --bb-yellow: #FFC107;
   --bb-red: #DC3545;
+  --bb-light-red:#f05b6a;
   --bb-white: #FFFFFF;
 
   --primary-color: #090B10;
@@ -105,7 +106,7 @@ h3,
 .bb-navbar .nav-link:hover,
 .bb-navbar .nav-link:focus-visible,
 .bb-navbar .nav-link.active {
-  color: var(--accent-light) !important;
+  color: var(--accent-light);
 }
 
 /* CARTES COMMUNES ------------------------------*/
@@ -222,7 +223,7 @@ h3,
 }
 
 .bb-annonce-masquee form {
-  z-index: 4 !important;
+  z-index: 4;
 }
 
 /* PAGE « FICHE TRAJET » ------------------------*/
@@ -343,6 +344,10 @@ h3,
   color: var(--primary-light);
 }
 
+.bb-card-driver-row {
+  border-top: 1px solid #E9ECEF;
+}
+
 /* BOUTONS COMMUNS ------------------------------*/
 
 /* Couleurs des boutons */
@@ -459,6 +464,11 @@ h3,
   color: var(--blanc);
 }
 
+.bb-card-chevron {
+  width: 32px;
+  height: 32px;
+}
+
 /* PAGES « ACCUEIL » ET « RÉSULTATS » — RECHERCHE */
 
 /* Champs de départ, d'arrivée, date et heure */
@@ -568,6 +578,10 @@ h3,
 
 .bb-text {
   color: var(--accent-color);
+}
+
+.bb-light-red {
+  color: var(--bb-light-red);
 }
 
 .bb-panel {
@@ -748,6 +762,21 @@ h3,
   border-color: #E9ECEF;
 }
 
+/* PAGE « INSCRIPTION » ---------------*/
+.import-file::file-selector-button {
+  background-color:var(--primary-dark);
+  color:var(--blanc)
+}
+
+/*.import-file::file-selector-button:hover {
+  background-color:var(--bb-secondary);
+}*/
+
+.import-file.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+  background-color: var(--bb-secondary);
+  color: var(--blanc);
+}
+
 /* MODALES COMMUNES -----------------------------*/
 
 .modal-content.bb-modal {
@@ -851,6 +880,15 @@ h3,
   .bb-infos-box {
     border: 0;
     padding: 0;
+  }
+
+  .bb-card-driver-row {
+    border-top: 0;
+  }
+
+  .bb-card-chevron {
+    width: 44px;
+    height: 44px;
   }
 }
 

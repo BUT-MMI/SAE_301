@@ -14,17 +14,19 @@ require 'php/entete.php';
     <section class="col-12 col-md-10 col-lg-8">
 <h1 class="text-center">Inscription</h1>
 
+<div class="bb-light-red">
 <?php if (!empty($_GET['erreur'])): ?>
     <p>
-        <strong>Erreur :</strong> <?= e($_GET['erreur']) ?>
+        <?= e($_GET['erreur']) ?>
     </p>
 <?php endif; ?>
+</div>
 <form method="post" action="php/validation_inscription.php">
     <div class="container">
     <div class="row justify-content-center g-3">
     <div class="col-12 col-md-6">
         <label for="prenom" class="bb-label">Prénom :</label>
-        <input type="text" class="bg-white text-dark form-control" id="prénom" placeholder="Prénom" name="prenom" required>
+        <input type="text" class="bg-white text-dark form-control" id="prenom" placeholder="Prénom" name="prenom" required>
     </div>
 
     <div class="col-12 col-md-6">
@@ -48,9 +50,10 @@ require 'php/entete.php';
     </div>
 
     <div class="col-12 col-md-6">
-        <label for="motdepasse" class="bb-label">Confirmer mot de passe :</label>
-        <input type="password" class="bg-white text-dark form-control" id="email" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
+        <label for="confirm_password" class="bb-label">Confirmer mot de passe :</label>
+        <input type="password" class="bg-white text-dark form-control" id="ConfirmerMdp" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
+
     
     <div class="col-12 col-md-6">
         <label for="formation" class="bb-label">Diplôme :</label>
@@ -72,13 +75,24 @@ require 'php/entete.php';
 </div>
 
     <div class="col-12 col-md-6 mb-3">
-        <label class="bb-label">Sélectionner un avatar :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
+        <label class="bb-label d-block">Sélectionner un avatar :</label>
+        <div class="d-flex flex-wrap gap-2">
+                        <?php foreach (AVATARS as $index => $avatar): ?>
+      <input type="radio" class="btn-check" name="avatar"
+             id="avatar<?= $index ?>" value="<?= e($avatar) ?>">
+      <label class="btn btn-outline-light p-1" for="avatar<?= $index ?>">
+        <img src="docs/assets/avatars/<?= e($avatar) ?>"
+             alt="Avatar <?= $index + 1 ?>"
+             class="rounded-circle" width="40" height="40">
+            </label>
+        <?php endforeach; ?>
+        </div>
     </div>
     
-    <div class="col-12 col-md-6 mb-3">
-        <label class="bb-label">Importer une image :</label>
-        <input type="file" accept="image/*" class="bg-white text-dark form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
+    <div class="col-12 col-md-6 d-flex flex-column mb-3">
+        <label for="image_profil" class="bb-label">Importer une image :</label>
+        <input type="file" accept="image/*" class="import-file primary-dark text-light form-control"
+            id="image_profil" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
 
 </div>
@@ -96,4 +110,15 @@ require 'php/entete.php';
 
 </div>
 </form>
+<script>
+const confirmation = document.getElementById('ConfirmerMdp');
+
+confirmation.addEventListener('input', function () {
+    if (confirmation.value !== document.getElementById('mot_de_passe').value) {
+        confirmation.setCustomValidity('Les mots de passe ne sont pas identiques');
+    } else {
+        confirmation.setCustomValidity('');
+    }
+});
+</script>
 <?php require 'php/pied.php'; ?>
