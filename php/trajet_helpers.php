@@ -202,17 +202,22 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                  alt="<?= e($conducteur['prenom']) ?>"
                  width="44"
                  height="44"
-                 class="rounded-circle object-fit-cover border flex-shrink-0">
-
-            <div class="vr d-lg-none align-self-stretch"></div>
+                 class="rounded-circle object-fit-cover border flex-shrink-0 d-none d-lg-block">
 
             <div class="row align-items-center g-1 g-lg-2 flex-grow-1 overflow-hidden">
-                <div class="col-12 col-lg-2">
-                    <div class="fw-semibold text-dark text-truncate"><?= e($conducteur['prenom']) ?></div>
-                    <div class="small text-muted text-truncate"><?= e($conducteur['formation']) ?> &middot; Année <?= (int)$conducteur['annee'] ?></div>
+                <div class="col-12 col-lg-3 order-1 order-lg-3 d-flex flex-row flex-lg-column align-items-center align-items-lg-end gap-1 overflow-hidden">
+                    <?php if ($r['regulier']): ?>
+                        <span class="badge rounded-pill text-bg-primary flex-shrink-0">Régulier</span>
+                        <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
+                            <?= e(str_replace(',', ', ', (string)$r['jours_semaine'])) ?>
+                        </span>
+                    <?php else: ?>
+                        <span class="badge rounded-pill text-bg-secondary flex-shrink-0">Ponctuel</span>
+                        <span class="badge rounded-pill bg-light text-dark border flex-shrink-0"><?= e(bb_formater_date_fr($r['date'])) ?></span>
+                    <?php endif; ?>
                 </div>
 
-                <div class="col-12 col-lg-7"<?= $horaires['a_heure_arrivee'] ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($horaires['heure_dep']) . '"' ?>>
+                <div class="col-12 col-lg-7 order-2 order-lg-2"<?= $horaires['a_heure_arrivee'] ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($horaires['heure_dep']) . '"' ?>>
                     <div class="row g-2 align-items-center">
                         <div class="col overflow-hidden">
                             <div class="fw-semibold text-dark"><?= e($horaires['heure_dep']) ?></div>
@@ -257,21 +262,24 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                     </div>
                 </div>
 
-                <div class="col-12 col-lg-3 d-flex flex-column align-items-start align-items-lg-end gap-1">
-                    <?php if ($r['regulier']): ?>
-                        <span class="badge rounded-pill text-bg-primary">Régulier</span>
-                        <span class="badge rounded-pill bg-light text-dark border mw-100 text-truncate">
-                            <?= e(str_replace(',', ', ', (string)$r['jours_semaine'])) ?>
-                        </span>
-                    <?php else: ?>
-                        <span class="badge rounded-pill text-bg-secondary">Ponctuel</span>
-                        <span class="badge rounded-pill bg-light text-dark border"><?= e(bb_formater_date_fr($r['date'])) ?></span>
-                    <?php endif; ?>
+                <div class="col-12 col-lg-2 order-3 order-lg-1">
+                    <div class="bb-card-driver-row d-flex align-items-center gap-2 pt-1 mt-1 d-lg-block pt-lg-0 mt-lg-0">
+                        <img src="assets/img/<?= e($conducteur['avatar']) ?>"
+                             alt=""
+                             width="24"
+                             height="24"
+                             class="rounded-circle object-fit-cover border flex-shrink-0 d-lg-none"
+                             aria-hidden="true">
+                        <div class="d-flex flex-lg-column align-items-baseline align-items-lg-start gap-1 overflow-hidden">
+                            <span class="fw-semibold text-dark text-truncate"><?= e($conducteur['prenom']) ?></span>
+                            <span class="small text-muted text-truncate"><span class="d-lg-none" aria-hidden="true">&middot; </span><?= e($conducteur['formation']) ?> &middot; Année <?= (int)$conducteur['annee'] ?></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <span class="bb-circle-btn rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
-                <img src="assets/icons/chevron-right.svg" alt="" width="18" height="18">
+            <span class="bb-circle-btn bb-card-chevron rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
+                <img src="assets/icons/chevron-right.svg" alt="" width="15" height="15">
             </span>
         </div>
     </a>

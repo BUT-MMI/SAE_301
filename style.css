@@ -344,6 +344,10 @@ h3,
   color: var(--primary-light);
 }
 
+.bb-card-driver-row {
+  border-top: 1px solid #E9ECEF;
+}
+
 /* BOUTONS COMMUNS ------------------------------*/
 
 /* Couleurs des boutons */
@@ -458,6 +462,11 @@ h3,
 .bb-circle-btn:focus-visible {
   background-color: var(--accent-dark);
   color: var(--blanc);
+}
+
+.bb-card-chevron {
+  width: 32px;
+  height: 32px;
 }
 
 /* PAGES « ACCUEIL » ET « RÉSULTATS » — RECHERCHE */
@@ -871,6 +880,15 @@ h3,
   .bb-infos-box {
     border: 0;
     padding: 0;
+  }
+
+  .bb-card-driver-row {
+    border-top: 0;
+  }
+
+  .bb-card-chevron {
+    width: 44px;
+    height: 44px;
   }
 }
 
