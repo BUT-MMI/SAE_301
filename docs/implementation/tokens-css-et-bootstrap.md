@@ -1,6 +1,6 @@
 # CSS, Tokens & Bootstrap 5 actuels
 
-<span class="node-badge">bootstrap/ (Bootstrap 5.3 local)</span> <span class="node-badge">style.css (532 lignes)</span>
+<span class="node-badge">bootstrap/ (Bootstrap 5.3 local)</span> <span class="node-badge">style.css (953 lignes)</span>
 
 Cette page recense le fonctionnement réel de **`style.css`** et des **classes Bootstrap 5** utilisées dans le projet, tels qu'ils sont actuellement chargés par `php/entete.php` et `php/pied.php`.
 
@@ -66,8 +66,9 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 | :--- | :--- | :--- |
 | `.bb-container` | Limite la largeur du conteneur à `1152px` à partir de `1200px` (`@media (min-width: 1200px)`) | Toutes (`entete.php`, `pied.php`) |
 | `.bb-navbar` | Liens blancs (`--blanc`), passant à `--accent-light` (`#DAC4FB`) au `:hover`, `:focus-visible` et `.active` | `php/entete.php` |
-| `.bb-panel` | Panneau noir `--primary-dark` (`#000000`) avec `border-radius: 8px` | `annonce.php` |
-| `.bb-label` | Couleur `--secondary-color` (`#3478F6`) pour labels/titres de champs | `index.php`, `resultats.php`, `annonce.php`, `connexion.php`, `inscription.php`, `informations.php` |
+| `.bb-navbar-logo`, `.bb-footer-logo` | Dimensionnement responsive du logo SVG blanc (`32px`/`38px` en navbar, `28px`/`34px` en footer) | `php/entete.php`, `php/pied.php` |
+| `.bb-panel` | Panneau noir `--primary-dark` (`#000000`) avec `border-radius: 8px` | `annonce.php`, `contact.php` |
+| `.bb-label` | Couleur `--secondary-color` (`#3478F6`) pour labels/titres de champs | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `connexion.php`, `inscription.php`, `informations.php` |
 | `.bb-text` | Couleur `--accent-color` (`#B08AE8`) pour liens d'action (`S'inscrire`, `Mot de passe oublié`) | `connexion.php` |
 | `.bb-city-title` | Titre de ville en `SUSE Mono` `700` (`20px` mobile, `28px` dès `992px`) | `annonce.php` |
 | `.bb-time-accent` | Texte horaire en `--accent-light` (`#DAC4FB`) | `annonce.php` |
@@ -76,8 +77,9 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 
 | Classe | Rôle actuel dans `style.css` | Pages |
 | :--- | :--- | :--- |
-| `.bb-card` | Carte blanche (`--blanc`), `border: 2px solid #3478F6`, `border-radius: 10px`, texte `--body-base` | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
-| `.bb-card-interactive`, `.bb-example-card` | Élévation au survol/focus (`translateY(-2px)` + `box-shadow` bleu) | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` |
+| `.bb-card` | Carte blanche (`--blanc`), `border: 2px solid #3478F6`, `border-radius: 10px`, texte `--body-base` | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php` |
+| `.bb-card-interactive`, `.bb-example-card` | Élévation au survol/focus (`translateY(-2px)` + `box-shadow` bleu) | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php` |
+| `.bb-card-driver-row`, `.bb-card-chevron` | Ligne conducteur compacte sur mobile (`24px` avatar) et chevron responsive (`32px` mobile, `44px` desktop) | `index.php`, `resultats.php`, `contact.php` |
 | `.bb-example-card` | `min-height: 167px` (`200px` dès `992px`) | `index.php`, `mes-annonces.php` |
 | `.bb-card-media` | Conteneur média haut des cartes (`height: 120px` mobile, `150px` dès `992px`, `overflow: hidden`) | `index.php`, `mes-annonces.php` |
 | `.bb-example-label` | Séparateur supérieur `border-top: 2px solid #3478F6` | `index.php`, `mes-annonces.php` |
@@ -85,13 +87,16 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 | `.bb-annonce-itinerary`, `.bb-annonce-depart`, `.bb-annonce-arrivee`, `.bb-annonce-lieu`, `.bb-annonce-heure`, `.bb-annonce-arrow` | Grille CSS 3 colonnes (`minmax(0, 1fr) auto minmax(0, 1fr)`) affichant départ, flèche `→` et arrivée dans `mes-annonces.php` | `mes-annonces.php` |
 | `.bb-annonce-masquee` | Overlay hachuré gris semi-transparent (`::after`, `z-index: 3`, `pointer-events: none`) ; garde `form` au-dessus (`z-index: 4`) avec boutons fond blanc | `mes-annonces.php` |
 
-### Fiche trajet & carte (`annonce.php`)
+### Fiche trajet, préférences & publication (`annonce.php`, `contact.php`, `profil.php`, `preferences.php`, `publier.php`)
 
 | Classe | Rôle actuel dans `style.css` | Pages |
 | :--- | :--- | :--- |
 | `.bb-map-box` | Conteneur Leaflet (`height: 276px`, `border: 2px solid #3478F6`, `border-radius: 22px` ; `300px` / `8px` dès `992px`) ; force les tooltips/popups Leaflet en `--primary-color` | `annonce.php` |
-| `.bb-day-pill` (`.active`) | Pastilles de jours et de places ; état actif en violet | `annonce.php` |
-| `.bb-infos-box` | Cadre pointillé `1px dashed #8039E9` sur mobile (supprimé dès `992px`) | `annonce.php` |
+| `.bb-route-grid`, `.bb-route-line` | Grille 3×3 symétrique Départ / pivot central / Arrivée et filets violets de liaison | `annonce.php` |
+| `.bb-days-grid`, `.bb-places-grid`, `.bb-day-pill` (`.active`) | Mini-tableau 7 jours (`Lun`..`Dim`), grille de places et pastilles actives violettes | `annonce.php` |
+| `.bb-infos-box`, `.bb-pref-sign`, `.bb-pref-list` | Panneaux de signalisation SVG des 5 préférences (`assets/img/pref-*.svg`) | `annonce.php`, `contact.php` |
+| `.bb-pref-toggle`, `.bb-pref-toggle-card`, `.bb-pref-toggle-inverted` | Toggles SVG interactifs pour les préférences (`profil.php`, `preferences.php`) avec inversion visuelle sur `Non-fumeur` / `Fumeur` | `profil.php`, `preferences.php` |
+| `.publier-card`, `.publier-control`, `.publier-pill-input` | Panneaux sombres et contrôles de saisie du formulaire de création/édition | `publier.php` |
 
 ### Boutons & contrôles
 
@@ -128,16 +133,16 @@ Le fichier `style.css` déclare `@font-face` pour `Monument Grotesk` (`assets/fo
 
 | Composant / Utilitaire Bootstrap 5 | Emplacements exacts |
 | :--- | :--- |
-| **Grille (`container`, `row`, `col-*`, `row-cols-*`, `g-*`)** | Toutes les pages (`index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `connexion.php`, `inscription.php`, `profil.php`, `informations.php`, `preferences.php`) |
+| **Grille (`container`, `row`, `col-*`, `row-cols-*`, `g-*`, `order-*`)** | Toutes les pages (`index.php`, `resultats.php`, `annonce.php`, `contact.php`, `publier.php`, `mes-annonces.php`, `connexion.php`, `inscription.php`, `profil.php`, `informations.php`, `preferences.php`) |
 | **Sticky footer (`d-flex flex-column min-vh-100`, `flex-grow-1`, `mt-auto`)** | `php/entete.php` + `php/pied.php` |
 | **`navbar` + `navbar-expand-lg`** | `php/entete.php` |
 | **`offcanvas` (`#mobileMenu`)** | `php/entete.php` |
-| **`modal` (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalContactConducteur`)** | `php/pied.php` et `annonce.php` |
-| **`dropdown-menu` (autocomplétion dynamique)** | `index.php` et `resultats.php` (piloté par `js/accueil.js`) |
-| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `profil.php` |
+| **`modal` (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion`, `#modalInscriptionOk`, `#modalConfirmationAnnonce`)** | `php/pied.php` (toutes les pages), `inscription.php` et `mes-annonces.php` |
+| **`dropdown-menu` (autocomplétion & avatars)** | `index.php`, `resultats.php`, `publier.php` (`js/accueil.js`) et `profil.php` (`#profil-avatar-menu`) |
+| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php`, `profil.php` |
 | **`list-group`** | `profil.php` (liens vers `informations.php` et `preferences.php`) |
 | **`pagination`** | `resultats.php` |
-| **`btn-group`** | `mes-annonces.php` (boutons `-` / `+` places) |
-| **`badge rounded-pill text-bg-*`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `js/accueil.js` |
-| **`alert` (`alert-info`, `alert-warning`, `alert-danger`, `alert-success`)** | `index.php`, `resultats.php`, `annonce.php`, `profil.php`, `informations.php`, `preferences.php` |
-| **`form-control`, `form-check`, `vstack`, `vr`** | Formulaires et listes de trajets |
+| **`btn-group`** | `mes-annonces.php` (boutons `−` / `+` places) |
+| **`badge rounded-pill text-bg-*`** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php`, `js/accueil.js` |
+| **`alert` (`alert-info`, `alert-warning`, `alert-danger`, `alert-success`)** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `profil.php`, `informations.php`, `preferences.php` |
+| **`form-control`, `form-select`, `btn-check`, `vstack`** | Formulaires (`.form-select` et `.btn-check` sur `inscription.php`) et listes de trajets |

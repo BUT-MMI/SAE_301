@@ -1,6 +1,6 @@
 # Architecture PHP & MySQL actuelle
 
-<span class="node-badge">SAE 301 / 303</span> <span class="node-badge">PHP 8 + PDO · MariaDB</span> <span class="node-badge">10 pages PHP · 3 tables SQL</span>
+<span class="node-badge">SAE 301 / 303</span> <span class="node-badge">PHP 8 + PDO · MariaDB</span> <span class="node-badge">11 pages PHP · 3 tables SQL</span>
 
 Ce document décrit le **fonctionnement exact du code PHP et de la base de données** tels qu'ils sont implémentés dans le dépôt à l'heure actuelle.
 
@@ -12,16 +12,17 @@ Ce document décrit le **fonctionnement exact du code PHP et de la base de donn�
 
 | Fichier | Accès | Rôle actuel |
 | :--- | :--- | :--- |
-| `index.php` | Public | Accueil, moteur de recherche géolocalisé, 4 cartes POI, 10 derniers trajets non masqués |
-| `resultats.php` | Public | Résolution GPS/IGN des critères, filtrage SQL, tri par proximité Haversine, pagination par `8` |
-| `annonce.php` | Public | Fiche détaillée (`?id=`), carte Leaflet (`js/carte.js`), modale `#modalContactConducteur` |
+| `index.php` | Public | Accueil, moteur de recherche géolocalisé, 4 cartes POI, 10 derniers trajets visibles non expirés |
+| `resultats.php` | Public | Validation stricte date/heure, résolution GPS/IGN, filtrage SQL, tri par proximité Haversine, pagination par `8` |
+| `annonce.php` | Public | Fiche détaillée (`?id=`), carte Leaflet (`js/carte.js`), carte conducteur `.stretched-link` vers `contact.php` |
+| `contact.php` | Public | Fiche conducteur (`?id=&annonce=`), préférences SVG, bio, coordonnées (si connecté), autres trajets visibles |
 | `connexion.php` | Public | Formulaire de connexion Bootstrap (`POST php/validation_connection.php`) |
-| `inscription.php` | Public | Formulaire d'inscription (`POST php/validation_inscription.php`) |
-| `publier.php` | Connecté (`exiger_connexion()`) | Création ou modification (`?modifier=ID`) avec heure d'arrivée obligatoire |
-| `mes-annonces.php` | Connecté (`exiger_connexion()`) | Annonces en cours avec mini-cartes Leaflet, compteur places, `masquer`/`afficher`/`complet`/`supprimer` |
-| `profil.php` | Connecté (`exiger_connexion()`) | Hub Profil + formulaire Préférences inline sur desktop (`md+`) |
-| `informations.php` | Connecté (`exiger_connexion()`) | Page d'édition des informations personnelles |
-| `preferences.php` | Connecté (`exiger_connexion()`) | Page dédiée aux préférences et à la description (`bio`) |
+| `inscription.php` | Public | Formulaire d'inscription (`POST php/validation_inscription.php`) + modale PRG `#modalInscriptionOk` |
+| `publier.php` | Connecté (`exiger_connexion()`) | Création ou modification (`?modifier=ID`) Bootstrap 5 avec autocomplétion `js/accueil.js` |
+| `mes-annonces.php` | Connecté (`exiger_connexion()`) | Annonces en cours avec mini-cartes Leaflet, compteur places, modale `#modalConfirmationAnnonce` |
+| `profil.php` | Connecté (`exiger_connexion()`) | Hub Profil + sélecteur d'avatar `.dropdown` + toggles SVG Préférences sur desktop (`md+`) |
+| `informations.php` | Connecté (`exiger_connexion()`) | Page d'édition des informations personnelles (`POST php/validation_profil.php`) |
+| `preferences.php` | Connecté (`exiger_connexion()`) | Page dédiée aux préférences (toggles SVG) et à la description (`bio`) |
 
 ### Configuration, templates et scripts `php/`
 
@@ -30,14 +31,16 @@ Ce document décrit le **fonctionnement exact du code PHP et de la base de donn�
 | `config.php` | Constantes (`JOURS`, `AVATARS`, `PREFERENCES`), singleton `getPDO()`, `e()`, sessions, `nom_lieu()`, `resoudre_lieu()` |
 | `secret_example.php` | Modèle de configuration BDD (`DB_NAME`, `DB_USER`, `DB_PASS`) à copier vers `secret.php` |
 | `secret.php` | Identifiants locaux / pédagogiques (ignoré par `.gitignore`) |
-| `php/entete.php` | `<head>` commun (Bootstrap local, Google Fonts, `style.css`, `$head_extra`), navbar desktop + offcanvas `#mobileMenu` |
-| `php/pied.php` | `<footer>` commun, 3 modales (`#modalAPropos`, `#modalContact`, `#modalMentions`), `bootstrap.bundle.min.js`, `$scripts` |
+| `php/entete.php` | `<head>` commun (Bootstrap local, Google Fonts, `style.css`, `$head_extra`), navbar desktop (`Déconnexion` déclenchant `#modalDeconnexion`) + offcanvas `#mobileMenu` |
+| `php/pied.php` | `<footer>` commun, 4 modales (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion` si connecté), `bootstrap.bundle.min.js`, `$scripts` |
+| `php/trajet_helpers.php` | Helpers partagés : distances/durées Haversine, formatage dates FR, panneaux SVG préférences, toggles SVG, carte conducteur (`bb_afficher_carte_conducteur`) et carte trajet (`bb_afficher_carte_trajet`) |
+| `php/validation_avatar.php` | Met à jour l'avatar choisi depuis le menu `.dropdown` de `profil.php` |
 | `php/validation_connection.php` | Vérifie email + `password_verify()`, régénère la session (`$_SESSION['utilisateur'] = ['id', 'prenom']`) |
-| `php/validation_inscription.php` | Valide champs + `@etu.univ-amu.fr` + mdp `>= 6` car., insère dans `utilisateurs` |
+| `php/validation_inscription.php` | Valide champs + `@etu.univ-amu.fr` + mdp `>= 6` car., insère dans `utilisateurs`, puis PRG vers `inscription.php` (`$_SESSION['inscription_ok']`) |
 | `php/deconnexion.php` | Vide et détruit la session puis redirige vers `index.php` |
-| `php/validation_publier.php` | Valide les heures (`HH:MM`), dates/jours ouvrés, lieux (`resoudre_lieu()`), `INSERT` ou `UPDATE` dans `annonces` |
+| `php/validation_publier.php` | Valide les heures (`HH:MM`), dates/jours ouvrés ou weekend (`JOURS`), lieux (`resoudre_lieu()`), `INSERT` ou `UPDATE` dans `annonces`, puis PRG vers `mes-annonces.php` |
 | `php/actions_annonce.php` | 7 actions POST sécurisées par `id_conducteur = :c` (`plus`, `moins`, `complet`, `pas_cette_semaine`, `supprimer`, `masquer`, `afficher`) |
-| `php/validation_profil.php` | Met à jour `utilisateurs` (identité, formation, année, téléphone, bio, véhicule, avatar, 5 préférences) |
+| `php/validation_profil.php` | Met à jour `utilisateurs` (`prenom`, `nom`, `telephone`, `vehicule`, `email` `@etu.univ-amu.fr` unique, et `mot_de_passe` optionnel) |
 
 ### Ressources statiques & JavaScript
 
@@ -46,7 +49,7 @@ Ce document décrit le **fonctionnement exact du code PHP et de la base de donn�
 | `bootstrap/` | Bootstrap 5.3 compilé en local (`bootstrap/css/bootstrap.min.css`, `bootstrap/js/bootstrap.bundle.min.js`) |
 | `style.css` | Feuille de style personnalisée chargée après Bootstrap (avec `?v=filemtime(...)`) |
 | `js/accueil.js`, `js/carte.js`, `js/publier.js` | Scripts client (voir [JavaScript & APIs](implementation/javascript-et-apis.md)) |
-| `assets/img/` | 4 avatars (`avatar1..4.png`), 4 photos POI (`bb_iut.jpg`, `bb_ru.jpg`, `bb_gare.png`, `bb_centre_ville.jpg`) et 5 icônes POI SVG |
+| `assets/img/` | 4 avatars (`avatar1..4.png`), 4 photos POI (`bb_*.jpg/.png`), 5 icônes POI/interface et 10 panneaux SVG de préférences (`pref-*.svg`) |
 | `assets/icons/` | 7 icônes SVG d'interface (`arrow-down-up`, `calendar4`, `check`, `chevron-right`, `geo-alt-fill`, `menu-burger`, `person`) |
 | `assets/logo/` & `assets/fonts/` | 9 SVG du logo `amU` et 8 fontes `Monument Grotesk` |
 | `sql/schema.sql` | Dump complet (tables + `12` utilisateurs + `12` lieux + `36` annonces) |
@@ -95,35 +98,29 @@ Colonnes clés (incluant `heure_arrivee`, `heure_retour_arrivee` et `masquee`) :
   - `$titre` : `<title>` de la page.
   - `$head_extra` : HTML additionnel dans `<head>` (ex. CSS Leaflet sur `annonce.php` et `mes-annonces.php`).
   - `$scripts` (utilisé avant `require 'php/pied.php';`) : tableau de chemins JS locaux (cache-bustés via `filemtime`) ou CDN.
-- `php/entete.php` calcule `$utilisateur = utilisateur_connecte()` et `$page = basename($_SERVER['PHP_SELF'])` pour marquer `.active` dans la navbar et basculer les liens vers `connexion.php` si l'utilisateur est déconnecté.
-- `php/pied.php` ferme `<main>`, rend le `<footer>`, les 3 modales (`#modalAPropos`, `#modalContact`, `#modalMentions`) et charge Bootstrap JS + `$scripts`.
+- `php/entete.php` calcule `$utilisateur = utilisateur_connecte()` et `$page = basename($_SERVER['PHP_SELF'])` pour marquer `.active` dans la navbar (y compris `contact.php` rattaché à `index.php`), et relie les liens `Déconnexion` (desktop & offcanvas) à `#modalDeconnexion`.
+- `php/pied.php` ferme `<main>`, rend le `<footer>`, les modales (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion` si connecté) et charge Bootstrap JS + `$scripts`.
 
 ### `index.php` (Accueil & Recherche)
 
 1. Charge tous les `lieux` (`id`, `libelle`, `latitude`, `longitude`) et les encode dans `data-lieux` sur `#form-recherche`.
 2. Pré-remplit les critères `$_GET` (y compris lorsqu'on revient depuis `resultats.php` avec seulement `depart_id` ou `arrivee_id`).
 3. Définit les 4 cartes POI `$exemples` (`IUT`, `Resto Universitaire`, `Gare`, `Centre Ville`) avec leurs images `assets/img/bb_*` et icônes SVG.
-4. Récupère les **10 derniers trajets visibles** (`WHERE a.masquee = 0 ORDER BY a.id DESC LIMIT 10`).
-5. Pour chaque trajet :
-   - Si `heure_arrivee` est renseignée, calcule la durée exacte entre `heure` et `heure_arrivee` (avec gestion du passage à minuit).
-   - Sinon, calcule une estimation Haversine côté serveur (`estimer_duree_minutes()`) et ajoute `data-gps-route="1"` pour que `js/accueil.js` affine la durée via OSRM.
+4. Récupère les **10 derniers trajets visibles non expirés** (`WHERE a.masquee = 0 AND a.places > 0`, excluant les trajets ponctuels passés et les réguliers dont `date_fin < CURDATE()`) via `ORDER BY a.id DESC LIMIT 10`.
+5. Rend chaque trajet via `bb_afficher_carte_trajet()` (`php/trajet_helpers.php`) avec dates françaises (`JJ/MM/AAAA`) et `data-gps-route="1"` lorsque `heure_arrivee` est absente afin que `js/accueil.js` affine la durée via OSRM.
 
 ### `resultats.php` (Recherche géolocalisée, tri par proximité & pagination)
 
-1. **`resoudre_point($pdo, $texte, $id, $lat, $lon)`** :
-   - Si coordonnées GPS fournies (`*_lat`, `*_lon`), les utilise directement.
-   - Sinon si texte saisi : cherche d'abord une correspondance exacte dans `lieux`, puis `LIKE '%texte%'`, et sinon appelle **`geocoder_adresse($texte)`** (API IGN Géocodage côté serveur via cURL ou `file_get_contents`).
-   - Sinon si ID numérique : lit le lieu en base.
-2. **Filtrage SQL** : impose `a.places > 0 AND a.masquee = 0`, gère les trajets ponctuels (`date > :date` ou `date = :date AND heure >= :heure`) et réguliers (`date_fin > :date` ou `date_fin = :date AND FIND_IN_SET(:jour, jours_semaine) > 0 AND heure >= :heure`).
+1. Valide strictement `date` (`Y-m-d`) et `heure` (`HH:MM`), puis résout départ et arrivée via **`resoudre_point($pdo, $texte, $id, $lat, $lon)`** (coords GPS → BDD exact → BDD `LIKE` → `geocoder_adresse()` IGN → ID). Les coordonnées résolues sont réinjectées dans le formulaire latéral et propagées par `url_page()`.
+2. **Filtrage SQL** : impose `a.places > 0 AND a.masquee = 0`, gère les trajets ponctuels (`date > :date` ou `date = :date AND heure >= :heure`) et réguliers (`a.date <= :date`, `a.date_fin IS NULL OR a.date_fin >= :date`, `FIND_IN_SET(:jour, a.jours_semaine) > 0`, `a.heure >= :heure` si fournie).
 3. **Tri par proximité GPS (Haversine SQL)** : calcule `dist_depart` et `dist_arrivee` en km, trie par `ROUND(dist_depart + dist_arrivee, 2) ASC, GREATEST(a.date, :date_order) ASC, a.heure ASC`.
-4. **Badges & pagination** : affiche `Exact` (`< 0.2 km`) ou `à X km` (`formater_distance()`), et pagine par **`8` résultats** (`$par_page = 8`, `LIMIT ... OFFSET ...`, liens `url_page()`).
+4. **Rendu & pagination** : affiche `Exact` (`< 0.2 km`) ou `à X km` via `bb_afficher_carte_trajet()`, pagine par **`8` résultats** (`$par_page = 8`), masque la pagination si `$total_pages <= 1` et la tronque avec ellipses au-delà de `7` pages.
 
-### `annonce.php` (Fiche trajet & contact conducteur)
+### `annonce.php` & `contact.php` (Fiche trajet & contact conducteur)
 
-1. Valide `$_GET['id']` avec `ctype_digit` et charge l'annonce + coordonnées GPS départ/arrivée + infos conducteur.
-2. Construit un lien `$retour_url` sûr à partir de `$_SERVER['HTTP_REFERER']` (uniquement si même hôte et `index.php`, `resultats.php` ou `mes-annonces.php`, sinon `index.php`).
-3. Injecte Leaflet `1.9.4` et `js/carte.js` via `$head_extra` / `$scripts` et sérialise `data-lieux` sur `#carte`.
-4. Affiche le bloc `Départ`/`Arrivée`, les horaires/badges, les pastilles de jours et de places `.bb-day-pill`, les 5 préférences avec leurs icônes, la description et la **Modal `#modalContactConducteur`** (qui respecte `afficher_email` et `afficher_telephone`).
+1. `annonce.php` valide `$_GET['id']` avec `ctype_digit`, charge l'annonce (en masquant les annonces `masquee = 1` aux non-propriétaires), réutilise `u.vehicule` si `a.vehicule` est vide, construit `$retour_url` sans boucle vis-à-vis de `contact.php`, et injecte Leaflet `1.9.4` + `js/carte.js`.
+2. Affiche le panneau `Départ`/`Arrivée` (`.bb-route-grid` 3×3 avec bandeau `Aller-retour` / `Aller simple`, durée et distance mises à jour par OSRM), le mini-tableau 7 jours `.bb-days-grid` / date FR, les places `.bb-places-grid`, les 5 panneaux SVG (`assets/img/pref-*.svg`), le bloc `Véhicule`, la `Description`, et la carte conducteur pleine largeur `bb_afficher_carte_conducteur()` cliquable vers `contact.php?id=...&annonce=...` (`.stretched-link` + liens `mailto:`/`tel:` en `z-2`, protégés si déconnecté).
+3. `contact.php` affiche le profil complet du conducteur (`col-12 col-lg-4`), les 5 panneaux SVG, la bio, les coordonnées (réservées aux utilisateurs connectés et respectant une annonce source non masquée), ainsi que la liste de ses autres trajets visibles (y compris expirés) via `bb_afficher_carte_trajet()`.
 
 ### `mes-annonces.php` & `php/actions_annonce.php`
 
@@ -136,19 +133,16 @@ Colonnes clés (incluant `heure_arrivee`, `heure_retour_arrivee` et `masquee`) :
 ### `publier.php` & `php/validation_publier.php`
 
 1. Remplit `$d` en 3 étapes (valeurs par défaut + préférences/véhicule profil → annonce chargée via `?modifier=ID` → `$_SESSION['saisie']` en cas d'erreur).
-2. `php/validation_publier.php` exige désormais `heure_arrivee` au format `HH:MM` (`preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $heureArrivee)`), valide `date_fin >= date` et `jours[]` si régulier, résout/crée les lieux via `resoudre_lieu()`, puis exécute `INSERT` ou `UPDATE ... WHERE id = :id AND id_conducteur = :c`.
+2. `php/validation_publier.php` valide les horaires (`heure` obligatoire, `heure_arrivee` et `heure_retour_arrivee` facultatives), `date_fin >= date` et `jours[]` si régulier, résout/crée les lieux via `resoudre_lieu()`, exécute `INSERT` ou `UPDATE ... WHERE id = :id AND id_conducteur = :c`, puis redirige en PRG vers `mes-annonces.php` avec `$_SESSION['confirmation_annonce']`.
 
 ---
 
 ## 4. Points d'attention & anomalies identifiées dans le code actuel
 
 <div class="note-squelette">
-  <strong>Points PHP / HTML à corriger lors des prochains commits :</strong><br>
-  1. <code>php/validation_preferences.php</code> est <strong>manquant</strong> : <code>profil.php</code> (ligne 63) et <code>preferences.php</code> (ligne 41) soumettent vers ce fichier inexistant (erreur 404 à la validation).<br>
-  2. <code>informations.php</code> pointe vers <code>php/validation_profil.php</code> mais n'envoie ni <code>formation</code> ni <code>annee</code> (obligatoires dans <code>validation_profil.php</code> → redirige vers <code>profil.php?erreur=1</code>), et utilise <code>name="motdepasse"</code> / <code>$p['motdepasse']</code> alors que la colonne SQL s'appelle <code>mot_de_passe</code>.<br>
-  3. <code>profil.php</code>, <code>informations.php</code> et <code>preferences.php</code> ré-incluent <code>bootstrap.min.css</code> / <code>style.css</code> / <code>bootstrap.bundle.min.js</code> déjà chargés par <code>php/entete.php</code> et <code>php/pied.php</code> (et <code>profil.php</code> ouvre un second <code>&lt;main&gt;</code> et affiche un badge statique <code>L</code> au lieu de <code>assets/img/&lt;?= e($p['avatar']) ?&gt;</code>).<br>
-  4. <code>connexion.php</code> pointe le lien <em>Mot de passe oublié</em> vers <code>informations.php</code> (page qui exige d'être déjà connecté).<br>
-  5. <code>inscription.php</code> contient une balise incomplète <code>&lt;div class="co</code> (ligne 43) et des <code>&lt;select&gt;</code> sans classe Bootstrap <code>form-select</code>.<br>
-  6. <code>publier.php</code> n'est pas encore mis en page avec Bootstrap 5, conserve le <code>TODO</code> d'autorisation propriétaire (<code>AND id_conducteur = :c</code> manquant au chargement de <code>?modifier=</code>), et ne ré-affiche pas les champs <code>nouveau-depart</code>/<code>nouveau-arrivee</code> en cas d'erreur.<br>
-  7. <code>php/validation_inscription.php</code> et <code>php/validation_publier.php</code> affichent encore une page HTML minimale brute au lieu d'inclure <code>entete.php</code>/<code>pied.php</code>.
+  <strong>Points PHP / HTML restant à finaliser :</strong><br>
+  1. <code>php/validation_preferences.php</code> est encore <strong>manquant</strong> : <code>profil.php</code> et <code>preferences.php</code> soumettent vers ce fichier inexistant (erreur 404 à la soumission des préférences/description).<br>
+  2. <code>profil.php</code> et <code>preferences.php</code> conservent deux balises redondantes <code>&lt;link href="bootstrap/..."&gt;</code> et <code>&lt;link href="style.css"&gt;</code> déjà incluses par <code>php/entete.php</code>.<br>
+  3. <code>connexion.php</code> pointe le lien <em>Mot de passe oublié</em> vers <code>informations.php</code> (page qui exige d'être déjà connecté).<br>
+  4. <code>publier.php</code> conserve un <code>TODO</code> sur la vérification propriétaire au chargement initial de <code>?modifier=ID</code> (<code>AND id_conducteur = :c</code> manquant dans le <code>SELECT</code>, même si le <code>UPDATE</code> dans <code>php/validation_publier.php</code> est protégé).
 </div>
