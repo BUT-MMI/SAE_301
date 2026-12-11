@@ -48,12 +48,12 @@ require 'php/entete.php';
     </div>
 
     <div class="col-12 col-md-6">
-        <label for="motdepasse" class="bb-label">Votre mot de passe :</label>
+        <label for="mot_de_passe" class="bb-label">Votre mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="mot_de_passe" placeholder="Mot de passe (6 caractères min)" name="mot_de_passe" required>
     </div>
 
     <div class="col-12 col-md-6">
-        <label for="confirm_password" class="bb-label">Confirmer mot de passe :</label>
+        <label for="ConfirmerMdp" class="bb-label">Confirmer mot de passe :</label>
         <input type="password" class="bg-white text-dark form-control" id="ConfirmerMdp" placeholder="Confirmer votre mot de passe" name="ConfirmerMdp" required>
     </div>
 
@@ -95,10 +95,9 @@ require 'php/entete.php';
     <div class="col-12 col-md-6 d-flex flex-column mb-3">
         <label for="image_profil" class="bb-label">Importer une image :</label>
         <input type="file" accept="image/*" class="import-file primary-dark text-light form-control"
-            id="image_profil" placeholder="Importer un fichier" name="ImporterUnFichier">
+            id="image_profil" name="ImporterUnFichier">
     </div>
 
-</div>
 </div>
 </div>
     <div class="col-10 col-md-6 mb-2 mx-auto text-center">
@@ -109,10 +108,10 @@ require 'php/entete.php';
     <span>Vous avez déjà un compte ?</span>
     <a href="connexion.php" class="bb-text">Se connecter</a>
 </div>
-<p>
 
-</div>
 </form>
+</section>
+</div>
 <script>
 const confirmation = document.getElementById('ConfirmerMdp');
 
@@ -122,6 +121,20 @@ confirmation.addEventListener('input', function () {
     } else {
         confirmation.setCustomValidity('');
     }
+});
+</script>
+<script>
+const fichier = document.getElementById('image_profil');
+const avatars = document.querySelectorAll('input[name="avatar"]');
+
+fichier.addEventListener('change', function () {
+    if (fichier.files.length > 0) {
+        avatars.forEach(function (a) { a.checked = false; });
+    }
+});
+
+avatars.forEach(function (a) {
+    a.addEventListener('change', function () { fichier.value = ''; });
 });
 </script>
 <?php if ($prenom_inscrit !== null): ?>
