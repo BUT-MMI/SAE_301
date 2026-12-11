@@ -143,14 +143,13 @@ function bb_calculer_horaires_trajet(array $trajet): array {
 }
 
 /**
- * Prépare les données d'affichage des 5 panneaux SVG de préférences dans l'ordre de PREFERENCES.
+ * Table de correspondance entre les clés PREFERENCES et les panneaux SVG.
  *
- * Attention à la polarité inversée de `pref_non_fumeur` :
- * - valeur 1 en BDD = trajet non-fumeur => pictogramme cigarette barrée (`pref-fumeur-non.svg`)
- * - valeur 0 en BDD = fumeur toléré  => pictogramme cigarette non barrée (`pref-fumeur-ok.svg`)
+ * `inverser` est vrai pour `pref_non_fumeur` car 1 en BDD signifie
+ * « Non-fumeur » (donc panneau cigarette barrée `pref-fumeur-non.svg`).
  */
-function bb_infos_preferences(array $row): array {
-    $configs = [
+function bb_config_preferences(): array {
+    return [
         'pref_animaux' => [
             'ok_img' => 'assets/img/pref-animaux-ok.svg',
             'non_img' => 'assets/img/pref-animaux-non.svg',
@@ -187,6 +186,17 @@ function bb_infos_preferences(array $row): array {
             'inverser' => false,
         ],
     ];
+}
+
+/**
+ * Prépare les données d'affichage des 5 panneaux SVG de préférences dans l'ordre de PREFERENCES.
+ *
+ * Attention à la polarité inversée de `pref_non_fumeur` :
+ * - valeur 1 en BDD = trajet non-fumeur => pictogramme cigarette barrée (`pref-fumeur-non.svg`)
+ * - valeur 0 en BDD = fumeur toléré  => pictogramme cigarette non barrée (`pref-fumeur-ok.svg`)
+ */
+function bb_infos_preferences(array $row): array {
+    $configs = bb_config_preferences();
 
     $liste = [];
     foreach (PREFERENCES as $cle => $libelle_defaut) {
@@ -213,6 +223,48 @@ function bb_infos_preferences(array $row): array {
     }
 
     return $liste;
+}
+
+/**
+ * Affiche les 5 préférences sous forme de toggles interactifs utilisant les panneaux SVG
+ * (basculés en CSS pur via :checked sur profil.php et preferences.php).
+ */
+function bb_afficher_toggles_preferences(array $row): void {
+    $configs = bb_config_preferences();
+    ?>
+    <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3">
+        <?php foreach (PREFERENCES as $cle => $libelle_defaut): ?>
+            <?php
+            if (!isset($configs[$cle])) {
+                continue;
+            }
+            $cfg = $configs[$cle];
+            $est_coche = !empty($row[$cle]);
+            // Quand l'input est coché (1), `pref_non_fumeur` affiche le panneau barré ; les 4 autres affichent le panneau bleu
+            $checked_img = $cfg['inverser'] ? $cfg['non_img'] : $cfg['ok_img'];
+            $unchecked_img = $cfg['inverser'] ? $cfg['ok_img'] : $cfg['non_img'];
+            $checked_titre = $cfg['inverser'] ? $cfg['non_titre'] : $cfg['ok_titre'];
+            $unchecked_titre = $cfg['inverser'] ? $cfg['ok_titre'] : $cfg['non_titre'];
+            $checked_libelle = $cle === 'pref_non_fumeur' ? 'Non-fumeur' : $libelle_defaut;
+            $unchecked_libelle = $cle === 'pref_non_fumeur' ? 'Fumeur' : $libelle_defaut;
+            ?>
+            <div class="bb-pref-toggle">
+                <input class="bb-pref-toggle-input"
+                       type="checkbox"
+                       id="<?= e($cle) ?>"
+                       name="<?= e($cle) ?>"
+                       value="1"<?= checked($est_coche) ?>>
+                <label class="bb-pref-toggle-label d-flex flex-column align-items-center text-center gap-1 p-2 rounded-3"
+                       for="<?= e($cle) ?>">
+                    <img class="bb-pref-img-checked" src="<?= e($checked_img) ?>" alt="<?= e($checked_titre) ?>" title="<?= e($checked_titre) ?>" width="48" height="48">
+                    <img class="bb-pref-img-unchecked" src="<?= e($unchecked_img) ?>" alt="<?= e($unchecked_titre) ?>" title="<?= e($unchecked_titre) ?>" width="48" height="48">
+                    <span class="bb-pref-lbl-checked small text-white lh-sm"><?= e($checked_libelle) ?></span>
+                    <span class="bb-pref-lbl-unchecked small text-white-50 lh-sm"><?= e($unchecked_libelle) ?></span>
+                </label>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <?php
 }
 
 /**

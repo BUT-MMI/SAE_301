@@ -300,6 +300,59 @@ h3,
   font-size: 12px;
 }
 
+/* Toggles SVG des préférences (profil.php et preferences.php) */
+
+.bb-pref-toggle {
+  position: relative;
+}
+
+.bb-pref-toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bb-pref-toggle-label {
+  width: 86px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.04);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  user-select: none;
+}
+
+.bb-pref-toggle-label span {
+  font-size: 12px;
+}
+
+.bb-pref-toggle-label:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color);
+  background-color: rgba(176, 138, 232, 0.12);
+}
+
+.bb-pref-toggle-input:focus-visible + .bb-pref-toggle-label {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+.bb-pref-toggle-input:checked + .bb-pref-toggle-label {
+  border-color: var(--secondary-color);
+  background-color: rgba(52, 120, 246, 0.14);
+}
+
+.bb-pref-toggle-input:not(:checked) + .bb-pref-toggle-label .bb-pref-img-checked,
+.bb-pref-toggle-input:not(:checked) + .bb-pref-toggle-label .bb-pref-lbl-checked,
+.bb-pref-toggle-input:checked + .bb-pref-toggle-label .bb-pref-img-unchecked,
+.bb-pref-toggle-input:checked + .bb-pref-toggle-label .bb-pref-lbl-unchecked {
+  display: none;
+}
+
 /* Itinéraire, horaires et badges */
 
 .bb-route-grid {
