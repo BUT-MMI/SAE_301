@@ -17,13 +17,13 @@ Documentation technique de référence de l'application **BlaBlamU** (projet SAE
 
 | Élément | Valeur actuelle dans le projet |
 | :--- | :--- |
-| **Framework CSS/JS** | **Bootstrap 5.3** hébergé en local (`bootstrap/`) + surcharges dans `style.css` (`532` lignes) |
-| **JavaScript & APIs** | `js/accueil.js` (autocomplétion IGN, géolocalisation, OSRM), `js/carte.js` (Leaflet + OSRM), `js/publier.js` |
-| **Base de données** | MariaDB/MySQL (`sql/schema.sql`) : `12` utilisateurs, `12` lieux, `36` trajets (`heure_arrivee`, `masquee`) |
+| **Framework CSS/JS** | **Bootstrap 5.3** hébergé en local (`bootstrap/`) + surcharges dans `style.css` (`953` lignes) |
+| **JavaScript & APIs** | `js/accueil.js` (autocomplétion IGN, géolocalisation + géocodage inverse, OSRM), `js/carte.js` (Leaflet + OSRM), `js/publier.js` |
+| **Base de données** | MariaDB/MySQL (`sql/schema.sql`) : `12` utilisateurs, `12` lieux, `36` trajets (`heure_arrivee`, `heure_retour_arrivee`, `masquee`) |
 | **Fond principal & panneaux** | `#090B10` (`--primary-color`) · Panneaux & Footer : `#000000` (`--primary-dark`) |
 | **Titres, bordures & CTA** | `#3478F6` (`--secondary-color`) · CTA : `#B08AE8` (`--accent-color`) / `#8039E9` (`--accent-dark`) / `#DAC4FB` (`--accent-light`) |
 | **Typographie** | `SUSE Mono` (`700`/`800`), `Golos Text` (`400..700`), `Inter` (`400..800`), `Monument Grotesk` |
-| **Assets applicatifs** | `assets/logo/` (`9` SVG), `assets/icons/` (`7` SVG), `assets/img/` (`4` avatars + `4` photos POI + `5` icônes POI) |
+| **Assets applicatifs** | `assets/logo/` (`9` SVG), `assets/icons/` (`7` SVG), `assets/img/` (`4` avatars, `4` photos POI, `5` icônes POI/interface + `10` panneaux SVG de préférences `pref-*.svg`) |
 
 ---
 
@@ -44,7 +44,7 @@ Documentation technique de référence de l'application **BlaBlamU** (projet SAE
 | 1 | **Accueil et Recherche** | `index.php` | `11:246` (`375×825`) | `120:546` | [Accueil et Recherche](ecrans/accueil-et-recherche.md) |
 | 2 | **Résultats** | `resultats.php` | `64:144` (`375×812`) | `120:547` | [Résultats](ecrans/resultats.md) |
 | 3 | **Fiche trajet** | `annonce.php` | `64:164` (`375×1128`) | `120:548` | [Fiche trajet](ecrans/fiche-trajet.md) |
-| 4 | **Contact** | `annonce.php` (`#modalContactConducteur`) | `96:1144` (`375×868`) | `103:978` | [Contact](ecrans/contact.md) |
+| 4 | **Contact** | `contact.php` | `96:1144` (`375×868`) | `103:978` | [Contact](ecrans/contact.md) |
 | 5 | **Inscription** | `inscription.php` | `64:184` (`375×812`) | `120:549` | [Inscription & Connexion](ecrans/authentification.md) |
 | 6 | **Connexion** | `connexion.php` | `64:204` (`375×812`) | `120:550` | [Inscription & Connexion](ecrans/authentification.md) |
 | 7 | **Publier un trajet** | `publier.php` | `64:224` (`375×1007`) | `120:551` | [Publier & Modifier un trajet](ecrans/publier-et-modifier.md) |

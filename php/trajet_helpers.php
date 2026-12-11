@@ -247,8 +247,10 @@ function bb_afficher_toggles_preferences(array $row): void {
             $unchecked_titre = $cfg['inverser'] ? $cfg['ok_titre'] : $cfg['non_titre'];
             $checked_libelle = $cle === 'pref_non_fumeur' ? 'Non-fumeur' : $libelle_defaut;
             $unchecked_libelle = $cle === 'pref_non_fumeur' ? 'Fumeur' : $libelle_defaut;
+            $checked_lbl_class = $cfg['inverser'] ? 'text-white-50' : 'text-white';
+            $unchecked_lbl_class = $cfg['inverser'] ? 'text-white' : 'text-white-50';
             ?>
-            <div class="bb-pref-toggle">
+            <div class="bb-pref-toggle<?= $cfg['inverser'] ? ' bb-pref-toggle-inverted' : '' ?>">
                 <input class="bb-pref-toggle-input"
                        type="checkbox"
                        id="<?= e($cle) ?>"
@@ -258,8 +260,8 @@ function bb_afficher_toggles_preferences(array $row): void {
                        for="<?= e($cle) ?>">
                     <img class="bb-pref-img-checked" src="<?= e($checked_img) ?>" alt="<?= e($checked_titre) ?>" title="<?= e($checked_titre) ?>" width="48" height="48">
                     <img class="bb-pref-img-unchecked" src="<?= e($unchecked_img) ?>" alt="<?= e($unchecked_titre) ?>" title="<?= e($unchecked_titre) ?>" width="48" height="48">
-                    <span class="bb-pref-lbl-checked small text-white lh-sm"><?= e($checked_libelle) ?></span>
-                    <span class="bb-pref-lbl-unchecked small text-white-50 lh-sm"><?= e($unchecked_libelle) ?></span>
+                    <span class="bb-pref-lbl-checked small <?= $checked_lbl_class ?> lh-sm"><?= e($checked_libelle) ?></span>
+                    <span class="bb-pref-lbl-unchecked small <?= $unchecked_lbl_class ?> lh-sm"><?= e($unchecked_libelle) ?></span>
                 </label>
             </div>
         <?php endforeach; ?>

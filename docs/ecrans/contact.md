@@ -52,14 +52,21 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 
 ---
 
-## 3. Implémentation actuelle (`annonce.php` → `#modalContactConducteur`)
+## 3. Implémentation actuelle (`contact.php` + `php/trajet_helpers.php`)
 
 <div class="note-squelette">
-  <strong>Choix retenu dans l'application :</strong> Il n'y a pas de page <code>contact.php</code> séparée. L'écran Contact est implémenté sous forme de <strong>Modal Bootstrap</strong> (<code>#modalContactConducteur</code>) dans <code>annonce.php</code>, complétée par une modale globale <code>#modalContact</code> dans <code>php/pied.php</code> (accessible depuis le footer et le menu mobile).
+  <strong>Page dédiée :</strong> L'écran Contact est implémenté sur une page complète <code>contact.php</code> (accessible depuis la carte conducteur de <code>annonce.php</code> via <code>contact.php?id=&lt;id_conducteur&gt;&amp;annonce=&lt;id_annonce&gt;</code>). La modale globale <code>#modalContact</code> reste présente dans <code>php/pied.php</code> pour contacter l'équipe depuis le pied de page.
 </div>
 
-- **Déclenchement** : clic sur la carte conducteur (`.bb-card` avec `data-bs-toggle="modal" data-bs-target="#modalContactConducteur"`).
-- **Contenu de `.modal-content.bb-modal`** :
-  - En-tête : avatar `assets/img/<?= e($a['avatar']) ?>`, nom complet (`prenom` `nom`), `Étudiant <formation> · Année <annee>`.
-  - Corps : `bio` (si renseignée), `vehicule`, `email` (`mailto:` si `$a['afficher_email']`, sinon `Non communiqué`), `telephone` (`tel:` si `$a['afficher_telephone'] && !empty($a['telephone'])`, sinon `Non communiqué`).
-  - Pied : bouton `Fermer` (`btn-outline-light`) et bouton `Envoyer un email` (`.btn.btn-bb-primary`, affiché si `$a['afficher_email']`).
+- **Validation & sécurité (`contact.php`)** :
+  - Valide `$_GET['id']` (et le paramètre optionnel `$_GET['annonce']`) via `ctype_digit` ; affiche une alerte `.alert.alert-warning` si le conducteur est introuvable.
+  - Charge les droits d'affichage (`afficher_email`, `afficher_telephone`) depuis l'annonce source uniquement si elle appartient au conducteur et n'est pas masquée pour un non-propriétaire (sinon repli sur les annonces visibles du conducteur).
+  - Calcule le lien `< Retour` vers `annonce.php?id=...` ou la page précédente autorisée, et récupère les autres trajets visibles (`masquee = 0`) du conducteur, y compris les trajets expirés (historique conservé sur la fiche contact).
+- **Grille Bootstrap à 2 colonnes de même hauteur (`row g-4 align-items-stretch`)** :
+  - **Colonne gauche (`.col-12.col-lg-4.d-flex`)** — fiche complète `.bb-panel.p-4.w-100.h-100` :
+    - Avatar, nom complet (`prenom` `nom`), formation et année (`Étudiant ...`).
+    - Bloc **Préférences** : 5 panneaux de signalisation SVG (`assets/img/pref-*.svg`) générés par `bb_infos_preferences()`.
+    - Bloc **Description** : bio de l'utilisateur dans un encadré blanc `.bg-white.text-dark`.
+    - Bloc **Coordonnées** : réservé aux utilisateurs connectés (`$u !== null`, sinon encart `.alert-info` avec lien vers `connexion.php`), respectant les flags `afficher_email` et `afficher_telephone` avec liens `mailto:` / `tel:` et mention `Non communiqué` sinon.
+  - **Colonne droite (`.col-12.col-lg-8.d-flex`)** — `.bb-panel.p-4.w-100.h-100` :
+    - Liste en `.vstack.gap-3` des annonces de covoiturage du conducteur rendues avec le composant partagé `bb_afficher_carte_trajet()` (`js/accueil.js` chargé en pied de page).

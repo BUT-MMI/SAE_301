@@ -32,24 +32,24 @@ Cette page documente le fonctionnement réel des **scripts JavaScript** présent
 | :--- | :--- | :--- |
 | `index.php` | `js/accueil.js` | — |
 | `resultats.php` | `js/accueil.js` | — |
+| `contact.php` | `js/accueil.js` | — |
 | `annonce.php` | `https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js`, `js/carte.js` | `leaflet.css` (`1.9.4`) |
 | `mes-annonces.php` | `https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js` + script inline | `leaflet.css` (`1.9.4`) |
-| `publier.php` | `<script src="js/publier.js"></script>` (inclus en fin de `publier.php`) | — |
-| `profil.php`, `informations.php` | *(Bootstrap bundle chargé par `php/pied.php`, redondant en bas de fichier)* | — |
+| `publier.php` | `js/accueil.js`, `js/publier.js` | — |
 
 ---
 
-## 2. `js/accueil.js` (`481` lignes — `index.php` & `resultats.php`)
+## 2. `js/accueil.js` (`595` lignes — `index.php`, `resultats.php`, `contact.php`, `publier.php`)
 
-Initialisé sur `DOMContentLoaded`, `js/accueil.js` pilote toute l'interactivité de la recherche, des raccourcis POI et du calcul de durée des trajets.
+Initialisé sur `DOMContentLoaded`, `js/accueil.js` pilote l'autocomplétion des lieux, la géolocalisation, les cartes d'exemples et l'affinage OSRM des durées de trajet.
 
 ### A. Données injectées par PHP (`data-lieux`)
 
-Le formulaire `#form-recherche` porte l'attribut `data-lieux="<?= $lieux_json ?>"` contenant toutes les lignes de la table `lieux` (`id`, `libelle`, `latitude`, `longitude`). Ces données alimentent l'autocomplétion locale, les POI et le calcul de distance côté client.
+Le formulaire `#form-recherche` ou `form[data-lieux]` (sur `publier.php`) porte l'attribut `data-lieux="<?= $lieux_json ?>"` contenant toutes les lignes de la table `lieux` (`id`, `libelle`, `latitude`, `longitude`). Sur `publier.php`, `data-nouveau-lieu="nouveau"` active la transmission des nouveaux lieux créés à la volée.
 
 ### B. Autocomplétion directe (`configurerAutocompletion()`)
 
-Attachée aux couples (`#depart_libelle` / `#suggestions-depart`) et (`#arrivee_libelle` / `#suggestions-arrivee`) :
+Attachée aux couples (`#depart_libelle` / `#suggestions-depart`) et (`#arrivee_libelle` / `#suggestions-arrivee`), avec attributs ARIA (`role="combobox"`, `aria-expanded`, `role="listbox"`, `role="option"`, `aria-activedescendant`) et navigation clavier (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`) :
 
 1. **Au focus avec champ vide** : affiche `Ma position` suivi des **4 POI principaux** (`principauxPois()`, IDs `[1, 2, 4, 3]` : `IUT`, `Gare`, `Resto U` sous-titré `Crous · Point principal`, `Centre-ville`) avec un badge `POI` (`text-bg-primary`).
 2. **À la saisie (`input`)** :
@@ -69,7 +69,7 @@ Attachée aux couples (`#depart_libelle` / `#suggestions-depart`) et (`#arrivee_
 Déclenchée au clic sur `Ma position` dans le menu d'autocomplétion :
 1. Appelle `navigator.geolocation.getCurrentPosition()` (`timeout: 5000`, `maximumAge: 60000`).
 2. En cas d'indisponibilité ou d'erreur non liée à un refus explicite (`err.code !== 1`), bascule sur la géolocalisation par IP via `https://get.geojs.io/v1/ip/geo.json`.
-3. Appelle `selectionnerPlusProche()` qui calcule la distance Haversine (`distanceKm()`) par rapport à chaque lieu de `lieuxBdd`, sélectionne le libellé/ID du lieu BDD le plus proche tout en enregistrant les coordonnées GPS exactes de l'utilisateur dans `*_lat` / `*_lon`.
+3. Appelle l'**API Géocodage inverse IGN** (`https://data.geopf.fr/geocodage/reverse?lat=...&lon=...&limit=1`) pour pré-remplir le champ avec une adresse réelle lisible cohérente avec les coordonnées GPS exactes (`*_lat` / `*_lon`, `*_id` vidé, ou repli sur le lieu BDD le plus proche si l'API est injoignable).
 
 ### D. Bouton Inversion Départ ↔ Arrivée (`#btn-inverser`)
 
@@ -94,28 +94,27 @@ Sur les cartes de `index.php` et `resultats.php` dépourvues de `heure_arrivee` 
 
 ---
 
-## 3. `js/carte.js` (`73` lignes — `annonce.php`)
+## 3. `js/carte.js` (`140` lignes — `annonce.php`)
 
 Initialise la carte interactive Leaflet (`1.9.4`) sur l'élément `#carte` :
 1. Vérifie `#carte` et la présence de `L` (Leaflet) ; force `height = '300px'` si `clientHeight < 100`.
 2. Parse `div.dataset.lieux` (`[{libelle, lat, lon}, ...]`).
 3. Crée la carte `L.map(div)` avec les tuiles OpenStreetMap (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`).
-4. Ajoute un marqueur avec `bindPopup()` et `bindTooltip(lieu.libelle, { permanent: true })` pour chaque point valide.
+4. Ajoute un marqueur avec `bindPopup()` et `bindTooltip(..., { permanent: true })` en construisant des nœuds DOM `<span>` avec `.textContent` (protection anti-XSS).
 5. Cadrage & tracé :
    - `0` point valide : centrage par défaut sur Arles (`[43.6766, 4.6278]`, zoom `13`).
    - `1` point ou 2 points identiques : centrage sur le point (zoom `14`).
    - `2` points distincts : `fitBounds(points, { padding: [40, 40] })`, puis requête OSRM `overview=full&geometries=geojson`.
-   - Tracé routier en bleu `#3478F6` (`weight: 4`), ou segment droit pointillé `#4E495B` (`dashArray: '5, 10'`) en fallback.
+   - Tracé routier en bleu `#3478F6` (`weight: 4`), ou segment droit pointillé `#4E495B` (`dashArray: '5, 10'`) en fallback ; met également à jour la durée (`[data-fiche-duree]`, heure d'arrivée `[data-fiche-arrivee]` si non imposée) et la distance (`[data-fiche-distance]`).
 6. Appelle `carte.invalidateSize()` via `requestAnimationFrame` et sur l'événement `resize`.
 
 ---
 
-## 4. `js/publier.js` (`25` lignes — `publier.php`)
+## 4. `js/publier.js` (`17` lignes — `publier.php`)
 
 Gère l'affichage conditionnel du formulaire de création / modification :
 - `#section-regulier` : visible uniquement si `input[name="type_trajet"]:checked` vaut `'regulier'`.
 - `#section-retour` : visible uniquement si `input[name="aller_retour"]:checked` vaut `'oui'`.
-- `#nouveau-depart` et `#nouveau-arrivee` : visibles uniquement si le `<select name="depart|arrivee">` vaut `'nouveau'`.
 
 ---
 
@@ -132,7 +131,7 @@ Chaque carte d'annonce dans `mes-annonces.php` embarque une mini-carte `#annonce
 
 | Service externe | Endpoint utilisé | Script(s) | Rôle |
 | :--- | :--- | :--- | :--- |
-| **API Géocodage IGN** | `https://data.geopf.fr/geocodage/search` | `js/accueil.js` (et `resultats.php` côté serveur) | Autocomplétion et géocodage d'adresses libres |
+| **API Géocodage IGN** | `https://data.geopf.fr/geocodage/search` & `/reverse` | `js/accueil.js` (et `resultats.php` côté serveur) | Autocomplétion, géocodage d'adresses libres et géocodage inverse de « Ma position » |
 | **GeoJS (IP)** | `https://get.geojs.io/v1/ip/geo.json` | `js/accueil.js` | Fallback de géolocalisation si `navigator.geolocation` échoue |
 | **OpenStreetMap Tiles** | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | `js/carte.js`, `mes-annonces.php` | Fond de carte Leaflet |
 | **OSRM Routing** | `https://router.project-osrm.org/route/v1/driving/` | `js/accueil.js`, `js/carte.js`, `mes-annonces.php` | Calcul de durée voiture et géométrie GeoJSON du tracé |

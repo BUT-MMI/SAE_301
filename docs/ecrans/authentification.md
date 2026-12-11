@@ -98,13 +98,13 @@ Conteneur principal à `left: 39px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 ### `connexion.php` → `POST php/validation_connection.php`
 
 - Champs centrés (`.col-12.col-md-6.mx-auto`) avec labels `.bb-label` et inputs `.bg-white.text-dark.form-control`.
-- Lien `Mot de passe oublié` (`.bb-text`, actuellement pointé vers `informations.php` qui exige d'être connecté) et lien `S'inscrire` (`.bb-text` → `inscription.php`).
+- Lien `Mot de passe oublié` (`.bb-text`, pointé vers `informations.php`) et lien `S'inscrire` (`.bb-text` → `inscription.php`).
 - Bouton `.btn.btn-bb-primary.w-100`.
 - Comptes de test vérifiés : `user1@etu.univ-amu.fr` / `user111`, `user2@etu.univ-amu.fr` / `user222` (et comptes `3..12` avec `user111`).
 - *(À améliorer : entourer `$_GET['erreur']` d'une `.alert.alert-danger` Bootstrap).*
 
 ### `inscription.php` → `POST php/validation_inscription.php`
 
-- Grille `.row.justify-content-center.g-3` (`.col-12.col-md-6`) pour `prenom`, `nom`, `email` (`@etu.univ-amu.fr` exigé par `validation_inscription.php`), `mot_de_passe` (`>= 6` car.), `formation` (`MMI` / `Info`) et `annee` (`1` / `2` / `3`).
-- Bouton `.btn.btn-bb-primary.w-100` (`inscrire`).
-- *(À corriger : balise tronquée `<div class="co` ligne 43 de `inscription.php`, ajout de `.form-select` sur les deux `<select>`, `.alert.alert-danger` sur `$_GET['erreur']`, et mise en page Bootstrap de la page de bienvenue dans `php/validation_inscription.php`).*
+- Grille `.row.justify-content-center.g-3` (`.col-12.col-md-6`) pour `prenom`, `nom`, `email` (`@etu.univ-amu.fr` exigé par `validation_inscription.php`), `telephone`, `mot_de_passe` (`>= 6` car.) + confirmation `ConfirmerMdp` (vérifiée côté client via `setCustomValidity`), `.form-select` pour `formation` (`MMI` / `Info`) et `annee` (`1` / `2` / `3`), sélecteur d'avatar (`.btn-check` + `.btn-outline-light`) et champ optionnel d'import d'image.
+- Bouton `.btn.btn-bb-primary.w-100` (`S'inscrire`).
+- Après validation réussie dans `php/validation_inscription.php`, redirection PRG via `$_SESSION['inscription_ok']` vers `inscription.php`, qui ouvre automatiquement la modale Bootstrap **`#modalInscriptionOk`** (*Bienvenue Prénom !* + boutons `Retour à l'accueil` / `Se connecter`).
