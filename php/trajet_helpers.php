@@ -1,17 +1,30 @@
 <?php
 /**
- * Fonctions partagées pour l'affichage des trajets (horaires, durée GPS estimée
- * et panneaux de préférences conducteur).
+ * Fonctions partagées pour l'affichage et le calcul des trajets.
+ *
+ * Ce fichier centralise le calcul des distances/durées estimées, la conversion
+ * des dates au format français, l'association des panneaux SVG de préférences
+ * et le composant de carte trajet réutilisé sur index.php, resultats.php et contact.php.
  */
 
+/**
+ * Estime la distance routière (en km) entre deux coordonnées GPS.
+ * Utilise la formule de Haversine sur la sphère terrestre (rayon 6371 km)
+ * multipliée par un facteur de détour routier moyen de 1,25 par rapport au vol d'oiseau.
+ */
 function bb_estimer_distance_km($lat1, $lon1, $lat2, $lon2): float {
     $toRad = M_PI / 180;
     $dLat = ((float)$lat2 - (float)$lat1) * $toRad;
     $dLon = ((float)$lon2 - (float)$lon1) * $toRad;
     $a = sin($dLat / 2) ** 2 + cos((float)$lat1 * $toRad) * cos((float)$lat2 * $toRad) * sin($dLon / 2) ** 2;
+    // min(1.0, ...) évite un NaN sur asin() dû aux imprécisions flottantes lorsque deux points sont confondus
     return 6371 * 2 * asin(min(1.0, sqrt($a))) * 1.25;
 }
 
+/**
+ * Formate une distance de trajet pour les fiches (en mètres sous 1 km,
+ * avec une décimale sous 10 km, puis arrondie au km entier au-delà).
+ */
 function bb_formater_distance_km(float $km): string {
     if ($km < 1.0) {
         return max(50, (int)round($km * 1000)) . ' m';
@@ -22,6 +35,10 @@ function bb_formater_distance_km(float $km): string {
     return (int)round($km) . ' km';
 }
 
+/**
+ * Formate une distance de proximité entre le point recherché et le lieu de l'annonce
+ * (arrondie à 10 m près sous 1 km pour les badges des résultats).
+ */
 function bb_formater_distance_proche(float $km): string {
     if ($km < 1.0) {
         return max(10, (int)round($km * 1000 / 10) * 10) . ' m';
@@ -29,6 +46,10 @@ function bb_formater_distance_proche(float $km): string {
     return str_replace('.', ',', number_format($km, 1, '.', '')) . ' km';
 }
 
+/**
+ * Convertit une date SQL (AAAA-MM-JJ) au format français (JJ/MM/AAAA).
+ * Retourne la chaîne brute si la date est invalide afin de ne rien masquer silencieusement.
+ */
 function bb_formater_date_fr(?string $date_sql): string {
     $str = trim((string)$date_sql);
     if ($str === '') {
@@ -41,12 +62,19 @@ function bb_formater_date_fr(?string $date_sql): string {
     return $str;
 }
 
+/**
+ * Estime une durée de trajet en minutes en adaptant la vitesse moyenne
+ * selon la distance (trajet urbain < 8 km, périurbain < 30 km, route/autoroute au-delà).
+ */
 function bb_estimer_duree_minutes($lat1, $lon1, $lat2, $lon2): int {
     $km = bb_estimer_distance_km($lat1, $lon1, $lat2, $lon2);
     $vitesse = $km < 8 ? 28.0 : ($km < 30 ? 60.0 : 80.0);
     return max(5, (int)round(($km / $vitesse) * 60));
 }
 
+/**
+ * Formate un nombre de minutes en texte lisible (« 45 min », « 1h09 », « 2h »).
+ */
 function bb_formater_duree(int $minutes): string {
     $minutes = max(1, $minutes);
     if ($minutes < 60) {
@@ -57,6 +85,10 @@ function bb_formater_duree(int $minutes): string {
     return $h . 'h' . ($m > 0 ? str_pad((string)$m, 2, '0', STR_PAD_LEFT) : '');
 }
 
+/**
+ * Ajoute un nombre de minutes à une heure SQL (« HH:MM:SS ») et retourne « HH:MM ».
+ * Le modulo 1440 gère proprement un éventuel passage après minuit.
+ */
 function bb_ajouter_minutes_heure(string $heure_sql, int $minutes): string {
     $parts = explode(':', $heure_sql);
     $total = ((int)($parts[0] ?? 0)) * 60 + ((int)($parts[1] ?? 0)) + $minutes;
@@ -65,7 +97,10 @@ function bb_ajouter_minutes_heure(string $heure_sql, int $minutes): string {
 }
 
 /**
- * Calcule heure de départ, durée et heure d'arrivée pour une annonce.
+ * Calcule l'heure de départ, la durée, l'heure d'arrivée et la distance d'une annonce.
+ *
+ * - Si le conducteur a saisi `heure_arrivee`, on calcule la différence exacte (+24h si passage de minuit).
+ * - Sinon, on calcule une estimation initiale côté serveur (affichée immédiatement avant le calcul OSRM en JS).
  */
 function bb_calculer_horaires_trajet(array $trajet): array {
     $heure_dep = substr((string)$trajet['heure'], 0, 5);
@@ -76,6 +111,7 @@ function bb_calculer_horaires_trajet(array $trajet): array {
         [$ha, $ma] = array_map('intval', explode(':', $heure_arr));
         $diff_min = ($ha * 60 + $ma) - ($hd * 60 + $md);
         if ($diff_min <= 0) {
+            // Trajet chevauchant minuit (ex. 23:45 -> 00:15)
             $diff_min += 1440;
         }
         $duree_texte = bb_formater_duree($diff_min);
@@ -107,10 +143,13 @@ function bb_calculer_horaires_trajet(array $trajet): array {
 }
 
 /**
- * Prépare l'affichage des panneaux SVG de préférences dans l'ordre de PREFERENCES.
+ * Table de correspondance entre les clés PREFERENCES et les panneaux SVG.
+ *
+ * `inverser` est vrai pour `pref_non_fumeur` car 1 en BDD signifie
+ * « Non-fumeur » (donc panneau cigarette barrée `pref-fumeur-non.svg`).
  */
-function bb_infos_preferences(array $row): array {
-    $configs = [
+function bb_config_preferences(): array {
+    return [
         'pref_animaux' => [
             'ok_img' => 'assets/img/pref-animaux-ok.svg',
             'non_img' => 'assets/img/pref-animaux-non.svg',
@@ -147,6 +186,17 @@ function bb_infos_preferences(array $row): array {
             'inverser' => false,
         ],
     ];
+}
+
+/**
+ * Prépare les données d'affichage des 5 panneaux SVG de préférences dans l'ordre de PREFERENCES.
+ *
+ * Attention à la polarité inversée de `pref_non_fumeur` :
+ * - valeur 1 en BDD = trajet non-fumeur => pictogramme cigarette barrée (`pref-fumeur-non.svg`)
+ * - valeur 0 en BDD = fumeur toléré  => pictogramme cigarette non barrée (`pref-fumeur-ok.svg`)
+ */
+function bb_infos_preferences(array $row): array {
+    $configs = bb_config_preferences();
 
     $liste = [];
     foreach (PREFERENCES as $cle => $libelle_defaut) {
@@ -176,7 +226,55 @@ function bb_infos_preferences(array $row): array {
 }
 
 /**
- * Affiche une carte de trajet réutilisable (accueil, résultats, page contact).
+ * Affiche les 5 préférences sous forme de toggles interactifs utilisant les panneaux SVG
+ * (basculés en CSS pur via :checked sur profil.php et preferences.php).
+ */
+function bb_afficher_toggles_preferences(array $row): void {
+    $configs = bb_config_preferences();
+    ?>
+    <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3">
+        <?php foreach (PREFERENCES as $cle => $libelle_defaut): ?>
+            <?php
+            if (!isset($configs[$cle])) {
+                continue;
+            }
+            $cfg = $configs[$cle];
+            $est_coche = !empty($row[$cle]);
+            // Quand l'input est coché (1), `pref_non_fumeur` affiche le panneau barré ; les 4 autres affichent le panneau bleu
+            $checked_img = $cfg['inverser'] ? $cfg['non_img'] : $cfg['ok_img'];
+            $unchecked_img = $cfg['inverser'] ? $cfg['ok_img'] : $cfg['non_img'];
+            $checked_titre = $cfg['inverser'] ? $cfg['non_titre'] : $cfg['ok_titre'];
+            $unchecked_titre = $cfg['inverser'] ? $cfg['ok_titre'] : $cfg['non_titre'];
+            $checked_libelle = $cle === 'pref_non_fumeur' ? 'Non-fumeur' : $libelle_defaut;
+            $unchecked_libelle = $cle === 'pref_non_fumeur' ? 'Fumeur' : $libelle_defaut;
+            ?>
+            <div class="bb-pref-toggle">
+                <input class="bb-pref-toggle-input"
+                       type="checkbox"
+                       id="<?= e($cle) ?>"
+                       name="<?= e($cle) ?>"
+                       value="1"<?= checked($est_coche) ?>>
+                <label class="bb-pref-toggle-label d-flex flex-column align-items-center text-center gap-1 p-2 rounded-3"
+                       for="<?= e($cle) ?>">
+                    <img class="bb-pref-img-checked" src="<?= e($checked_img) ?>" alt="<?= e($checked_titre) ?>" title="<?= e($checked_titre) ?>" width="48" height="48">
+                    <img class="bb-pref-img-unchecked" src="<?= e($unchecked_img) ?>" alt="<?= e($unchecked_titre) ?>" title="<?= e($unchecked_titre) ?>" width="48" height="48">
+                    <span class="bb-pref-lbl-checked small text-white lh-sm"><?= e($checked_libelle) ?></span>
+                    <span class="bb-pref-lbl-unchecked small text-white-50 lh-sm"><?= e($unchecked_libelle) ?></span>
+                </label>
+            </div>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
+/**
+ * Affiche une carte de trajet cliquable (utilisée sur index.php, resultats.php et contact.php).
+ *
+ * @param array $r Ligne SQL de l'annonce (jointe avec lieux l1/l2 et éventuellement utilisateurs)
+ * @param array $options Clés possibles :
+ *   - 'conducteur' (array) : profil conducteur si absent de $r (cas de contact.php)
+ *   - 'afficher_dist_depart' (bool) : affiche le badge de proximité sous le départ
+ *   - 'afficher_dist_arrivee' (bool) : affiche le badge de proximité sous l'arrivée
  */
 function bb_afficher_carte_trajet(array $r, array $options = []): void {
     $conducteur = $options['conducteur'] ?? $r;
@@ -187,6 +285,7 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
     $horaires = bb_calculer_horaires_trajet($r);
     ?>
     <a href="annonce.php?id=<?= (int)$r['id'] ?>" class="card bb-card bb-card-interactive overflow-hidden p-0 text-decoration-none">
+        <!-- Bandeau supérieur : indique immédiatement Aller simple ou Aller-retour avec ses horaires -->
         <div>
             <?php if ($r['aller_retour']): ?>
                 <span class="bb-card-ribbon bb-ribbon-ar">
@@ -197,14 +296,23 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
             <?php endif; ?>
         </div>
 
+        <!-- Corps flex de la carte : avatar desktop à gauche, grille responsive au centre, chevron à droite -->
         <div class="d-flex align-items-center gap-2 gap-lg-3 px-2 px-lg-3 pt-1 pb-2">
+            <!-- Avatar grand format affiché uniquement sur desktop (sur mobile, une version compacte est en bas) -->
             <img src="assets/img/<?= e($conducteur['avatar']) ?>"
                  alt="<?= e($conducteur['prenom']) ?>"
                  width="44"
                  height="44"
                  class="rounded-circle object-fit-cover border flex-shrink-0 d-none d-lg-block">
 
+            <!--
+                Grille Bootstrap multi-ordres :
+                - Mobile (< lg) : order-1 (fréquence/jours en haut sur 1 ligne), order-2 (itinéraire), order-3 (conducteur en bas sur 1 ligne)
+                - Desktop (lg+) : réordonné en 3 colonnes horizontales : Conducteur (2/12) | Itinéraire (7/12) | Fréquence (3/12)
+                `overflow-hidden` empêche la grille flex/grid interne de déborder hors de la carte sur les libellés longs.
+            -->
             <div class="row align-items-center g-1 g-lg-2 flex-grow-1 overflow-hidden">
+                <!-- Colonne Fréquence : en haut sur mobile (flex-row), à droite empilée sur desktop (flex-lg-column) -->
                 <div class="col-12 col-lg-3 order-1 order-lg-3 d-flex flex-row flex-lg-column align-items-center align-items-lg-end gap-1 overflow-hidden">
                     <?php if ($r['regulier']): ?>
                         <span class="badge rounded-pill text-bg-primary flex-shrink-0">Régulier</span>
@@ -217,7 +325,17 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                     <?php endif; ?>
                 </div>
 
+                <!--
+                    Colonne Itinéraire :
+                    Les attributs data-gps-route="1" ne sont posés que si l'utilisateur n'a pas saisi d'heure d'arrivée ;
+                    js/accueil.js les repère pour remplacer l'estimation PHP par la durée routière exacte d'OSRM.
+                -->
                 <div class="col-12 col-lg-7 order-2 order-lg-2"<?= $horaires['a_heure_arrivee'] ? '' : ' data-gps-route="1" data-dep-lat="' . e($r['depart_lat']) . '" data-dep-lon="' . e($r['depart_lon']) . '" data-arr-lat="' . e($r['arrivee_lat']) . '" data-arr-lon="' . e($r['arrivee_lon']) . '" data-heure-depart="' . e($horaires['heure_dep']) . '"' ?>>
+                    <!--
+                        Sous-grille à 3 colonnes : deux `.col` égaux (départ à gauche, arrivée à droite)
+                        encadrant un pivot `.col-auto` centré. L'usage de `overflow-hidden` sur les `.col`
+                        permet à `.text-truncate` de couper proprement les adresses sans jamais décentrer la durée.
+                    -->
                     <div class="row g-2 align-items-center">
                         <div class="col overflow-hidden">
                             <div class="fw-semibold text-dark"><?= e($horaires['heure_dep']) ?></div>
@@ -262,6 +380,7 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                     </div>
                 </div>
 
+                <!-- Colonne Conducteur : ligne compacte en bas sur mobile (avatar 24px + texte en 1 ligne), colonne gauche sur desktop -->
                 <div class="col-12 col-lg-2 order-3 order-lg-1">
                     <div class="bb-card-driver-row d-flex align-items-center gap-2 pt-1 mt-1 d-lg-block pt-lg-0 mt-lg-0">
                         <img src="assets/img/<?= e($conducteur['avatar']) ?>"
@@ -278,6 +397,7 @@ function bb_afficher_carte_trajet(array $r, array $options = []): void {
                 </div>
             </div>
 
+            <!-- Bouton visuel chevron (la carte entière est déjà le lien <a>, d'où aria-hidden="true") -->
             <span class="bb-circle-btn bb-card-chevron rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
                 <img src="assets/icons/chevron-right.svg" alt="" width="15" height="15">
             </span>

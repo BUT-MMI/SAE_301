@@ -1,8 +1,13 @@
 <?php
 /**
- * Page de contact d'un conducteur : affiche son profil, ses préférences,
- * sa description, ses coordonnées (si connecté et autorisé) ainsi que ses autres
- * annonces de covoiturage visibles.
+ * Page Contact d'un conducteur.
+ *
+ * Affiche :
+ * - Son profil (avatar, nom, formation, année, véhicule)
+ * - Ses 5 préférences sous forme de panneaux SVG et sa description (bio)
+ * - Ses coordonnées (email / téléphone avec boutons mailto:/tel:) uniquement si le
+ *   visiteur est connecté ET que le conducteur en a autorisé l'affichage
+ * - La liste de ses autres annonces visibles (non masquées), y compris déjà passées
  */
 require_once 'secret.php';
 require_once 'config.php';
@@ -12,6 +17,7 @@ $titre = 'BlaBlamU - Contact';
 $u = utilisateur_connecte();
 $pdo = getPDO();
 
+// Validation stricte des paramètres GET : id du conducteur et annonce d'origine (facultative)
 $conducteur_id = isset($_GET['id']) && ctype_digit((string)$_GET['id']) ? (int)$_GET['id'] : 0;
 $annonce_id = isset($_GET['annonce']) && ctype_digit((string)$_GET['annonce']) ? (int)$_GET['annonce'] : 0;
 
@@ -34,6 +40,8 @@ if ($conducteur_id > 0) {
 if ($conducteur) {
     $vehicule_affiche = (string)($conducteur['vehicule'] ?? '');
 
+    // Si on arrive depuis une annonce précise, on utilise ses droits d'affichage (email/tel) et son véhicule.
+    // Une annonce masquée n'est prise en compte que si le visiteur connecté en est le conducteur.
     if ($annonce_id > 0) {
         $stAnnonce = $pdo->prepare('SELECT id, vehicule, afficher_email, afficher_telephone, masquee
                                     FROM annonces
@@ -50,6 +58,7 @@ if ($conducteur) {
         }
     }
 
+    // Sans annonce d'origine valide, on déduit l'autorisation si au moins une annonce visible du conducteur l'accepte
     if (!$annonce_valide) {
         $stFlags = $pdo->prepare('SELECT MAX(afficher_email) AS afficher_email, MAX(afficher_telephone) AS afficher_telephone
                                   FROM annonces
@@ -62,6 +71,7 @@ if ($conducteur) {
         }
     }
 
+    // Chargement des annonces non masquées du conducteur (en excluant l'annonce courante si on vient de sa fiche)
     $sqlAutres = 'SELECT a.*, l1.libelle AS depart_libelle, l2.libelle AS arrivee_libelle,
                          l1.latitude AS depart_lat, l1.longitude AS depart_lon,
                          l2.latitude AS arrivee_lat, l2.longitude AS arrivee_lon
@@ -81,7 +91,7 @@ if ($conducteur) {
     $autres_annonces = $stAutres->fetchAll();
 }
 
-// Lien de retour sûr vers la fiche trajet d'origine ou la page précédente
+// Lien de retour sûr : priorité à la fiche trajet d'origine, sinon Referer interne vérifié
 $retour_url = 'index.php';
 if ($annonce_valide) {
     $retour_url = 'annonce.php?id=' . $annonce_id;
@@ -94,6 +104,7 @@ if ($annonce_valide) {
     }
 }
 
+// Charge js/accueil.js uniquement s'il y a des cartes à rafraîchir via OSRM
 if (!empty($autres_annonces)) {
     $scripts = ['js/accueil.js'];
 }
@@ -112,8 +123,13 @@ require 'php/entete.php';
 <?php else: ?>
     <?php $preferences = bb_infos_preferences($conducteur); ?>
 
+    <!--
+        Grille 2 colonnes à hauteur égale (`align-items-stretch` + `h-100` sur chaque panneau) :
+        - Mobile (< lg) : carte profil puis panneau détails empilés
+        - Desktop (lg+) : profil compact (4/12) à gauche, préférences/bio/coordonnées (8/12) à droite
+    -->
     <div class="row g-4 align-items-stretch mb-5">
-        <!-- Colonne gauche : Profil à contacter -->
+        <!-- Colonne gauche : Profil du conducteur -->
         <div class="col-12 col-lg-4">
             <div class="bb-panel p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center gap-2">
                 <img src="assets/img/<?= e($conducteur['avatar']) ?>"
@@ -132,6 +148,7 @@ require 'php/entete.php';
         <!-- Colonne droite : Préférences, description et coordonnées -->
         <div class="col-12 col-lg-8">
             <div class="bb-panel p-4 h-100 d-flex flex-column gap-3">
+                <!-- Panneaux SVG basés sur les préférences enregistrées dans le profil du conducteur -->
                 <div>
                     <div class="bb-label fw-semibold mb-2">Préférences</div>
                     <div class="bb-infos-box d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
@@ -155,9 +172,11 @@ require 'php/entete.php';
                     </div>
                 </div>
 
+                <!-- `mt-auto` pousse le bloc coordonnées/boutons en bas du panneau pour équilibrer les colonnes -->
                 <div class="mt-auto pt-1">
                     <div class="bb-label fw-semibold mb-2">Coordonnées</div>
                     <?php if ($u !== null): ?>
+                        <!-- Utilisateur connecté : coordonnées visibles selon les autorisations du conducteur -->
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
                             <div class="d-flex flex-column gap-1">
                                 <div>
@@ -188,6 +207,7 @@ require 'php/entete.php';
                             </div>
                         </div>
                     <?php else: ?>
+                        <!-- Visiteur anonyme : coordonnées masquées par confidentialité -->
                         <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
                             <p class="mb-0 text-light small">Connectez-vous pour consulter les coordonnées de ce conducteur.</p>
                             <a href="connexion.php" class="btn btn-bb-primary flex-shrink-0">Se connecter</a>
@@ -198,7 +218,7 @@ require 'php/entete.php';
         </div>
     </div>
 
-    <!-- Section autres annonces de covoiturage -->
+    <!-- Section des autres trajets proposés par ce conducteur (via le composant partagé) -->
     <section aria-labelledby="titre-autres-trajets">
         <h2 id="titre-autres-trajets" class="mb-3">
             <?= $annonce_valide ? 'Autres trajets de ' . e($conducteur['prenom']) : 'Trajets proposés par ' . e($conducteur['prenom']) ?>
