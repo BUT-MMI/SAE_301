@@ -21,7 +21,7 @@ require 'php/entete.php';
     </p>
 <?php endif; ?>
 </div>
-<form method="post" action="php/validation_inscription.php">
+<form method="post" action="php/validation_inscription.php" enctype="multipart/form-data">
     <div class="container">
     <div class="row justify-content-center g-3">
     <div class="col-12 col-md-6">
@@ -98,7 +98,7 @@ require 'php/entete.php';
 </div>
 </div>
 </div>
-    <div class="col-10 col-md-8 mb-2 mx-auto text-center">
+    <div class="col-10 col-md-6 mb-2 mx-auto text-center">
         <button type="submit" class="btn btn-bb-primary w-100">S'inscrire</button>
 </div>
 
