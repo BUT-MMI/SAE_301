@@ -139,12 +139,9 @@ require 'php/entete.php';
             </div>
 
             <!-- Date et heure -->
-            <div class="col-11 col-sm-7 col-lg-3">
+            <div class="col-12 col-sm-8 mx-auto col-lg-3 mx-lg-0">
                 <label for="date" class="form-label bb-label d-none d-lg-block mb-1">Partir :</label>
                 <div class="bb-datetime-field d-flex align-items-center gap-1 px-2">
-                    <span class="text-secondary d-inline-flex d-lg-none flex-shrink-0 me-1" aria-hidden="true">
-                        <img src="assets/icons/calendar4.svg" alt="" width="16" height="16" aria-hidden="true">
-                    </span>
                     <input type="date"
                            class="form-control border-0 shadow-none bg-transparent px-1 bb-datetime-input"
                            name="date"
