@@ -341,7 +341,8 @@ h3,
   outline-offset: 2px;
 }
 
-.bb-pref-toggle-input:checked + .bb-pref-toggle-label {
+.bb-pref-toggle:not(.bb-pref-toggle-inverted) .bb-pref-toggle-input:checked + .bb-pref-toggle-label,
+.bb-pref-toggle-inverted .bb-pref-toggle-input:not(:checked) + .bb-pref-toggle-label {
   border-color: var(--secondary-color);
   background-color: rgba(52, 120, 246, 0.14);
 }
