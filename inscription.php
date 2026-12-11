@@ -75,30 +75,24 @@ require 'php/entete.php';
 </div>
 
     <div class="col-12 col-md-6 mb-3">
-        <label class="bb-label">Sélectionner un avatar :</label>
-        <button class="btn btn-light btn-sm dropdown-toggle"
-                            type="button"
-                            data-bs-toggle="dropdown"
-                            aria-expanded="false"
-                            aria-label="Changer d'avatar">
-                    </button>
-        <div class="dropdown-menu p-2">
+        <label class="bb-label d-block">Sélectionner un avatar :</label>
+        <div class="d-flex flex-wrap gap-2">
                         <?php foreach (AVATARS as $index => $avatar): ?>
-                            <label class="dropdown-item d-flex align-items-center gap-2">
-                                <input type="hidden" name="avatar" value="<?= e($avatar) ?>">
-                                    <img src="docs/assets/avatars/<?= e($avatar) ?>" alt="" class="rounded-circle" width="40" height="40">
-                                    <span>Avatar <?= $index + 1 ?></span>
-                                    <?php if (($p['avatar'] ?? '') === $avatar): ?>
-                                        <span class="visually-hidden">(actuel)</span>
-                                    <?php endif; ?>
-                                    </label>
-                        <?php endforeach; ?>
+      <input type="radio" class="btn-check" name="avatar"
+             id="avatar<?= $index ?>" value="<?= e($avatar) ?>">
+      <label class="btn btn-outline-light p-1" for="avatar<?= $index ?>">
+        <img src="docs/assets/avatars/<?= e($avatar) ?>"
+             alt="Avatar <?= $index + 1 ?>"
+             class="rounded-circle" width="40" height="40">
+            </label>
+        <?php endforeach; ?>
         </div>
     </div>
     
-    <div class="col-12 col-md-6 mb-3">
-        <label class="bb-label">Importer une image :</label>
-        <input type="file" accept="image/*" class="import-file primary-dark text-light form-control" id="email" placeholder="Importer un fichier" name="ImporterUnFichier">
+    <div class="col-12 col-md-6 d-flex flex-column mb-3">
+        <label for="image_profil" class="bb-label">Importer une image :</label>
+        <input type="file" accept="image/*" class="import-file primary-dark text-light form-control"
+            id="image_profil" placeholder="Importer un fichier" name="ImporterUnFichier">
     </div>
 
 </div>
