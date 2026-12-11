@@ -32,6 +32,12 @@ if ($st->fetch()) {
     retour_erreur('Un compte existe déjà avec cette adresse email.');
 }
 
+$avatar = $_POST['avatar'] ?? AVATARS[0];
+
+if (!in_array($avatar, AVATARS, true)) {
+    $avatar = AVATARS[0];
+}
+
 if (!empty($_FILES['ImporterUnFichier']['name'])) {
     $fichier = $_FILES['ImporterUnFichier'];
     $ext = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
@@ -47,8 +53,8 @@ if (!empty($_FILES['ImporterUnFichier']['name'])) {
     $avatar = $nouveauNom;
 }
 
-$st = $pdo->prepare('INSERT INTO utilisateurs (prenom, nom, email, mot_de_passe, formation, annee)
-                     VALUES (:prenom, :nom, :email, :mdp, :formation, :annee)');
+$st = $pdo->prepare('INSERT INTO utilisateurs (prenom, nom, email, mot_de_passe, formation, annee, avatar)
+                     VALUES (:prenom, :nom, :email, :mdp, :formation, :annee, :avatar)');
 $st->execute([
     ':prenom' => $prenom,
     ':nom' => $nom,
