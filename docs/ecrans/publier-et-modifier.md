@@ -76,16 +76,14 @@ Conteneur principal à `left: 64px`, `top: 108px`, `w: 1152px`, `h: 504px`.
 
 ---
 
-## 5. État actuel (`publier.php`, `php/validation_publier.php`, `js/publier.js`)
+## 5. État actuel (`publier.php`, `php/validation_publier.php`, `js/publier.js`, `js/accueil.js`)
 
 - **Fonctionnement PHP en 3 étapes (`$d`)** : valeurs par défaut (profil + préférences) → valeurs de l'annonce si `?modifier=ID` → réinjection de `$_SESSION['saisie']` en cas d'échec de validation.
-- **Ajouts récents dans `publier.php` & `php/validation_publier.php`** :
-  - Lien `< Retour` vers `mes-annonces.php` lorsqu'on édite une annonce (`if ($d['id_annonce'])`).
-  - Champ **`heure_arrivee`** (`<input type="time" name="heure_arrivee" required>`), validé au format `HH:MM` dans `php/validation_publier.php`.
-  - Pour les trajets réguliers, seuls les jours du lundi au vendredi sont proposés et acceptés.
-  - Le retour peut enregistrer une heure d'arrivée facultative (`heure_retour_arrivee`), après application de `sql/migrations/2026-12-09-heure-retour-arrivee.sql` aux bases existantes.
-- **JS (`js/publier.js`)** : affiche/masque `#section-regulier`, `#section-retour`, `#nouveau-depart` et `#nouveau-arrivee`.
-- **Reste à finaliser sur cette page** :
-  - Le HTML de `publier.php` utilise encore les balises brutes du squelette (`<fieldset>`, `<p>`) et n'a pas encore été stylé avec la grille/classes Bootstrap 5 (`.bb-search-panel`, `.row g-4`, `.form-control`, `.form-select`, `.alert-danger` sur `$_SESSION['erreurs']`).
-  - Vérification propriétaire `AND id_conducteur = :c` manquante au chargement `?modifier=ID` (`TODO` ligne 54).
-  - Page de confirmation de `php/validation_publier.php` encore en HTML brut.
+- **Interface Bootstrap 5 actuelle (`publier.php`)** :
+  - Grille principale `.row.g-4.align-items-stretch` séparant deux panneaux `.publier-card` en `col-12 col-lg-6` : **Itinéraire** (gauche) et **Détails & préférences** (droite), avec `< Retour` vers `mes-annonces.php` en mode édition et alertes `.alert.alert-danger` sur `$_SESSION['erreurs']`.
+  - Saisie Départ / Arrivée réutilisant l'autocomplétion `js/accueil.js` (`form[data-lieux]`, `.dropdown-menu.bb-autocomplete-menu`, bouton d'inversion mobile `#btn-inverser`), avec possibilité d'ajouter un nouveau lieu (`data-nouveau-lieu="nouveau"`).
+  - Horaires aller (`heure` obligatoire, `heure_arrivee` facultative), sélection des **7 jours** (`JOURS`) pour les trajets réguliers, et retour optionnel (`heure_retour`, `heure_retour_arrivee`).
+  - Redirection PRG après enregistrement (`php/validation_publier.php` via `$_SESSION['confirmation_annonce']`) vers `mes-annonces.php`, qui ouvre la modale de confirmation `#modalConfirmationAnnonce`.
+- **JS (`js/publier.js`)** : affiche/masque `#section-regulier` et `#section-retour`.
+- **Point d'attention** :
+  - Vérification propriétaire `AND id_conducteur = :c` encore absente lors du chargement initial `SELECT * FROM annonces WHERE id = :id` sur `?modifier=ID` (`TODO` ligne 62 dans `publier.php`, bien que le `UPDATE` dans `php/validation_publier.php` vérifie `AND id_conducteur = :c`).

@@ -4,56 +4,61 @@ Portail de covoiturage étudiant pour l'IUT d'Arles (Aix-Marseille Université),
 
 ## Site en ligne
 
-- **URL de production :** <https://a-pedagoarles-mmi.aix.univ-amu.fr/s24017426/SAE_301/index.php>
+- **URL du site hébergé sur le serveur de l'IUT :** <https://a-pedagoarles-mmi.aix.univ-amu.fr/s24017426/SAE_301/index.php>
 
 ---
 
-## Composants Bootstrap 5 utilisés par page
+## Recherches à saisir dans `index.php` pour afficher plusieurs résultats
 
-> Les pages partagent toutes le gabarit commun défini dans `php/entete.php` et `php/pied.php` : **Container** (`.container`), **Navbar** (`.navbar`, `.navbar-expand-lg`, `.navbar-toggler`, `.navbar-collapse`, `.nav-link`), **Offcanvas** (`.offcanvas`, `.btn-close`), **Modals** (`#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion` pour confirmer la déconnexion) et **Buttons** (`.btn`).
+Dans le formulaire de recherche de la page d'accueil (`index.php`), choisir un point de départ, un point d'arrivée, une date et une heure (les annonces de test couvrent principalement **décembre 2026** pour les trajets ponctuels et jusqu'au **printemps 2027** pour les trajets réguliers) :
 
-| Page | Composants et utilitaires Bootstrap 5 utilisés |
-| :--- | :--- |
-| **`index.php`** *(Accueil)* | **Grid** (`row`, `row-cols-2 row-cols-lg-4`, `col-*`), **Forms** (`.form-control`, `.form-label`), **Dropdowns** (`.dropdown-menu`, `.dropdown-item`, `.dropdown-divider` pour l'autocomplétion), **Cards** (`.card`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-info`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
-| **`resultats.php`** *(Résultats)* | **Grid** multi-niveaux (`row`, `col-*`), **Forms** (`.form-control`, `.form-label`), **Dropdowns** (`.dropdown-menu`, `.dropdown-item`, `.dropdown-divider`), **Cards** (`.card` via `bb_afficher_carte_trajet()`), **Badges** (`.badge.rounded-pill`), **Pagination** (`.pagination`, `.page-item`, `.page-link`), **Alerts** (`.alert-danger`, `.alert-info`, `.alert-warning`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
-| **`annonce.php`** *(Fiche trajet)* | **Grid** (`row`, `col-12 col-lg-6`), **Cards** (`.card`) avec **Stretched link** (`.stretched-link` sur la carte conducteur + liens `mailto:` / `tel:` au-dessus via `z-2`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-warning`), **Buttons** (`.btn`) |
-| **`contact.php`** *(Contact conducteur)* | **Grid** (`row`, `col-12 col-lg-4` / `col-lg-8`), **Cards** (`.card` via `bb_afficher_carte_trajet()`), **Badges** (`.badge.rounded-pill`), **Alerts** (`.alert-warning`, `.alert-info`), **Buttons** (`.btn`), **Stacks & Dividers** (`.vstack`, `.vr`) |
-| **`publier.php`** *(Publier / Modifier)* | **Grid** (`row`, `col-12 col-lg-6`, `col-12 col-sm-6`, `col-6`), **Forms** (`.form-control`), **Dropdowns** (`.dropdown-menu` pour l'autocomplétion des lieux), **Buttons** (`.btn`) |
-| **`mes-annonces.php`** *(Mes annonces)* | **Grid** (`row row-cols-1 row-cols-sm-2 row-cols-lg-3`), **Cards** (`.card`, `.card-body`) avec **Stretched link** (`.stretched-link`), **Badges** (`.badge.rounded-pill`), **Button group** (`.btn-group.btn-group-sm`), **Buttons** (`.btn`), **Modal** (`.modal`, `.modal-dialog`, `.modal-content`, `.modal-header`, `.modal-body`, `.modal-footer`) |
-| **`connexion.php`** *(Connexion)* | **Grid** (`col-12 col-md-6 mx-auto`), **Forms** (`.form-control`), **Buttons** (`.btn`) |
-| **`inscription.php`** *(Inscription)* | **Grid** (`.container`, `.row`, `col-12 col-md-6`), **Forms** (`.form-control`), **Dropdowns** (`.dropdown`, `.dropdown-toggle`, `.dropdown-menu`, `.dropdown-item`), **Buttons** (`.btn`) |
-| **`profil.php`** *(Profil)* | **Grid** (`.row`, `col-12 col-md-10 col-lg-9`), **Cards** (`.card`, `.card-body`), **Badges** (`.badge.rounded-circle`), **List group** (`.list-group`, `.list-group-item-action`), **Forms & Checks** (`.form-check`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
-| **`informations.php`** *(Mes informations)* | **Grid** (`.row`, `col-12 col-md-10 col-lg-8`, `col-md-6`), **Forms** (`.form-label`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
-| **`preferences.php`** *(Mes préférences)* | **Grid** avec réordonnancement responsive (`order-1`, `order-2`, `col-md-2` / `col-md-8`), **Forms & Checks** (`.form-check`, `.form-control`), **Alerts** (`.alert-success`, `.alert-danger`), **Buttons** (`.btn`) |
+| Point de départ | Point d'arrivée | Date & Heure à saisir | Ce que l'on observe dans `resultats.php` |
+| :--- | :--- | :--- | :--- |
+| `Gare` | `IUT` | Date : `04/12/2026` *(ou un prochain lundi/jeudi)*, Heure : `07:00` | Plusieurs annonces différentes **Gare → IUT** (ponctuelles et régulières), badge **`Exact`**, durée et pagination multi-pages (**8 trajets par page**) |
+| `Miramas - Gare SNCF` | `IUT` | Date : `04/12/2026` *(ou un prochain lundi/jeudi)*, Heure : `07:00` | Plusieurs annonces interurbaines différentes **Miramas → IUT** avec badge `Aller-retour` et itinéraire routier Leaflet/OSRM dans `annonce.php` |
+| `IUT` | `Centre-ville` | Date : `04/12/2026` *(ou un prochain lundi/jeudi)*, Heure : `11:30` *(ou vide)* | Plusieurs trajets intra-Arles différents (pause déjeuner et retours de fin de journée) |
+| `IUT` | `Resto U` | Date : `04/12/2026` *(ou un prochain lundi/mercredi/vendredi)*, Heure : `11:30` | Plusieurs trajets courts différents vers le Resto U (réguliers et ponctuels) |
+| `Avignon - Centre` *(ou « Ma position »)* | `IUT` | Date : `07/12/2026` *(ou un lundi)*, Heure : `06:30` *(ou vide)* | Tri par **proximité géographique** avec badges de distance (`à ... km`) sous le départ et l'arrivée (et géocodage inverse IGN avec « Ma position ») |
 
 ---
 
-## Meilleure grille Bootstrap : `resultats.php`
+## Composants Bootstrap 5 utilisés dans le projet
 
-La grille Bootstrap la plus complexe et la plus aboutie du projet se trouve dans **`resultats.php`** (complétée par le composant partagé `bb_afficher_carte_trajet()` dans `php/trajet_helpers.php`). Elle combine **4 niveaux de grilles imbriquées** pour passer d'une mise en page verticale compacte sur mobile à un affichage en panneau latéral + cartes horizontales alignées sur desktop :
+> Toutes les 11 pages PHP publiques et authentifiées partagent le gabarit commun `php/entete.php` et `php/pied.php`.
+
+| Composant Bootstrap | Pages où il apparaît | Classes et usages principaux |
+| :--- | :--- | :--- |
+| **Grid & Container** | **Toutes les pages** (`index.php`, `resultats.php`, `annonce.php`, `contact.php`, `publier.php`, `mes-annonces.php`, `connexion.php`, `inscription.php`, `profil.php`, `informations.php`, `preferences.php`) | `.container`, `.row`, `.col-*`, `.row-cols-*`, `.g-*`, `.order-*` pour la mise en page responsive et l'imbrication des cartes |
+| **Navbar** | **Toutes les pages** *(via `php/entete.php`)* | `.navbar`, `.navbar-expand-lg`, `.navbar-dark`, `.navbar-brand`, `.navbar-toggler`, `.navbar-collapse`, `.navbar-nav`, `.nav-item`, `.nav-link` |
+| **Offcanvas** | **Toutes les pages** *(via `php/entete.php`)* | `.offcanvas`, `.offcanvas-end`, `.offcanvas-header`, `.offcanvas-body`, `.btn-close` pour le menu tiroir mobile (`#mobileMenu`) |
+| **Modal** | **Toutes les pages** *(via `php/pied.php`)*, **`inscription.php`**, **`mes-annonces.php`** | `.modal`, `.modal-dialog-centered`, `.modal-content`, `.modal-header`, `.modal-body`, `.modal-footer` : `#modalAPropos`, `#modalContact`, `#modalMentions` et `#modalDeconnexion` (gabarit global) ; `#modalInscriptionOk` (`inscription.php`) ; `#modalConfirmationAnnonce` (`mes-annonces.php`) |
+| **Card & Stretched link** | **`index.php`**, **`resultats.php`**, **`annonce.php`**, **`contact.php`**, **`mes-annonces.php`**, **`profil.php`** | `.card`, `.card-body` pour les trajets, exemples, carte conducteur (`annonce.php`, `contact.php`), annonces (`mes-annonces.php`) et résumé profil (`profil.php`) ; `.stretched-link` sur `index.php`, `resultats.php`, `contact.php`, `annonce.php` (liens `mailto:`/`tel:` par-dessus en `z-2`) et `mes-annonces.php` |
+| **Forms** | **`index.php`**, **`resultats.php`**, **`publier.php`**, **`connexion.php`**, **`inscription.php`**, **`profil.php`**, **`informations.php`**, **`preferences.php`** | `.form-control` (saisie texte, date, heure, email, mot de passe, description) sur ces 8 pages ; `.form-label` (`resultats.php`, `informations.php`, `profil.php`, `preferences.php`) ; `.form-select` (diplôme, année) et `.btn-check` (boutons radio d'avatar) sur `inscription.php` |
+| **Dropdown** | **`index.php`**, **`resultats.php`**, **`publier.php`**, **`profil.php`** | `.dropdown-menu`, `.dropdown-item`, `.dropdown-divider` pour l'autocomplétion des lieux (`index.php`, `resultats.php`, `publier.php`) ; `.dropdown`, `.dropdown-toggle`, `.dropdown-menu`, `.dropdown-item` pour le sélecteur d'avatar (`profil.php`) |
+| **Pagination** | **`resultats.php`** | `.pagination`, `.page-item`, `.page-link` (8 résultats par page, masquée si ≤ 1 page, tronquée avec ellipses au-delà de 7 pages) |
+| **Badge** | **`index.php`**, **`resultats.php`**, **`annonce.php`**, **`contact.php`**, **`mes-annonces.php`** | `.badge`, `.rounded-pill`, `.text-bg-*`, `.bg-warning-subtle` pour `Aller simple` / `Aller-retour`, `Ponctuel` / `Régulier`, `Exact`, distances, `Complet`, `Masquée`, et badges `POI` / `Lieu` dans l'autocomplétion |
+| **Alert** | **`index.php`**, **`resultats.php`**, **`annonce.php`**, **`contact.php`**, **`profil.php`**, **`informations.php`**, **`preferences.php`** | `.alert`, `.alert-info`, `.alert-warning`, `.alert-danger`, `.alert-success` pour les messages d'erreur, avertissements (trajet masqué, même départ/arrivée) et confirmations |
+| **List group** | **`profil.php`** | `.list-group`, `.list-group-item`, `.list-group-item-action` pour les liens vers `informations.php` et `preferences.php` |
+| **Button group** | **`mes-annonces.php`** | `.btn-group`, `.btn-group-sm` pour les boutons `−` / `+` de gestion rapide des places |
+| **Buttons & Stacks** | **Buttons : toutes les pages** ; **Stacks : `index.php`, `resultats.php`, `contact.php`** | `.btn`, `.btn-bb-*`, `.btn-outline-light`, `.btn-outline-secondary`, `.btn-light`, `.btn-danger` ; `.vstack` pour l'empilement des cartes de trajet |
+
+---
+
+## Meilleure utilisation de la grille Bootstrap : `resultats.php`
+
+La grille Bootstrap la plus complexe et la plus aboutie du projet se trouve sur **`resultats.php`** (complétée par le composant partagé `bb_afficher_carte_trajet()` dans `php/trajet_helpers.php`). Elle combine **4 niveaux de grilles imbriquées** pour passer d'un affichage mobile compact à un panneau latéral accompagné de cartes horizontales alignées sur desktop :
 
 1. **Niveau 1 — Structure principale asymétrique (`resultats.php`)** :
    `<div class="row g-4 align-items-start">` sépare la colonne de recherche (`col-12 col-lg-4 col-xl-3`) de la liste des résultats (`col-12 col-lg-8 col-xl-9`), empilées sur mobile et côte à côte dès `lg`.
 2. **Niveau 2 — Formulaire de recherche adaptatif (`resultats.php`)** :
-   À l'intérieur du panneau latéral, une grille `.row.g-3` encapsule une sous-grille `.row.g-0.g-lg-3` regroupant départ et arrivée avec le bouton d'inversion mobile (`d-lg-none`), tandis que date/heure (`col-11 col-sm-7 col-lg-12`) et bouton de validation (`col-10 mx-auto col-lg-12`) s'adaptent aux contraintes de la colonne.
-3. **Niveau 3 — Grille interne de chaque carte de trajet (`php/trajet_helpers.php`)** :
-   `<div class="row align-items-center g-1 g-lg-2 flex-grow-1 overflow-hidden">` répartit chaque carte en 3 zones responsives : conducteur (`col-12 col-lg-2`), bloc itinéraire (`col-12 col-lg-7`) et fréquence/badges (`col-12 col-lg-3`), empilées sur mobile puis alignées sur une seule ligne horizontale sur desktop.
+   À l'intérieur du panneau latéral, une grille `.row.g-3` encapsule une sous-grille `.row.g-0.g-lg-3` regroupant départ et arrivée avec le bouton d'inversion mobile (`d-lg-none`), tandis que date/heure (`col-12 col-sm-8 mx-auto col-lg-12 mx-lg-0`) et bouton de validation (`col-10 mx-auto col-lg-12`) restent centrés sur mobile avant de s'aligner dans la colonne desktop.
+3. **Niveau 3 — Grille interne et réordonnancement de chaque carte (`php/trajet_helpers.php`)** :
+   `<div class="row align-items-center g-2 flex-grow-1 overflow-hidden">` répartit chaque carte en 3 zones responsives qui changent d'ordre selon la taille d'écran :
+   - **Conducteur** (`col-12 col-lg-2 order-3 order-lg-1`) : compacté sur 1 ligne en bas sur mobile (avatar 24 px + prénom + formation), placé à gauche sur desktop ;
+   - **Itinéraire** (`col-12 col-lg-7 order-2`) : au centre sur mobile comme sur desktop ;
+   - **Fréquence et date/jours** (`col-12 col-lg-3 order-1 order-lg-3`) : sur 1 ligne en haut sur mobile pour économiser de la hauteur, puis placé à droite sur desktop avant le chevron latéral `.bb-card-chevron`.
 4. **Niveau 4 — Sous-grille d'itinéraire symétrique (`php/trajet_helpers.php`)** :
-   `<div class="row g-2 align-items-center">` divise le bloc itinéraire en deux colonnes souples de largeur égale (`col overflow-hidden` pour le départ à gauche et `col text-end overflow-hidden` pour l'arrivée à droite) autour d'un pivot central fixe (`col-auto text-center`) contenant la durée et le nombre de places, garantissant un centrage parfait même avec des noms de lieux longs tronqués par `.text-truncate`.
-
----
-
-## Recherches conseillées pour tester des résultats intéressants
-
-> Emplacement dédié : modifie ou complète ce tableau avec tes recherches favorites pour les démonstrations.
-
-| Départ | Arrivée | Date & Heure | Ce qu'il faut observer |
-| :--- | :--- | :--- | :--- |
-| `Gare` | `IUT` | Prochain **lundi** ou **jeudi** à `07:00` | Plusieurs résultats avec **pagination multi-pages**, mélange de trajets ponctuels et réguliers, et badge **`Exact`** |
-| `Miramas - Gare SNCF` | `IUT` | Prochain **mercredi** à `07:00` | Trajets interurbains avec **durée GPS OSRM**, badges Aller-retour, puis clique sur une fiche pour voir la carte Leaflet et l'itinéraire routier |
-| `Avignon - Centre` | `Centre-ville` | Prochain **lundi** à `07:00` | Démonstration du **tri par proximité** avec badges de distance (`à ... km`) sous les lieux de départ et d'arrivée |
-| *Utiliser « Ma position »* | `IUT` | Date du jour, heure vide | Pré-remplissage par géolocalisation + **géocodage inverse IGN** et classement de tous les trajets du plus proche au plus éloigné |
-| *(À compléter)* | *(À compléter)* | *(À compléter)* | *(Notes de démonstration)* |
+   `<div class="row g-2 align-items-center">` divise le bloc itinéraire en deux colonnes souples de largeur égale (`col overflow-hidden` pour le départ à gauche et `col text-end overflow-hidden` pour l'arrivée à droite) autour d'un pivot central fixe (`col-auto text-center`) contenant durée et places, garantissant un centrage exact même lorsque les noms de lieux sont tronqués par `.text-truncate`.
 
 ---
 

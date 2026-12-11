@@ -53,24 +53,24 @@ Le squelette fourni dispose déjà des fonctionnalités de base (authentificatio
 | :--- | :--- | :--- |
 | **`navbar`** (`navbar-expand-lg`) | `php/entete.php` | Implémenté : logo `assets/logo/logo_blanc.svg` et état `.active` dynamique |
 | **`offcanvas`** | `php/entete.php` | Implémenté : `#mobileMenu` ouvert par le bouton burger mobile |
-| **`modal`** | `php/pied.php`, `annonce.php` | Implémenté : `#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalContactConducteur` |
-| **`dropdown-menu`** | `index.php`, `resultats.php` | Implémenté : `.bb-autocomplete-menu` pilotée par `js/accueil.js` (POI, BDD, IGN, Ma position) |
-| **`alert`** | `index.php`, `resultats.php`, `annonce.php`, `profil.php`, `informations.php`, `preferences.php` | Implémenté sur ces pages *(à ajouter sur `connexion.php`, `inscription.php`, `publier.php`)* |
-| **`badge`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php` | Implémenté : `Régulier`/`Ponctuel`, `Exact`/`à X km`, `Complet`, places, véhicule |
-| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `mes-annonces.php`, `profil.php` | Implémenté |
+| **`modal`** | `php/pied.php`, `inscription.php`, `mes-annonces.php` | Implémenté : `#modalAPropos`, `#modalContact`, `#modalMentions`, `#modalDeconnexion`, `#modalInscriptionOk`, `#modalConfirmationAnnonce` |
+| **`dropdown-menu`** | `index.php`, `resultats.php`, `publier.php`, `profil.php` | Implémenté : `.bb-autocomplete-menu` pilotée par `js/accueil.js` et menu d'avatars sur `profil.php` |
+| **`alert`** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `profil.php`, `informations.php`, `preferences.php` | Implémenté sur ces pages *(alertes simples sur `connexion.php`, `inscription.php` et `publier.php`)* |
+| **`badge`** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php` | Implémenté : `Régulier`/`Ponctuel`, `Exact`/`à X km`, `Complet`, `Masquée`, places, véhicule |
+| **`card` + `stretched-link`** | `index.php`, `resultats.php`, `annonce.php`, `contact.php`, `mes-annonces.php`, `profil.php` | Implémenté |
 | **`btn-group`** | `mes-annonces.php` | Implémenté (`-` / `+` places) |
 | **`list-group`** | `profil.php` | Implémenté (liens vers `informations.php` et `preferences.php`) |
-| **`pagination`** | `resultats.php` | Implémenté (`.bb-pagination`, `8` résultats/page) |
+| **`pagination`** | `resultats.php` | Implémenté (`.bb-pagination`, `8` résultats/page, masquée si ≤ 1 page) |
 
 ### C. Esthétique CSS & JavaScript (`4 pts`)
 
 - **CSS personnalisé (`style.css`)** :
-  - Variables `:root` et surcharges Bootstrap (`--bs-body-bg: #090B10`, `--bs-primary: #B08AE8`, `--bs-secondary: #3478F6`), rubans `.bb-card-ribbon`, voile hachuré `.bb-annonce-masquee`, carte `.bb-map-box`, modales `.bb-modal`, animations survol/inversion.
+  - Variables `:root` et surcharges Bootstrap (`--bs-body-bg: #090B10`, `--bs-primary: #B08AE8`, `--bs-secondary: #3478F6`), rubans `.bb-card-ribbon`, voile hachuré `.bb-annonce-masquee`, carte `.bb-map-box`, modales `.bb-modal`, panneaux SVG `.bb-pref-sign` et toggles `.bb-pref-toggle`, animations survol/inversion.
 - **JavaScript manuel** :
-  - `js/accueil.js` : autocomplétion locale + API IGN, géolocalisation navigateur + IP, inversion départ/arrivée, clic sur cartes POI, estimation OSRM.
-  - `js/carte.js` & script inline `mes-annonces.php` : cartes Leaflet + itinéraire routier OSRM.
+  - `js/accueil.js` : autocomplétion locale + API IGN (navigation clavier/ARIA), géolocalisation navigateur + IP avec géocodage inverse IGN, inversion départ/arrivée, clic sur cartes POI, estimation OSRM.
+  - `js/carte.js` & script inline `mes-annonces.php` : cartes Leaflet + itinéraire routier OSRM + mise à jour durée/distance.
   - `js/publier.js` : affichage conditionnel des sections `publier.php`.
-- **Reste à finaliser** : refonte Bootstrap de `publier.php`, création de `php/validation_preferences.php`, correction de `informations.php` / `inscription.php` / `profil.php` (voir [Architecture PHP & SQL](implementation/architecture-squelette.md)).
+- **Reste à finaliser** : création de `php/validation_preferences.php` (voir [Architecture PHP & SQL](implementation/architecture-squelette.md)).
 
 ---
 

@@ -114,7 +114,7 @@ Utilisées sur **Fiche trajet** (`Infos`), **Contact**, **Publier**, **Modifier*
 ### Recherche (`index.php` & `resultats.php` → `GET resultats.php`)
 
 - Conteneur `.bb-search-panel` (transparent sur mobile, panneau noir `#000000` dès `992px`).
-- Bloc `.bb-itinerary-group` (encadré `2px solid #3478F6` sur mobile, éclaté en 2 `.bb-location-field` blanches `h: 48px` dès `992px`) + `.bb-datetime-field` (date + heure côte à côte, icône `assets/icons/calendar4.svg` sur mobile).
+- Bloc `.bb-itinerary-group` (encadré `2px solid #3478F6` sur mobile, éclaté en 2 `.bb-location-field` blanches `h: 48px` dès `992px`) + `.bb-datetime-field` (date + heure côte à côte, centrés sur mobile sans icône calendrier redondante à gauche).
 - Chaque champ lieu (`#depart_libelle`, `#arrivee_libelle`) embarque **3 inputs cachés** (`*_id`, `*_lat`, `*_lon`) et un `<ul class="dropdown-menu bb-autocomplete-menu">` géré par `js/accueil.js` (`Ma position`, 4 POI, lieux BDD, API IGN dès 3 caractères).
 
 | Champ HTML (`name`) | Rôle côté PHP (`resultats.php`) |
@@ -135,4 +135,4 @@ Utilisées sur **Fiche trajet** (`Infos`), **Contact**, **Publier**, **Modifier*
 | `aller_retour`, `heure_retour`, `heure_retour_arrivee` | `'oui'` \| `'non'`, `time`, `time` facultative | `js/publier.js` affiche `#section-retour` si `'oui'`; l'heure d'arrivée du retour est validée et stockée si renseignée |
 | `places`, `vehicule`, `message` | `number` (`1..8`), `text`, `textarea` | `vehicule` pré-rempli depuis le profil |
 | `PREFERENCES` (`5` clés) | `pref_animaux`, `pref_musique`, `pref_non_fumeur`, `pref_discussion`, `pref_calme` (`1`/`0`) | Pré-remplies depuis `utilisateurs` en création |
-| `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité dans `#modalContactConducteur` sur `annonce.php` |
+| `afficher_telephone`, `afficher_email` | `radio` (`1`/`0`) | Contrôle la visibilité sur `annonce.php` et `contact.php` (utilisateurs connectés uniquement) |

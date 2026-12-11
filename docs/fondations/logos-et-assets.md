@@ -175,7 +175,8 @@ Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" al
 - `assets/img/bb_ru.jpg` + `assets/img/bowl-food-solid-full.svg` (`Resto Universitaire`)
 - `assets/img/bb_gare.png` + `assets/img/train-solid-full.svg` (`Gare`)
 - `assets/img/bb_centre_ville.jpg` + `assets/img/map-regular-full.svg` (`Centre Ville`)
-- `assets/img/icon-settings.svg`
+- `assets/img/icone_parametre.svg`, `assets/img/user_icon.svg`, `assets/img/icon-settings.svg`
+- `assets/img/pref-{animaux,calme,discussion,fumeur,musique}-{ok,non}.svg` (10 panneaux SVG de préférences sur `annonce.php`, `contact.php`, `profil.php`, `preferences.php`)
 
 ### Icônes d'interface (`assets/icons/`)
 
@@ -184,7 +185,7 @@ Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" al
 | `assets/icons/menu-burger.svg` | Bouton d'ouverture de l'offcanvas dans `php/entete.php` |
 | `assets/icons/person.svg` | Avatar de l'en-tête offcanvas `#mobileMenu` |
 | `assets/icons/arrow-down-up.svg` | Bouton `#btn-inverser` dans `index.php` et `resultats.php` |
-| `assets/icons/calendar4.svg` | Icône champ date/heure sur mobile (`index.php`, `resultats.php`) |
+| `assets/icons/calendar4.svg` | Présente dans `assets/icons/` (non affichée sur mobile pour éviter le doublon avec le sélecteur date natif) |
 | `assets/icons/chevron-right.svg` | Bouton rond `.bb-circle-btn` sur les cartes (`index.php`, `resultats.php`, `annonce.php`) |
 | `assets/icons/check.svg` | Indique les jours et places sélectionnés dans les pastilles `.bb-day-pill` de `annonce.php` |
 | `assets/icons/geo-alt-fill.svg` | Option `Ma position` injectée par `js/accueil.js` |
@@ -195,9 +196,9 @@ Côté PHP, l'affichage se fait avec `<img src="assets/img/<?= e($avatar) ?>" al
 
 | Élément dans Figma | Emplacements | État actuel dans le code |
 | :--- | :--- | :--- |
-| **Logo `L` violet** | Nav Bar, Footer, Profil | Remplacé par `assets/logo/logo_blanc.svg` dans `php/entete.php` & `php/pied.php` ; favicon `assets/logo/favicon_normal.svg` (`profil.php` affiche encore un badge `L` statique) |
+| **Logo `L` violet** | Nav Bar, Footer, Profil | Remplacé par `assets/logo/logo_blanc.svg` dans `php/entete.php` & `php/pied.php`, favicon `assets/logo/favicon_normal.svg`, et avatar réel `assets/img/<?= e($p['avatar']) ?>` dans `profil.php` |
 | **Bouton `Point d'intérêt`** | Champs Départ/Arrivée | Remplacé par l'autocomplétion directe `.bb-autocomplete-menu` dans `js/accueil.js` (focus = `Ma position` + 4 POI) |
 | **Visuel `Carte Exemple trajet`** | `Accueil et Recherche` | Remplacé par les 4 photos `assets/img/bb_*.jpg|png` dans `index.php` |
 | **Visuel `Carte Annonces`** | `Mes annonces` | Remplacé par des mini-cartes Leaflet interactives (`.bb-annonce-map`) dans `mes-annonces.php` |
-| **Avatar vide** | Résultats, Fiche trajet, Contact | Remplacé par `assets/img/<?= e($r['avatar']) ?>` sur `index.php`, `resultats.php`, `annonce.php` |
+| **Avatar vide** | Résultats, Fiche trajet, Contact | Remplacé par `assets/img/<?= e($r['avatar']) ?>` sur `index.php`, `resultats.php`, `annonce.php`, `contact.php` |
 | **Carte itinéraire** | `Fiche trajet` | Remplacée par Leaflet `1.9.4` + OpenStreetMap + tracé OSRM dans `js/carte.js` |

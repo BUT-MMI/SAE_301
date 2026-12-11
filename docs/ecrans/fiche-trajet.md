@@ -56,16 +56,16 @@ Conteneur principal positionné à `left: 84px`, `top: 108px`, `w: 1152px`, `h: 
 
 ---
 
-## 3. Implémentation actuelle (`annonce.php`, `style.css`, `js/carte.js`)
+## 3. Implémentation actuelle (`annonce.php`, `php/trajet_helpers.php`, `style.css`, `js/carte.js`)
 
-- **Chargement & sécurité** : `annonce.php` valide `$_GET['id']` via `ctype_digit`. Si introuvable : `.alert.alert-warning` + retour accueil. Le lien `< Retour` (`$retour_url`) vérifie `HTTP_REFERER` (même hôte et page `index.php`, `resultats.php` ou `mes-annonces.php`).
+- **Chargement & sécurité** : `annonce.php` valide `$_GET['id']` via `ctype_digit`. Si l'annonce est introuvable ou masquée (`masquee = 1`) pour un visiteur qui n'en est pas le conducteur : `.alert.alert-warning` + retour accueil. Le véhicule affiché utilise `a.vehicule` avec repli sur `u.vehicule`. Le lien `< Retour` (`$retour_url`) vérifie `HTTP_REFERER` (même hôte et page `index.php`, `resultats.php` ou `mes-annonces.php`, avec anti-boucle vis-à-vis de `contact.php`).
 - **Grille Bootstrap (`row g-4 align-items-start`)** :
   - **Colonne gauche (`.col-12.col-lg-6`)** :
-    - Conteneur `#carte.bb-map-box` avec `data-lieux="<?= $lieux_json ?>"` initialisé par Leaflet `1.9.4` + `js/carte.js` (marqueurs + itinéraire routier OSRM `#3478F6`).
-    - Carte conducteur desktop (`d-none d-lg-flex`, `<button class="card bb-card bb-card-interactive">` avec `assets/img/<?= e($a['avatar']) ?>`) ouvrant `#modalContactConducteur` (dupliquée en bas en `d-lg-none` pour mobile).
+    - Conteneur `#carte.bb-map-box` avec `data-lieux="<?= $lieux_json ?>"` initialisé par Leaflet `1.9.4` + `js/carte.js` (marqueurs sécurisés via `.textContent` + itinéraire routier OSRM `#3478F6`).
+    - Carte conducteur desktop `bb_afficher_carte_conducteur()` (`d-none d-lg-block mt-3`, dupliquée en bas en `d-lg-none` pour mobile) : carte pleine largeur (`w-100`, alignée sur la largeur de `#carte`) affichant avatar, nom complet, formation/année, véhicule et coordonnées (email `mailto:` / téléphone `tel:` si connecté et autorisés, sinon incitation à se connecter). Toute la carte redirige vers `contact.php?id=...&annonce=...` grâce à `.stretched-link`, tandis que les liens directs restent cliquables au-dessus en `position-relative z-2`.
   - **Colonne droite (`.col-12.col-lg-6`)** :
-    - Panneau `.bb-panel` `Départ` / `Arrivée` (`.bb-city-title`).
-    - Panneau `.bb-panel` horaires (`.bb-time-accent`) + badges (`Régulier`/`Ponctuel`, `Aller-retour`, `vehicule`).
-    - Pastilles `.bb-day-pill` pour les jours et les places (`1..max(5, $places)`, `.active` sur les jours inclus et le nombre choisi ; badge `Complet` si `0`).
-    - `Infos` : `.bb-infos-box` (encadré pointillé sur mobile uniquement) listant les **5 préférences** `PREFERENCES` avec leurs icônes.
-    - Description blanche `.bg-white.text-dark.rounded-2.p-3.border` (`message` + `vehicule`).
+    - Panneau `.bb-panel` avec bandeau centré **`Aller-retour`** *(+ horaire retour)* ou **`Aller simple`** au-dessus d'une grille symétrique `.bb-route-grid` (3×3 : `Départ` / `Arrivée`, heures, ville/lieu, et pivot central avec durée + distance estimée puis mise à jour en direct par OSRM dans `js/carte.js`).
+    - Panneau `.bb-panel` fréquence : pour un trajet régulier, mini-tableau 7 jours `.bb-days-grid` (`Lun`..`Dim`) avec pastilles actives et dates françaises (`JJ/MM/AAAA`) ; pour un trajet ponctuel, badge `Ponctuel` + date formatée en français (`bb_formater_date_fr()`).
+    - Panneau `.bb-panel` **Nombre de place** (`.bb-places-grid` au même style visuel que les jours, plus badge `Complet` si `0`).
+    - **Infos** : `.bb-infos-box` affichant les **5 préférences** sous forme de panneaux de signalisation SVG (`assets/img/pref-*.svg`, bleu = autorisé, rouge barré = non autorisé ; `Non-fumeur` / `Fumeur` gérés avec inversion).
+    - Bloc **Véhicule** dédié avant la **Description** (`.bg-white.text-dark.rounded-2.p-3.border` avec titre bleu `.bb-section-label`).

@@ -78,16 +78,15 @@ Ensemble des trois écrans dédiés au compte utilisateur : le hub **Profil**, l
 Contrairement au squelette initial qui regroupait tout dans `profil.php`, les 3 écrans ont été découpés en **3 fichiers PHP distincts** :
 
 1. **`profil.php`** :
-   - Affiche la carte résumé (badge `L` + `prenom` `nom` + lien `Voir mes annonces` → `mes-annonces.php`) et le `.list-group` vers `informations.php` et `preferences.php` (`d-md-none` pour le lien Préférences).
-   - Sur desktop (`d-none d-md-block`), embarque directement le formulaire **Préférences** (`PREFERENCES` + `bio`) dans `.bb-search-panel`.
+   - Affiche la carte résumé (avatar réel `assets/img/<?= e($p['avatar']) ?>`, menu `.dropdown` `#profil-avatar-menu` soumis vers `php/validation_avatar.php`, `prenom` `nom` et lien `Voir mes annonces` → `mes-annonces.php`) et le `.list-group` vers `informations.php` et `preferences.php` (`d-md-none` pour le lien Préférences).
+   - Sur desktop (`d-none d-md-block`), embarque directement le formulaire **Préférences** dans `.bb-search-panel` : les 5 préférences sont rendues via `bb_afficher_toggles_preferences($p)` sous forme de toggles visuels reprenant les panneaux SVG `assets/img/pref-*.svg` (dont `pref_non_fumeur` avec la classe `.bb-pref-toggle-inverted` pour garder `Non-fumeur` actif = barré rouge et `Fumeur` inactif = bleu), suivis du `textarea` `bio`.
 2. **`informations.php`** :
-   - Lien `< Retour` vers `profil.php`, grille `.row.g-3` (`.col-12.col-md-6`) avec `prenom`, `nom`, `telephone`, `email`, `motdepasse` et bouton `.btn.btn-bb-primary` (`Modifier`) soumis vers `php/validation_profil.php`.
+   - Lien `< Retour` vers `profil.php`, grille `.row.g-3` (`.col-12.col-md-6`) avec `prenom`, `nom`, `telephone`, `vehicule`, `email` et `motdepasse` (laissé vide par défaut pour modification optionnelle) et bouton `.btn.btn-bb-primary` (`Modifier`) soumis vers `php/validation_profil.php` (aligné sur ces mêmes champs).
 3. **`preferences.php`** :
-   - Lien `< Retour` vers `profil.php`, panneau `.bb-search-panel` avec les **5 checkboxes** `PREFERENCES` (`Animaux`, `Musique`, `Non-fumeur`, `Discussion`, `Calme`), `textarea` `bio` et bouton `Appliquer`.
+   - Lien `< Retour` vers `profil.php`, panneau `.bb-search-panel` avec les **5 toggles SVG** générés par `bb_afficher_toggles_preferences($p)` (`Animaux`, `Musique`, `Non-fumeur` / `Fumeur`, `Discussion`, `Calme`), `textarea` `bio` et bouton `Appliquer`.
 
 <div class="note-squelette">
   <strong>Points PHP à finaliser sur ces 3 pages :</strong><br>
-  • Créer <code>php/validation_preferences.php</code> (cible actuelle des formulaires de <code>profil.php</code> et <code>preferences.php</code>).<br>
-  • Aligner <code>informations.php</code> avec <code>php/validation_profil.php</code> (qui attend actuellement <code>formation</code>, <code>annee</code>, <code>avatar</code>, <code>vehicule</code> et les préférences, et non <code>email</code>/<code>motdepasse</code>).<br>
-  • Supprimer les inclusions redondantes de <code>bootstrap.min.css</code>, <code>style.css</code>, <code>bootstrap.bundle.min.js</code> et le second <code>&lt;main&gt;</code> dans <code>profil.php</code>, <code>informations.php</code> et <code>preferences.php</code>, et afficher l'avatar réel <code>assets/img/&lt;?= e($p['avatar']) ?&gt;</code>.
+  • Créer <code>php/validation_preferences.php</code> (cible actuelle des formulaires de <code>profil.php</code> et <code>preferences.php</code>, pas encore présent dans <code>php/</code>).<br>
+  • Supprimer les inclusions redondantes de <code>bootstrap.min.css</code> et <code>style.css</code> encore présentes dans <code>profil.php</code> et <code>preferences.php</code>.
 </div>
